@@ -1,0 +1,73 @@
+LISSAJOUS MANTRAS
+Studio and Classic
+
+Extract the folder first. Keep Studio.html and Classic.html together.
+Open Studio.html in a current desktop browser. Use the Classic link to
+open the previous edition beside it. Both start with sound off.
+
+Mantra → Body opens with Aum. A, U and M mark one continuous sweep.
+A narrow filled shape grows round, widens and disappears. Both limits
+have zero area. Pick AUM, OM or None to change labels. Drag the graph
+to inspect it. The optional pitch guide leaves this 0–1 path unchanged.
+
+Shape s and Body height plot the same instant on different scales.
+Prediction explains the hypothesis. Aum rises over the full scale by
+default. Range lets you try a shorter span without reversing the axis.
+Compare maps lines up the chakras, Daoist dantian and Hevajra wheels.
+The continuous view removes the named regions.
+
+Fourier rebuilds the movement from frequencies, amplitudes and phases.
+For Aum, try O and M only to fit the two terms from two timed shapes.
+In World, choose Does Mu reverse Aum? to compare the paths.
+Switch between Japanese [mɯᵝ] and [mɯ], then try rounded Sanskrit [mu].
+Choose Pronunciation under any preset for the reading, sources and
+proposed positions. Open Pronunciation.md for the full reading list.
+Use Test without hints to compare personal marks with and without the
+lip adjustment. Older observations keep their original predictions.
+For Om Mani Padme Hum, switch between Sanskrit and Tibetan. Compare
+all six syllables to inspect the same vowel position in each reading.
+Both begin with rounded o. Sanskrit pad becomes pe in this Tibetan reading.
+
+One second of rest follows a full pass, including a solo selection.
+Change Between phrases in Sound settings to adjust or remove it.
+
+Test without hints lets you try a word in your mind or aloud. Draw the
+whole path or mark individual sounds before seeing the predictions.
+Compare the two rising ranges on the same report. My observations
+keeps Aum separate from tests on new words. Saving is
+optional. A saved drawing can also become a Body → Mantra draft.
+
+Om & Amen compares words. Choose Compare side by side, then Aiṃ · Aim
+and Match endings to isolate the nasal mark. In Studio you can change
+the map while keeping both words still. Heights are model choices.
+
+Body → Mantra starts with one point at the heart. Drag the number or
+tap the body to add another. All sounds shows alternatives. Depth &
+timing changes individual points. Rising current is the earlier opening
+pattern. Try Three Aums for one sound at three different target heights.
+
+For a round trip, choose Aum, Edit as a body path, then Fit one seed
+to these points. Check the equally close options. Try this sequence
+opens the spelling as text. Undo restores your previous edit.
+
+Compare in the top bar includes Classic and Earlier Studio. Classic
+also has its own Classic / Spectrum switch below the spine. Hear A and
+Hear B use Studio's guide. To use the original audio, export Classic
+JSON and import it in Classic's Library. With more than three points,
+Classic gets the first, middle and last points.
+
+For matching samples in both versions, import compare.json in each
+Library. Studio also includes them under Library > Classic > Try three
+comparison examples. Review the preview before adding the copies.
+
+Studio can export WAV, PNG, GIF, CSV and JSON. For a full Studio backup, use
+Library > Back up. Reports and notes are included only if checked. JSON
+and browser storage are plain text. Use a local backup before moving
+these files or clearing browser data.
+
+Directly opened files can have limited storage, clipboard or microphone
+access. For reliable access use the project server on localhost or HTTPS.
+The audio guide is synthetic. No microphone is required. Audio analysis
+runs locally and Studio saves no recording. The map is a creative model.
+Only you can report sensations. Generated sounds can lack a traditional
+meaning. For controls, see the ? button in Studio.

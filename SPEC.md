@@ -1,152 +1,80 @@
-# Lissajous Mantras — Technical Specification
+# Lissajous Mantras · Classic model and implementation
 
-## 1. Purpose
+## Scope
 
-Generate a **single continuous parametric shape** per mantra for visualization and contemplative practice. The shape is derived from Sanskrit phonetics (primarily **sthāna** and **ābhyantara prayatna**) so that each utterance has a **stable mathematical signature** that scales from short mantras (e.g. **oṃ**) to longer ones.
+This document describes the bidirectional [Classic edition](https://www.ramseykilani.ca/mantras/classic/). The [first visualizer's specification](https://github.com/ramseykilani/Lissajous-Mantras/blob/57062b2d02b183dc77577126e8a856b1da85bde9/SPEC.md) predates the body editor. [The working hypothesis](HYPOTHESIS.md) explains the continuous movement, filled area and inverse Fourier transform used in Studio. [Spectrum](SPECTRUM.md) covers the earlier normalized coordinate model available in both editions.
 
-**Non-goals (v1):** speech synthesis, acoustic accuracy, full śikṣā pedagogy. The model is **archetypal**: it encodes intended articulatory “targets” and smooth transitions, not recorded audio.
+This is a deterministic visualization of articulatory targets with a personal attention map. It uses a feature projection. There is no measured acoustic signal to decompose, and the vertical coordinates are chosen design values. The mapping is many-to-one. A saved performance carries information that a written syllable cannot.
 
----
+## Input and timing
 
-## 2. Core mathematical form
+The Devanagari parser handles inherent a, mātrās, virāma, clusters, visarga, anusvāra and candrabindu, the ॐ ligature, nukta loanwords, candra vowels, ळ, avagraha and danda. It skips Vedic accents, joiners and digits. Unknown symbols are reported. Unknown Devanagari letters receive a neutral target. Empty or entirely unparsed input uses the original ॐ fallback.
 
-### 2.1 Single family
+The current Classic release shares its [preset readings](PRONUNCIATION.md) with Studio. Titles select a spoken sequence before generic transliteration. The parser uses longest matches for IAST and IPA and a Devanagari approximation for the base gestures. Use /…/ or […] to distinguish IPA /j/ from IAST j. The IPA inventory lives in `src/phonetics/notation.ts`. For example, /tɕ/ and /tʃ/ share च. Vocalic ṛ wins the IAST collision with the loanword flap ड़, available directly or as /ɽ/. Standalone aum is treated as ॐ. A selected reading can resolve a nasal before g as [ŋ] or a final ṃ as [m]. Such cases are explicit in `src/phonetics/recitations.ts`. The general parser does not infer every sandhi or language-specific schwa deletion.
 
-All mantras use one parametric family over an angle \(\theta \in [0, 2\pi]\), evaluated at a given normalized mantra time \(t \in [0,1]\):
+Each utterance has silent endpoints. Target centers are spaced by the mean of their two adjacent beat lengths and normalized to [0,1]. Short vowels and silence carry 1 beat, long vowels 2, nasals 1.35, other consonants 0.64 + 0.32h. Duration changes the speed of the entire score. For an isolated sound normalization removes absolute duration information, so long vowels also get a phase adjustment.
 
-\[
-\begin{aligned}
-x(\theta, t) &= E(t) \cdot A_x(t)\,\sin\!\big(\theta + \phi(t)\big), \\
-y(\theta, t) &= E(t) \cdot A_y(t)\,\sin\!\big(\theta + \phi(t) + \delta(t)\big).
-\end{aligned}
-\]
+## Continuous model
 
-- \(\theta\): angle to draw one full Lissajous cycle.
-- \(t\): normalized time through the mantra.
-- \(E(t)\): Energy/Envelope (0 for silence, 1 for sound).
-- \(\phi(t)\): phase track.
-- \(\delta(t)\): relative phase between components (shape of the Lissajous figure).
-- \(A_x(t), A_y(t)\): anisotropic amplitude derived from **sthāna** and **ābhyantara prayatna**.
+Let u run from 0 to 1 between neighboring targets. Blend each coefficient with a raised cosine (1 − cos πu)/2. For voicing g and aspiration h use the same blend with u replaced by clamp((u − 0.2)/0.6, 0, 1). This preserves flat shoulders around the targets. These trigonometric splines have zero slope on both sides of every join. These flat joins belong to Classic. Studio’s continuous sweep passes through intermediate markers without slowing down for each one.
 
-**Constant coefficients** yield a classic Lissajous figure. **Time-varying** parameters yield **one continuous morphing shape** for the whole mantra.
+- **Sthāna s** runs from velar 0 through palatal 0.25, retroflex 0.5 and dental 0.75 to labial 1. Intermediate values represent mixed places. In the current Studio equations this place variable is called L.
+- **Prayatna p** runs from closure 0, nasal aperture 0.05, semivowel 0.3 and fricative 0.6 to vowel 1.
+- **Ghoṣa g** controls harmonic ripples, energy, stroke weight and glow.
+- **Prāṇa h** expands an aspirated target's time, accelerates phase during attack and adds a halo and breath noise.
+- **Nasality n** lengthens sustain and damps the envelope. A final nasal approaches horizontal closure. The final interval holds the last damping factor as energy tends to zero.
 
-### 2.2 Silence
+Let q be the interpolated registry phase plus any performance offsets, B the interpolated energy, and d the damping factor (normally n). For M nonsilent targets the display carrier makes N = max(5, 2M) cycles. With z = θ + φ the exact implemented model is
 
-Silence is modeled as **energy collapse**:
+```text
+D  = clamp(q − 0.12s, −0.25, 0.25)
+Ax = [s + 0.16(1 − s)p] (1 − 0.28Dp)
+Ay = [1 − s(1 − p)] (1 − 0.10Dp)
+E  = B (1 − 0.19d) [1 − 0.12(1 − g) + 0.08h]
+φ  = q + sπ/2 + 0.58h − 0.24n
+X  = E [Ax sin(z) + 0.045(1 − g) sin(8z)]
+Y  = E Ay [sin(z + π/2) + 0.085(1 − g) sin(9z)]
+x  = X cos α − Y sin α
+y  = X sin α + Y cos α
+W  = (X + Y)/√2
+```
 
-- \(E(t) \to 0\) and \(p(t) \to 0\) at boundaries (and optionally brief gaps between syllables).
-- The **sthāna** \(s(t)\) is inherited from adjacent sounds, meaning the shape collapses into a line along the axis of the neighboring sound before shrinking to a point.
+The moving point uses θ = 2πNt. The bright orbit sweeps θ over one cycle at fixed t and the faint contours sample the score throughout the breath. View rotation α is π/4 or 0. The unrolled wave W is independent of view rotation and equals y at π/4. The alternative aspect graph is 4 atan2(Ay, Ax)/π − 1. The labels follow the closest nonsilent target. The drone uses the same interpolated parameters at audible frequencies with two bandpass formants and a filtered noise source.
 
-### 2.3 Discrete phonetics → continuous tracks
+## Attention and inverse calibration
 
-1. Parse the mantra into an ordered sequence of **targets** (akṣaras / phoneme units from Devanagari input).
-2. Each unit maps to **control values** at sample times \(t_k\) (including leading/trailing silence targets).
-3. **Smooth interpolation** (Catmull-Rom interpolation) produces the geometry tracks \(s(t), p(t), E(t), \phi(t), \delta(t)\) with fluid, continuous transitions. Values are clamped to prevent mathematical overshoots.
-4. The two style channels \(g(t)\) (ghoṣa) and \(h(t)\) (prāṇa) drive rendering treatment rather than geometry, and use **plateau interpolation**: each phoneme's value is held flat across its time region, with raised-cosine cross-fades only near region boundaries. Splining them like the geometry would average a consonant's voicing toward its vowel neighbours and make the contrast illegible.
+The forward model identifies a register using the release, its following vowel and a nasal coda when present. For isolated sounds it uses the vowel family, nasal type or articulatory place. The illustrative register centers are 0.125, 0.35, 0.55, 0.75, 0.925. The interpolated focus F(t) follows the trajectory. For K nodes at heights j/(K−1), integrate the following kernel by midpoint quadrature over one cycle and normalize by the largest bin.
 
----
+```text
+σ = max(0.066, 0.42/(K−1))
+attention(t, y) = E(t)² exp(−0.5 ((F(t) − y)/σ)²)
+```
 
-## 3. Phonetic encoding
+Three regions and seven traditional labels are overlays on the same axis. The fine view interpolates 101 color stops. The cursor and editable heights retain continuous coordinates. The height slider steps by 0.001.
 
-### 3.1 Encoded in v1
+At neutral tuning, the following default seeds apply. Each lower bound is inclusive. The last interval includes 1.
 
-| Dimension | Variable | Role in math | Notes |
-|-----------|----------|----------------|-------|
-| **Sthāna** | \(s(t)\) | \(A_x, A_y\) | Place of articulation (0 = Velar, 1 = Labial) → axis of the shape. Velar is vertical, Labial is horizontal. |
-| **Ābhyantara prayatna** | \(p(t)\) | \(A_x, A_y\) | “Effort” and openness (0 = Stop, 1 = Vowel) → how much the base line opens into an ellipse/circle. |
-| **Energy** | \(E(t)\) | Overall scale | Breath/voicing envelope. 0 = Silence, 1 = Sound. |
-| **Ghoṣa** | \(g(t)\) | Stroke weight & glow | Voicing (0 = aghoṣa, 1 = ghoṣavat). Voiced sounds draw heavier and brighter — the hum of the vocal cords. Geometry is unchanged. |
-| **Prāṇa** | \(h(t)\) | Breath halo | Aspiration (0 = alpaprāṇa, 0.5 = ūṣman breathiness, 1 = mahāprāṇa). A wide, faint second stroke pass around the figure. |
+| Height | Region | Tight | Heavy | Unsettled |
+|---|---|---|---|---|
+| 0–0.25 | Pelvis and belly | vauṃ | bhoṃ | bum |
+| 0.25–0.45 | Solar plexus | rāṃ | ḍhaṃ | ḍom |
+| 0.45–0.65 | Chest | yāṃ | dhaṃ | dam |
+| 0.65–0.85 | Throat and jaw | gaiṃ | kheṃ | kem |
+| 0.85–1 | Brow and crown | ñīṅ | jhīṅ | jim |
 
-Within a varga the five consonants share geometry (same \(s, p\)) and differ by \(g, h\): *ka* 0/0, *kha* 0/1, *ga* 1/0, *gha* 1/1, nasal 1/0.
+For priority i, generate onset, nucleus and coda. Their focus targets are clamp(y − dr), y, clamp(y + dr), where r = 0.035 + 0.075w, w is the intensity and d is +1 for heavy and −1 otherwise. Intensity scales energy by 0.6 + 0.4w and duration by 1 + 0.55w. The outer sounds use 86% of nucleus strength. The offset from the register center also adjusts phase. Unsettled holds the final m for 1.85 times the usual beats. In a three-syllable extension, extra repetitions are progressively softer and lengthen the coda.
 
-### 3.2 Not encoded (identical visuals unless extended)
+Phase tuning shifts the selected register by up to two rows. Openness selects a nearby vowel and aspiration selects an aspirated or plain release. The sliders also vary continuous coefficients between spelling changes. Fine tuning can deliberately move a spelling outside its original register. The performed focus still visits the user's height at each nucleus. Re-entering an untuned seed as text normally recovers its region. Only the full profile restores exact coordinates, intensity, ordering, tuning and feedback.
 
-- **Anunāsikya** / nasality (beyond the slight prayatna opening nasals already have)
-- **Vowel length** (*a/ā*, *i/ī*, *u/ū*)
-- **Sandhi** / cluster transition models
+## Source map
 
-Future versions may add a third coordinate or a high-frequency modulation without changing the core equation family.
+These paths refer to the [working copy that includes Classic](README.md#which-version-am-i-looking-at).
 
----
-
-## 4. Reference: oṃ (A–U–M)
-
-**Intent:** A single shape that breathes and morphs continuously.
-
-- **A:** Velar vowel (\(s=0, p=1\)). Pure vertical line that opens into a tall-thin ellipse.
-- **U:** Labial vowel (\(s=1, p=1\)). Balanced \(A_x \approx A_y\), morphs into a perfect circle.
-- **M:** Labial stop/nasal (\(s=1, p \approx 0.05\)). Collapses into a wide-thin ellipse and ends as a pure horizontal line.
-
-Exact numeric targets live in the **phonetic registry** (`src/phonetics/registry.ts`) and remain **tunable**; the spec only constrains **roles**, not fixed śāstra numbers.
-
----
-
-## 5. Input and parsing
-
-- **Input:** UTF-8 Devanagari string (e.g. `ॐ`, `नमः शिवाय`, `ॐ नमो भगवते वासुदेवाय`).
-- **Display:** IAST romanization is shown alongside the input for readability (e.g. `ॐ` → *aum*).
-- **Tokenizer:** Character-by-character Devanagari parser (`src/phonetics/devanagari.ts`) over NFD-normalized input. Handles consonant + vowel-sign combinations, virama (halant) for bare consonants, inherent short *a*, anusvara, visarga, the `ॐ` ligature, nukta (loanword) consonants in both precomposed and combining encodings (*ज़ z*, *फ़ f*, …), candra vowels (*ऍ*, *ऑ*), the Vedic retroflex lateral *ळ*, avagraha, and danda. Joiners, Vedic accents, and digits are skipped silently.
-- **Unknown characters** are never silently dropped: they are returned in an `unknown` list and shown in the UI. Unmapped Devanagari *letters* additionally emit a neutral placeholder target so the shape acknowledges them.
-
-If the input contains no Devanagari characters, the parser falls back to the default `ॐ` (aum) sequence.
-
----
-
-## 6. Rendering
-
-### 6.1 Sampling and polyline
-
-- **Output:** 2D polyline sampling of \((x(\theta), y(\theta))\) over \(\theta \in [0, 2\pi]\) at a specific mantra time \(t\).
-
-### 6.2 Shape animation
-
-- **Intent:** Show the mantra as **one continuous morphing shape** along \(t\): for **oṃ**, early \(t\) emphasizes the **A** target (vertical), middle \(t\) the **U** target (circle), late \(t\) the **M** target (horizontal).
-- **Timing:** The **Duration** slider (4–24 s) sets how long one full morph takes; \(t\) sweeps linearly from 0 to 1 over that interval.
-- **Playback:** **Play / Pause** toggles the animation; **Reset** rewinds to \(t = 0\) and resumes. When paused the shape freezes at the current \(t\).
-
-### 6.3 Preset mantras
-
-The UI offers two groups of clickable presets that populate the input field and restart the animation:
-
-- **Mantras** — full phrases (e.g. *oṃ namaḥ śivāya*, *oṃ namo bhagavate vāsudevāya*).
-- **Bīja (seed syllables)** — single-syllable seed sounds (e.g. *śrīṃ*, *hrīṃ*, *klīṃ*).
-
-Each button shows the IAST romanization as primary text with the Devanagari below it.
-
-### 6.4 View
-
-- Normalized bounds with fixed scale; **view rotation** is 0 rad so that shapes align perfectly with the X/Y axes.
-
----
-
-## 7. Roadmap
-
-1. **v1:** Catmull-Rom tracks + full varṇamālā phonetic registry + Devanagari parser + canvas + preset mantras and bīja syllables. ✅
-2. **v1.5 (this repo):** Ghoṣa and prāṇa style channels; nukta/candra/Vedic parser coverage with unknown-character surfacing. ✅
-3. **v2:** Explicit sandhi / cluster transition models; richer sthāna grid (varga-aware).
-4. **v3:** Anunāsikya (nasality) channel; vowel length.
-
----
-
-## 8. Module map
-
-| Area | Responsibility |
-|------|----------------|
-| `src/math/curve.ts` | Parameter tracks \(s, p, E, \phi, \delta, g, h\) + amplitude mapping \(A_x, A_y\) |
-| `src/math/spline.ts` | Catmull-Rom interpolation over control points |
-| `src/phonetics/types.ts` | Types for targets and parse results |
-| `src/phonetics/registry.ts` | Phoneme → default phonetic matrix values |
-| `src/phonetics/devanagari.ts` | Devanagari → PhonemeId sequence + IAST romanization |
-| `src/phonetics/parse.ts` | Devanagari input → timed targets |
-| `src/render/draw.ts` | Sample shape (`t`), fixed bounds, canvas rendering |
-| `src/main.ts` | UI, animation loop, duration slider, orchestration |
-
----
-
-## 9. Success criteria (v1)
-
-- Entering `ॐ` produces **one** smooth shape that morphs predictably, not disjoint plots.
-- The shape starts as a vertical line, opens into a circle, and collapses into a horizontal line.
-- Adding new entries to the registry extends the system without changing the core generative equation.
-- `SPEC.md` remains the source of truth for mathematical and phonetic assumptions.
+| Module | Responsibility |
+|---|---|
+| `src/phonetics/` | Script input, spelling, registry, target timing |
+| `src/math/curve.ts` | Trajectory, rotated orbit, wave and feature projection |
+| `src/math/somatic.ts` | Bidirectional calibration, syllable construction, pronunciation cues |
+| `src/render/` | Canvas, spectrum overlay, interactive spine and GIF |
+| `src/audio.ts`, `src/player.ts` | Audio graph and common clock |
+| `src/profiles.ts`, `src/main.ts` | Import validation, library, UI and modes |

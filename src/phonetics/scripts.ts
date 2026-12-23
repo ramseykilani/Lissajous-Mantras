@@ -3,15 +3,42 @@ import { iastIds, ipa, readPhones, spell, type Phone } from "./notation.js";
 import { namedRecitation, profileFor, proxyText } from "./recitations.js";
 export { spell } from "./notation.js";
 
+// Unambiguous everyday Latin spellings that never conflict with strict IAST,
+// so practitioners can type arbitrary sounds (sh, ee, oo, aa, final ng, w).
+const informalLatin = new Map<string, string>([
+  ["sh", "sha"],
+  ["aa", "aa"],
+  ["ee", "ii"],
+  ["ii", "ii"],
+  ["oo", "uu"],
+  ["uu", "uu"],
+  ["w", "va"],
+]);
+
 function readWord(word:string,unknown:Set<string>) {
   if(word==="aum") return "ॐ";
   const ids:string[]=[];
   for(let i=0;i<word.length;) {
     let width=Math.min(4,word.length-i);
     while(width && !iastIds.has(word.slice(i,i+width))) width--;
+    // Prefer unambiguous everyday digraphs (sh, aa, ee, ii, oo, uu) and word-final ng
+    // over falling back to single-letter splits when no multi-char IAST token matched.
+    if (width < 2 && word.slice(i, i + 2) === "ng" && (i + 2 === word.length || !/[aeiouāīūṛṝḷḹ]/u.test(word[i + 2]))) {
+      ids.push("nga");
+      i += 2;
+      continue;
+    }
+    if (width < 2 && i + 2 <= word.length && informalLatin.has(word.slice(i, i + 2))) {
+      ids.push(informalLatin.get(word.slice(i, i + 2))!);
+      i += 2;
+      continue;
+    }
     if(width) {
       ids.push(iastIds.get(word.slice(i,i+width))!);
       i+=width;
+    } else if (informalLatin.has(word[i])) {
+      ids.push(informalLatin.get(word[i])!);
+      i += 1;
     } else {
       const ch=String.fromCodePoint(word.codePointAt(i)!);
       unknown.add(ch);

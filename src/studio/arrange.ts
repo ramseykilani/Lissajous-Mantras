@@ -56,8 +56,8 @@ export function arrange(app:Studio) {
     patterns.map((p,i)=>`<option value="${i}">${p.name}</option>`).join("");
   pattern.onchange=()=>{
     const preset=patterns[Number(pattern.value)];
-    if (preset.example) app.view.graph=preset.example==="depth" ? "depth":"path";
-    if (preset.example==="depth" || preset.example==="aum") app.graphs=true;
+    if (preset.example) app.view.graph=preset.example==="depth" && !app.design.axis ? "depth":"path";
+    if ((preset.example==="depth" && !app.design.axis) || preset.example==="aum") app.graphs=true;
     app.edit(d=>d.stops=structuredClone(preset.stops),true,0);
     if (preset.example==="aum") toast("All knots are pinned to ॐ. Unpin one to let Studio match its target.");
     app.seek(app.step.at);
@@ -241,10 +241,13 @@ export function arrange(app:Studio) {
         !text.value.trim() ? "Using the default ॐ." : d.axis && /^oh?m$/i.test(text.value.trim()) ? "OM and AUM label one sweep. Type /om/ for a sustained o then m." : "";
       return;
     }
+    el("point-options-title").textContent=d.axis ? "Timing" : "Depth & timing";
+    const depthOption=pattern.querySelector<HTMLOptionElement>(`option[value="${patterns.findIndex(p=>p.example==="depth")}"]`);
+    if (depthOption) depthOption.hidden=!!d.axis;
     const fields: (keyof Stop)[]=["y","depth","grip","at","weight","pin"];
     const match=patterns.findIndex(p=>p.stops.length===d.stops.length &&
       p.stops.every((s,i)=>fields.every(k=>s[k]===d.stops[i][k])));
-    pattern.value=match<0?"custom":String(match);
+    pattern.value=match<0 || (d.axis && patterns[match]?.example==="depth") ? "custom":String(match);
     el("count").textContent=d.stops.length+" / "+MAX_STOPS;
     button("add").disabled=d.stops.length===MAX_STOPS;
     button("remove").disabled=d.stops.length===1;

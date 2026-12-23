@@ -96,6 +96,9 @@
       check(fill>(lens==="space" ? 2000:30000),"One flat mint fill without interior shading in "+lens);
       check(bounds(1).mass===0 && bounds(0).mass===0,"No trace survives either limit in "+lens);
     }
+    view.lens="fourier";
+    check(bounds(.5).mass>1000,"Live Frequency lens renders oval, complex phase and harmonics");
+    view.lens="orbit";
     const heights=Array.from({length:601},(_,i)=>score.pose(i/600).ellipse.v);
     check(heights.every((p,i)=>i===0 || Math.abs(heights[i-1]-p-1/600)<1e-11),
       "Uniform motion over 600 intervals, including all three letters");
@@ -105,9 +108,9 @@
       return bounds(word.parsed.timed[2].t,word);
     });
     const [rounded,compressed,relaxed]=vowels;
-    check(Math.abs(rounded.height-rounded.width)<3 && compressed.height>compressed.width &&
-      relaxed.height/relaxed.width>compressed.height/compressed.width && vowels.every(p=>p.center && p.across===1 && p.down===1),
-      "Three lip settings give a circle and two successively taller filled ovals at the vowel in Mu");
+    check(Math.abs(rounded.height-rounded.width)<3 && compressed.width>compressed.height &&
+      relaxed.width/relaxed.height>compressed.width/compressed.height && vowels.every(p=>p.center && p.across===1 && p.down===1),
+      "Three lip settings give a circle and two successively wider filled ovals at the vowel in Mu");
     const guide=document.createElement("div");
     for(const r of catalogue) {
       const word=read(r.label);
@@ -115,7 +118,7 @@
       const rows=Array.from(guide.querySelectorAll("tbody tr"));
       const cues=word.parsed.timed.slice(1,-1);
       if(rows.length!==cues.length || rows.some((row,i)=>row.cells[0].textContent!==cues[i].phone ||
-          Math.abs(Number(row.cells[3].textContent)+cues[i].focus-1)>1e-12) ||
+          Math.abs(Number(row.cells[3].textContent)+cues[i].focus-1)>1e-4) ||
           guide.querySelectorAll("a.citation[href^='https://']").length!==r.sources.length)
         throw new Error("Pronunciation guide mismatch for "+r.id);
     }

@@ -29,8 +29,6 @@ body.shape-mode {
 .shape-mode :is(button:not(:disabled),a):hover {background-color:#28364a;border-color:transparent;color:white}
 .shape-mode #mantra {background:#0c1320;border-color:#344052;border-radius:10px}
 .shape-mode #mantra:focus {border-color:var(--mint)}
-.shape-mode :is(#blind-check,#reflect) {background:#ffdb9e0a;color:var(--gold);border-color:#ffdb9e40}
-.shape-mode :is(#blind-check,#reflect):hover {background:#ffdb9e20}
 .shape-mode #remix {background:transparent;border-color:transparent;margin-block:3px;padding-block:8px}
 .shape-mode #remix:hover {background:var(--faint)}
 .shape-mode #presets {gap:1px 5px}

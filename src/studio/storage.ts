@@ -103,7 +103,7 @@ export function readNotebook(raw:string):Notebook {
     });
     const v=p.scene===undefined ? defaultScene:p.scene;
     assert(v && ["path","depth","wave","pitch"].includes(v.graph) && [3,7,101].includes(v.level));
-    assert(["orbit","weave","space"].includes(v.lens) && (v.angle===0 || v.angle===Math.PI/4));
+    assert(["orbit","weave","space","fourier"].includes(v.lens) && (v.angle===0 || v.angle===Math.PI/4));
     assert(num(v.tilt,-1.5,1.5) && num(v.yaw,-1e6,1e6));
     assert(v.centers===undefined || isCenterMap(v.centers));
     assert(v.omLabels===undefined || typeof v.omLabels==="boolean");

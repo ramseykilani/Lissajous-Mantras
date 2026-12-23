@@ -168,7 +168,7 @@ export function perform(design:Design, reports:Observation[]=[], predictor?:Pred
     const index = f.active.knot ?? 0;
     const z=depth(t);
     return { ...f, ideal:body ? height(t) : f.focus, idealDepth:body ? targetDepth(t):z, index, depth:z,
-      pitch:pitchAt(f.ellipse?.v ?? f.focus,design), wave:position(f).wave };
+      pitch:pitchAt(f.ellipse ? 1-f.ellipse.v : f.focus,design), wave:position(f).wave };
   }
   const meanDistance = steps.reduce((sum,s) => sum + (s.target ? Math.abs(s.target.y-s.estimate.y) : 0),0)/steps.length;
   return { parsed,steps,plan,pose,heat:parsed.axis ? shapeMass(track) : parsed.spectrum ? Array.from(decompose(parsed).spatial) : spectrum(parsed,101),meanDistance,source:design.source };

@@ -1,12 +1,10 @@
 /* The path is always present. Letter positions are a removable layer. */
-body:not(.shape-mode) .shape-only,#stage.graphs .sound-run,.shape-mode #phone-strip {display:none}
+body:not(.shape-mode) .shape-only,.shape-mode .legacy-only,#stage.graphs .sound-run,.shape-mode #phone-strip {display:none}
 .shape-mode #stage .body-field {grid-template-rows:auto auto minmax(0,1fr) auto auto auto}
 .axis-row {display:flex; justify-content:center;align-items:center;gap:9px; color:var(--dim);font-size:12px; padding-top:6px}
 .axis-row button {padding:5px 9px; font-weight:500}
 .shape-mode #shape-title {color:#a6c8c3}
-.shape-mode #blind-check {margin:14px 0 0; padding-block:10px; color:var(--gold); border-color:#806e48; background:#282b23}
-.shape-mode #blind-check:hover {background:#3c4033}
-.shape-mode #remix {margin-top:7px}
+.shape-mode #remix {margin-top:12px}
 .shape-mode #active-phone span {font-size:clamp(19px,2.5vw,35px)!important}
 .shape-mode #spine {margin-block:3px}
 /* In Sounds, keep the moving position distinct from whole-phrase

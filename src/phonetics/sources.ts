@@ -12,6 +12,8 @@ export const sources = {
   shanti: ["Sanskrit dictionary · Śānti","https://www.wisdomlib.org/definition/shanti"],
   gate: ["Heart Sūtra · Sanskrit text","https://www.dsbcproject.org/canon-text/content/69/589"],
   nasal: ["Anusvāra in recitation","https://ayi.info/en/insights/sanskrit-and-devanagari/sanskrit-pronunciation/anusvara-m"],
+  shatcakra: ["Yogic Body · chakra bījas","https://www.sahapedia.org/yogic-body"],
+  hamsa: ["Sanskrit dictionary · So’ham","https://www.wisdomlib.org/definition/soham"],
   mani: ["Mipham · parallel readings","https://www.lotsawahouse.org/tibetan-masters/mipham/six-syllable-avalokiteshvara"],
   tibet: ["Khyentse Vision · six syllables","https://www.khyentsevision.org/static/published-pdfs/D391_Six-Syllable_Mantra_Supplication_Sadhana.pdf#page=8"],
   elohim: ["Pealim · Elohim","https://www.pealim.com/dict/4592-elohim/"],

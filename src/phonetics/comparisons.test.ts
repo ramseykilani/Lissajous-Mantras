@@ -53,11 +53,11 @@ describe("Om & Amen", () => {
     const compare=(pair:string)=>explainPair(readPair(pair)!,true,false,true);
     for(const pair of ["aum,aim","ai-nasal,aum"]) {
       expect(compare(pair)).toContain("same [m] hum");
-      expect(compare(pair)).toContain("movements coincide");
+      expect(compare(pair)).toContain("different heights and timings");
     }
     for(const pair of ["om,om-nasal","ai-nasal,aim"]) expect(compare(pair)).toContain("same motion throughout");
     expect(compare("om-nasal,amen")).toContain("between the vowels");
-    expect(compare("aum,om")).not.toContain("movements coincide");
+    expect(compare("aum,om")).not.toContain("different heights and timings");
   });
 
   it("accepts only complete pairs of known entries", () => {

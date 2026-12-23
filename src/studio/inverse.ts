@@ -85,12 +85,18 @@ export function solve(stops:Stop[], tuning:Tuning, predict:Predictor, pool=inven
   if (predict.axis) {
     const ranked=rows.map((row,i)=>{
       const grip=stops[i].grip;
-      // A sustained short vowel or a closed hum is easier to inspect than
-      // a brief stop. Otherwise give priority to the requested manner.
+      // Match target height exactly first, then break ties by the requested
+      // feeling (open/clear, breathy/aspirated, or humming/nasal) and simplicity.
       const preference=({sound:s}:Match)=>{
-        const bonus=grip==="Unsettled" ? s.nasal : grip==="Heavy" ? s.aspiration : Number(s.openness===1);
-        return bonus*10+2*s.voice+Number(s.openness>0)+s.nasal
-          +Number(s.iast.normalize("NFD").length===1);
+        const openPure = Number(!s.coda && !s.aspiration && s.openness === 1);
+        const airy = s.aspiration;
+        const hum = s.nasal;
+        const bonus = grip==="Unsettled" ? hum*12 + Number(s.word==="ॐ")*2
+          : grip==="Heavy" ? airy*12 + Number(!s.coda)*2
+          : openPure*10 + Number(!s.onset)*4 + Number(!s.coda)*2;
+        const simplicity = (s.ids.length===1 ? 3 : s.ids.length===2 ? 2 : 1)
+          + Number(s.iast.normalize("NFD").length===1);
+        return bonus + 2*s.voice + Number(s.openness>0) + simplicity;
       };
       return row.sort((a,b)=>a.local-b.local || preference(b)-preference(a));
     });

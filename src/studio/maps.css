@@ -162,10 +162,10 @@
 }
 #alternate-readings button span,.lip-choices button span {font:18px/1.4 "Segoe UI",system-ui,sans-serif;color:var(--ink)}
 #alternate-readings [aria-pressed=true],.lip-choices button[aria-pressed=true] {
-.lip-check {display:grid;gap:10px;padding-block:10px}
-.lip-check .observation-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
   background:color-mix(in srgb,var(--mint) 9%,transparent);color:var(--mint);border-color:#6ba796;
 }
+.lip-check {display:grid;gap:10px;padding-block:10px}
+.lip-check .observation-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
 #mu-prediction {text-align:center;font-variant-numeric:tabular-nums;color:var(--gold)}
 .mu-panel .lip-choices {margin:0}
 .mu-panel .mu-samples small {display:block;white-space:normal;min-height:1.45em}

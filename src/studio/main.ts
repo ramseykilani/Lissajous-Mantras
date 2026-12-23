@@ -2,7 +2,6 @@ import { fourierPanel } from "./fourier-panel";
 import { compareMaps } from "./map-panel";
 import { compareMu } from "./mu-panel";
 import { hypothesis, fitShape, chooseSound } from "./hypothesis";
-import { observe, journal, testFit } from "./observe";
 import { button, el } from "../dom";
 import { arrange } from "./arrange";
 import { library, save } from "./archive";
@@ -36,12 +35,11 @@ const redraw=stage(app);
 const panels:Record<string,(app:Studio)=>void>={
   spectrum:app=>app.design.axis ? hypothesis(app) : spectrumPanel(app),
   "spectrum-score":app=>app.design.axis ? hypothesis(app) : spectrumPanel(app),
-  "one-seed":app=>app.design.axis ? fitShape(app,text=>testFit(app,text)) : spectrumPanel(app,true),
+  "one-seed":app=>app.design.axis ? fitShape(app) : spectrumPanel(app,true),
   fourier:fourierPanel,help,legend:projection,practice,compare,hum,save,library,guide,
   "compare-maps":compareMaps,"compare-mu":compareMu,
-  reflect:app=>app.design.axis ? observe(app) : reflect(app),
-  "blind-check":app=>observe(app),
-  "my-map":app=>app.design.axis ? journal(app) : personalMap(app),
+  reflect:app=>{ if (!app.design.axis) reflect(app); },
+  "my-map":app=>{ if (!app.design.axis) personalMap(app); },
   "more-seeds":app=>app.design.axis ? chooseSound(app) : explore(app),
   "audio-settings":soundPanel,equations:app=>app.design.axis ? hypothesis(app) : mathPanel(app),export:exportPanel,
 };
@@ -55,7 +53,6 @@ button("to-art").onclick=()=>{el("stage").classList.remove("map-open");button("t
 app.start(()=>{editor();redraw();});
 const view=new URL(location.href).searchParams.get("view");
 if (app.design.spectrum && view==="spectrum") spectrumPanel(app);
-if (app.design.axis && view==="test") observe(app);
 if (app.design.axis && view==="hypothesis") hypothesis(app);
 if (app.design.axis && view==="fourier") fourierPanel(app);
 if (app.design.axis && view==="maps") compareMaps(app);

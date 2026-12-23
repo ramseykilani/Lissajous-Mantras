@@ -29,7 +29,7 @@ describe("A single scale and different spoken readings",()=>{
     expect(heights("u")).toEqual([.5]);
     expect(heights("/om/")).toEqual([.25]);
     expect(heights("मा")).toEqual([.025]);
-    expect(heights("i")).toEqual([.125]);
+    expect(heights("i")).toEqual([.85]);
     // An explicitly saved smaller range is still honored.
     expect(perform({...draft("u"),axis:{vertical:.16,horizontal:.92}}).pose(.5).focus).toBeCloseTo(.54);
   });
@@ -43,7 +43,7 @@ describe("A single scale and different spoken readings",()=>{
       expect(ids(text)).toEqual(sequence);
       expect(q.steps.map(s=>s.syllable.iast)).toEqual(["oṃ","ma","ṇi","pad","me","hūṃ"]);
       expect(q.steps[3].syllable.ids).toEqual(["pa","a","da"]);
-      expect(heights(text)).toEqual([.25,.025,.125,.025,.0625,.5]);
+      expect(heights(text)).toEqual([.25,.025,.85,.025,.7,.5]);
     }
     expect(ids("ॐ")).toEqual(["a","u","ma"]);
     expect(ids("ॐ नमः शिवाय").slice(0,2)).toEqual(["o","anusvara"]);
@@ -58,17 +58,17 @@ describe("A single scale and different spoken readings",()=>{
       expect(q.parsed.unknown).toEqual([]);
       expect(q.steps.map(s=>s.syllable.iast)).toEqual(["om","ma","ni","pe","mé","hung"]);
       expect(ids(text)).toEqual(sequence);
-      expect(heights(text)).toEqual([.25,.025,.125,.0625,.0625,.5]);
+      expect(heights(text)).toEqual([.25,.025,.85,.7,.7,.5]);
     }
     expect(ids("Om Mani Peme Hung")).not.toEqual(ids("Om Mani Padme Hum"));
   });
 
-  it("derives all landmarks from Sanskrit features without word-specific heights or holds",()=>{
+  it("derives all landmarks from phonetic features without word-specific heights or holds",()=>{
     for(const reading of [sanskrit,tibetan]){
       const q=score(reading.label);
       expect(ids(reading.label)).toEqual(ids(proxyText(reading)));
       for(const p of q.parsed.timed.slice(1,-1)) {
-        expect(q.pose(p.t).ellipse!.v).toBeCloseTo(verticality(getTarget(p.id)),12);
+        expect(q.pose(p.t).ellipse!.v).toBeCloseTo(verticality(p.target),12);
       }
       expect(q.steps.every(s=>s.start<=s.at && s.at<=s.end)).toBe(true);
       for(let i=1;i<500;i++) expect(q.pose(i/500).ellipse!.area).toBeGreaterThan(0);
@@ -83,10 +83,10 @@ describe("A single scale and different spoken readings",()=>{
       expect(ids(text)).toEqual(["ma","u"]);
       expect(q.steps[0].syllable.word).toBe("[mɯᵝ]");
       expect(q.parsed.timed[2].articulation).toContain("compress");
-      expect(heights(text)).toEqual([.4375]);
+      expect(heights(text)).toEqual([.5625]);
       expect(q.heat).not.toEqual(score("मु").heat);
     }
-    for(const text of ["[mɯ]","/mɯ/"]) expect(heights(text)).toEqual([.375]);
+    for(const text of ["[mɯ]","/mɯ/"]) expect(heights(text)).toEqual([.625]);
     expect(heights("मु")).toEqual([.5]);
     expect(score("मु").parsed.ipa).toBe("mu");
     expect(score("/mu/").parsed.label).toBe("मु");

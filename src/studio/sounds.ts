@@ -121,10 +121,13 @@ function describe(parts: TimedTarget[], peak: number, word: string, ipa: string)
 export function onAxis(s:Syllable, axis:BodyAxis):Syllable {
   const at=(index:number)=>bodyAt(verticality(s.gestures[index]),axis);
   const peak=s.gestures[s.peak];
+  const onset=s.onset ? s.gestures[Math.max(0,s.peak-1)] : peak;
+  const tail=s.coda ? s.gestures.at(-1)! : peak;
   const chant=s.word==="ॐ";
   return {...s,y:at(s.peak),entry:at(0),exit:at(s.ids.length-1),
     ...(chant ? {plain:"ah–oo–m",cue:"Open the jaw, round the lips and close them into a hum."} : {}),
-    place:peak.s,openness:peak.p,voice:peak.ghosa,aspiration:peak.prana,nasal:peak.nasal};
+    place:peak.s,openness:peak.p,voice:onset.ghosa,aspiration:s.onset ? onset.prana : peak.prana,
+    nasal:s.coda ? tail.nasal : peak.nasal};
 }
 
 export function onSpectrum(s: Syllable): Syllable {
@@ -208,8 +211,8 @@ export function syllabify(score: ParsedMantra): Unit[] {
 const dictionary = new Map<string,Syllable>();
 export function readSeed(input: string, spectrum = false, axis?:BodyAxis): Syllable | undefined {
   if (axis) {
-    const single=isolated().find(s=>s.word===input);
-    const seed=single ?? readSeed(input);
+    const listed=chantable().find(s=>s.word===input) ?? isolated().find(s=>s.word===input);
+    const seed=listed ?? readSeed(input);
     return seed && onAxis(seed,axis);
   }
   if (spectrum) {
@@ -239,6 +242,7 @@ export function readSeed(input: string, spectrum = false, axis?:BodyAxis): Sylla
 /** 28 × 10 × 3 pronounceable candidates. Build lazily and only once. */
 let normalizedPool: Syllable[] | undefined;
 let isolatedPool:Syllable[]|undefined;
+let chantablePool:Syllable[]|undefined;
 function isolated() {
   return isolatedPool ??= axisSounds.map(({word,refined})=>{
     const parsed=parseMantra(word);
@@ -247,8 +251,52 @@ function isolated() {
   });
 }
 
+// Pronounceable, chantable syllables and sustained hums for current Studio's
+// Body → Mantra mode. Vowels span Root → Brow (2.5% → 85%) and sustained
+// nasals span Brow → Crown (88% → 97.5%), eliminating bare unpronounceable stops.
+const axisOnsets = ["la","va","ra","ya","ha","sa","sha","ma","na","ga","gha","ka","kha","da","dha","ta","ba","bha","pa","ja"];
+const axisVowels = ["a","aa","o","u","uu","e","i","ii","ai","au","ri","li","ecandra","ocandra"];
+const axisHums = ["ma","anusvara","nga","na","nya","nna"];
+const axisClassics = ["ॐ","श्रीं","ह्रीं","क्लीं","क्रीं"];
+function chantable() {
+  if (chantablePool) return chantablePool;
+  const seen = new Map<string, Syllable>();
+  const add = (word: string) => {
+    if (seen.has(word)) return;
+    const parsed = parseMantra(word);
+    if (parsed.unknown.length) return;
+    const units = syllabify(parsed);
+    if (units.length !== 1) return;
+    const s = units[0].syllable;
+    if (s.word !== word) return;
+    seen.set(word, s);
+  };
+  for (const w of axisClassics) add(w);
+  for (const v of axisVowels) {
+    add(spell([v]));
+    add(spell([v, "anusvara"]));
+  }
+  for (const {word, id, refined} of axisSounds) {
+    if (refined && vowels[id]) add(word);
+  }
+  for (const onset of axisOnsets) {
+    for (const v of ["a","aa","o","u","uu","e","i","ii"]) {
+      add(spell([onset, v]));
+      add(spell([onset, v, "anusvara"]));
+    }
+  }
+  for (const hum of axisHums) {
+    const word = spell([hum]);
+    if (!seen.has(word)) {
+      const parsed = parseMantra(word);
+      seen.set(word, describe(parsed.timed.slice(1,-1), 0, word, parsed.ipa));
+    }
+  }
+  return chantablePool = Array.from(seen.values());
+}
+
 export function inventory(spectrum = false, axis?:BodyAxis): Syllable[] {
-  if (axis) return isolated().map(s=>onAxis(s,axis));
+  if (axis) return chantable().map(s=>onAxis(s,axis));
   if (spectrum) {
     if (normalizedPool) return normalizedPool;
     const pool: Syllable[] = [];

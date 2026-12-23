@@ -57,7 +57,8 @@ export class Studio {
       this.design.sound.drone=0;
       this.design.sound.space=0;
       this.view.angle=0;
-      this.view.lens="orbit";
+      const lens=query.get("lens");
+      this.view.lens=lens==="fourier" || lens==="weave" || lens==="space" ? lens : "orbit";
     } else if (map==="spectrum") {
       this.design.spectrum=true;
       this.view.lens="orbit";
@@ -72,7 +73,7 @@ export class Studio {
       this.design.source="text";
       this.design.text=text?.slice(0,600) || "ॐ";
     } else if (example) {
-      this.view.graph=example.example==="depth" ? "depth":"path";
+      this.view.graph=example.example==="depth" && !this.design.axis ? "depth":"path";
       this.graphs=example!==single;
     }
     if (query.get("view")==="graphs") this.graphs=true;

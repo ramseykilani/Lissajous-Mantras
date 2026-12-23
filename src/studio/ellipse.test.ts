@@ -102,7 +102,7 @@ describe("Geometry as a testable body hypothesis",()=>{
     const score=shape(SOUNDS.map(p=>spell([p.id])).join(" "));
     for(const point of score.parsed.timed.slice(1,-1)) {
       const f=score.pose(point.t),raw=getTarget(point.id);
-      expect(f.focus).toBeCloseTo(Math.max(.025,Math.min(.975,(1-raw.s+raw.p)/2)),12);
+      expect(f.focus).toBeCloseTo(verticality(raw),12);
       const model=ellipseAt(verticality(raw));
       expect(f.ellipse!.v).toBeCloseTo(model.v,11);
       expect(f.ellipse!.area).toBeCloseTo(model.area,11);
@@ -112,6 +112,16 @@ describe("Geometry as a testable body hypothesis",()=>{
     expect(score.parsed.timed.length).toBe(62);
     const ending=(word:string)=>{const s=shape(word);return s.pose(s.parsed.timed.at(-2)!.t).ellipse!.v;};
     expect(ending("aim")).toBeCloseTo(ending("ॐ"),12);
+    // Ascending acoustic-chakra resonance across vowels, chakra bījas, and stop voicing/aspiration
+    const h=(id:string)=>Number((1-verticality(getTarget(id))).toFixed(6));
+    expect([h("a"),h("o"),h("u"),h("e"),h("i"),h("ma")]).toEqual([.025,.25,.5,.7,.85,.975]);
+    expect(h("la")).toBeLessThan(h("va"));
+    expect(h("va")).toBeLessThan(h("ra"));
+    expect(h("ra")).toBeLessThan(h("ya"));
+    expect(h("ya")).toBeLessThan(h("ha"));
+    expect(h("ba")).toBeLessThan(h("bha"));
+    expect(h("bha")).toBeLessThan(h("pa"));
+    expect(h("pa")).toBeLessThan(h("pha"));
   });
   it("can reverse or restrict the body axis without altering the curve or pitch",()=>{
     const base=shape("śrīṃ"), axis={vertical:.22,horizontal:.68};
@@ -140,8 +150,16 @@ describe("Geometry as a testable body hypothesis",()=>{
     expect(fitAxisSeed([stop(.5,1)],descending).winner.gap).toBeCloseTo(.025);
     expect(fitAxisSeed([stop(.2,.11),stop(.5,.4),stop(.8,.99)],descending).winner.gap).toBeGreaterThan(.1);
   });
-  it("chooses a true nearest neighbor for every free point and keeps bare consonants in saved drafts",()=>{
+  it("chooses a true chantable nearest neighbor for every free point with zero bare stops",()=>{
     const axis={vertical:.25,horizontal:.8},set=inventory(false,axis);
+    // Every Body → Mantra candidate is either a vowel/syllable or a sustained nasal hum (never a bare stop)
+    expect(set.every(s=>s.gestures[s.peak].p===1 || s.gestures[s.peak].nasal>0)).toBe(true);
+    const fullSet=inventory(false,up);
+    for(let i=0;i<=20;i++) {
+      const y=i/20;
+      const best=Math.min(...fullSet.map(s=>Math.abs(s.y-y)));
+      expect(best).toBeLessThanOrEqual(.075);
+    }
     const stops=Array.from({length:7},(_,i)=>stop((i+1)/8,i/6));
     const d={...draft("a",axis),source:"body" as const,stops};
     const score=perform(d);

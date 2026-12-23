@@ -151,7 +151,7 @@ describe("Mu as a partial reversal",()=>{
     for(const axis of [chantingAxis,flipAxis(chantingAxis),descending]) {
       const comp=muPaths({...design,axis});
       expect(comp.mu.parsed.label).toBe(preset);
-      expect(comp.fraction).toBeCloseTo((.5625-.025)/.95,12);
+      expect(comp.fraction).toBeCloseTo((.4375-.025)/.95,12);
       const reverse=perform({...design,text:"m u a",axis});
       let max=0;
       for(let i=0;i<=256;i++){
@@ -161,7 +161,7 @@ describe("Mu as a partial reversal",()=>{
         if(i===128) expect(Math.abs(whole.ellipse!.v-b.ellipse!.v)).toBeGreaterThan(.2);
       }
       expect(max).toBeLessThan(1e-12);
-      expect(comp.at(1,true)[1].focus).toBeCloseTo(bodyAt(.5625,axis),12);
+      expect(comp.at(1,true)[1].focus).toBeCloseTo(bodyAt(.4375,axis),12);
       expect(comp.at(1,false).every(p=>!p.ellipse!.area)).toBe(true);
     }
   });

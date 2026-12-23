@@ -4,11 +4,33 @@ Studio lets you compose a path, turn it into a phrase, and check the phrase agai
 
 This is a creative instrument. Its coordinates and sound families are design choices. A microphone can supply audio features. Only you can report a feeling, its location or an outcome. The model makes no diagnosis or promise of relief. Generated syllables can have no Sanskrit meaning or traditional use.
 
+## Find your way around Studio
+
+Studio opens with Aum. The ink, body marker, pronunciation cue and plot move together. On a phone the drawing sits below the oval. Select the mantra title to edit the text, choose another reading or switch to **Body → Mantra**. Select a letter on the plot to pause there. Drag on the plot or use the playback slider to move through the phrase.
+
+Try **U**. The ink is a circle at 100% of its maximum area. The point is halfway up the body, near Heart. The rising plot shows height `0.5`. The green circle reads **587 THz · 511 nm**. A quarter and three quarters of the way through, the area is about 71% in both places. One oval is tall and the other is wide. The predicted heights are 25% and 75% on the default rise. The warm and cool ovals have the same paper grain.
+
+| 20% up · 644 nm | 50% up · 511 nm | 80% up · 423 nm |
+| --- | --- | --- |
+| ![Tall red oval and low body marker](docs/studio/height-20.jpg) | ![Green circle and marker at the midpoint](docs/studio/height-50.jpg) | ![Wide violet oval and high body marker](docs/studio/height-80.jpg) |
+
+Open **Details** to change the figure, landmarks or plot in place. The closest name is highlighted beside the figure. The number below it is the continuous predicted height. Try another guide at U and check that the point stays put. Switch to **Shape s** to see why the same oval moves down the shape scale as its body prediction rises. Close **Details** to keep following it with fewer controls.
+
+The sliders beside Play open **Letters**, **Color by height**, **Landscape**, **Sound & pacing**, **Chanting guide** and **Practice**. Turn off **Landscape** for plain paper. The outer corners button expands the view. The menu beside **Library** includes the body path editor, **Hum**, **Compare**, saving, export, **My observations**, help and Classic.
+
+### Visible light
+
+Select the **THz · nm** reading to open the [visible light ruler](docs/studio/light-phone.jpg), or add `?view=light` to the local Studio URL. Drag across the painted strip to sample a height from 0 to 1. Select a row to check a landmark. Change the guide in the ruler to compare names without changing the main view or seeking the player. The moving wash and point disappear at zero area. The ruler can still show the colors at the limits.
+
+The color follows the exact height. Each equal step up the body adds the same amount of optical frequency, from 384.3 THz at the root (780 nm) to 788.9 THz at the crown (380 nm). Wavelength decreases as frequency rises. The ruler shows one decimal place. At U the height is 0.500 and the frequency is 586.6 THz. **Heart** and **Middle** in the dantian guide both sit at 0.540 and 602.8 THz. Changing the name leaves the wash alone. [How Studio calculates and displays these colors](HYPOTHESIS.md#visible-light-as-a-guide-to-height).
+
+Turn off **Color by height** in the sliders beside Play to use the original vermilion ink, or open `?wash=vermilion`. The texture, shape, timing and predictions stay the same. Practice and image exports use your selected wash.
+
 ## Sounds and maps
 
 The [A–U–M hypothesis](HYPOTHESIS.md) starts with one movement you can imagine or voice. **Area** shows its filled interior. The figure disappears at zero area. **Trail** adds other moments and **3D** arranges them along a time axis. **Prediction** opens the rule. **Range** changes the proposed body limits. The working hypothesis for AUM is a rise.
 
-**Shape s** plots dimensionless position `s` over one traversal. In AUM this goes from 1 to 0 at constant speed and the area follows `sin(πt)`. Switch to [Body height](https://www.ramseykilani.ca/mantras/?plot=height) at the same instant to see the proposed path on the body. With the starting hypothesis the shape position falls while the body height rises.
+**Body height** is the default plot. In a full rising AUM, height equals `1 − s`. The plot and the point move up together. **Shape s** (`?plot=shape`) uses the aspect of the oval. Tall is near 1 and wide is near 0. In AUM `s` falls at constant speed and the area follows `sin(πt)`.
 
 Select **AUM**, **OM** or **None** to use three, two or zero labels. These settings change the landmarks and preserve the movement. Click a marker to inspect an instant or drag across the plot. **None** also hides the lettering in practice, PNG and GIF output. [Open the expanded sweep](https://www.ramseykilani.ca/mantras/?view=sweep).
 
@@ -30,7 +52,7 @@ Select **AUM**, **OM** or **None** to use three, two or zero labels. These setti
 
 **Save observation** stores the original rule, range, timing, notes and what you marked in this browser. **My observations** reports new trials on other mantras separately from AUM and separates drawings from individual marks. **Find sounds for this drawing** opens a simplified body draft of up to seven points. Save first to keep your full drawing. The mathematical CSVs contain model data only.
 
-Studio opens in **Mantra → Body** with Aum. On a phone, **Words** reveals the editor and **Body** shows the full map.
+Studio opens in **Mantra → Body**. On a phone, tap the mantra title to reveal the editor. Close it to return to the two drawings.
 
 Choose **Om & Amen** for [12 readings and their sources](SOUNDS.md). **Compare side by side** has two word selectors and a shared clock. **Match endings** holds the actual last sound in each word. The map selector changes the interpretation of the same words. Choosing a word puts its spelling in the editor and selects its pronunciation.
 
@@ -63,7 +85,7 @@ For a comparison without any files, use **Library → Classic → Try three comp
 
 ## Compose a phrase
 
-**Body → Mantra** starts with a single point at the heart and supports up to seven ordered points, also called knots. Tap the body to add one, drag a number to change height, or move a ring on the chart to edit its time and height or depth. On narrow screens, **Body** and **Figure** switch views. **Edit** reveals the controls. The arrows in the knot inspector exchange sounds and targets while keeping the two times in place.
+**Body → Mantra** starts with a single point at the heart and supports up to seven ordered points, also called knots. Tap the body to add one, drag a number to change height, or move a ring on the chart to edit its time and height or depth. Numbers on the left mark requested heights. When several coincide, the lines beside the numbers still end at the exact heights. The red point on the figure follows the prediction. On narrow screens, close the editor to see the drawing. Tap the mantra title to reopen the controls. The arrows in the knot inspector exchange sounds and targets while keeping the two times in place.
 
 - **All sounds** ranks the individual sounds for one point. **Fit one seed to these points** searches ordered two- and three-sound sequences. **Test against my points** keeps each requested position with the corresponding sound for a new observation. **Try this sequence** opens a result as text while keeping the body draft. Undo restores the previous edit. The older Spectrum comparison uses **Current phrase**, **Fitted seed** and **Use this seed**.
 - **Tight** favors voiced, open sounds. **Heavy** favors an aspirated onset. **Buzzing** favors a nasal finish. **Intensity** adjusts prominence and the cost of missing that point.
@@ -83,7 +105,7 @@ The dashed path joins targets. The colored curve follows predicted positions, in
 
 **Sound** starts off. **Solo** repeats a selected syllable. **Chanting guide** lists pronunciation and timing cues. Timestamps mark moments in the animation. They do not prescribe natural syllable durations. The synthetic guide uses vowel-like tones to help with pitch and pacing. It does not speak the words. Adjust duration from 4 to 32 seconds, root pitch, glide, drone, room and listening volume next to the sound toggle. Glide at zero holds one register. **Between phrases** sets 0–12 seconds of silence, initially one second. Practice takes that value as its initial break between rounds. A single export contains one phrase. Practice WAVs include the rests between rounds.
 
-**Practice** supports 1–12 silent or guided rounds, a three-second count-in and rests of 0–12 seconds. **Guide WAV** includes the inter-round rests and omits the count-in. **Pitch echo** listens for one silent cycle and plots your pitch against the guide. It summarizes median pitch offset in semitones and median absolute difference after that offset is removed. You can turn a detected contour into another composition. It cannot assess pronunciation or internal sensations.
+**Practice** supports 1–12 silent or guided rounds, a three-second count-in and rests of 0–12 seconds. Each round keeps the two drawings, cue and selected plot together. The moving point shows the prediction. Editing handles stay in the main player. Only the countdown appears during rests. **Guide WAV** includes the inter-round rests and omits the count-in. **Pitch echo** listens for one silent cycle and plots your pitch against the guide. It summarizes median pitch offset in semitones and median absolute difference after that offset is removed. You can turn a detected contour into another composition. It cannot assess pronunciation or internal sensations.
 
 ## Learn from your observations in the older Studio maps
 
@@ -97,7 +119,7 @@ The dashed path joins targets. The colored curve follows predicted positions, in
 
 - Studio saves to `lissajous.studio.v2` on this browser and origin. Classic uses `lissajous.library.v1`. Studio can read Classic profiles on the same origin and edits a copy. Different hosts, ports and browser profiles have separate storage. Classic imports use neutral depth and evenly spaced peaks. Extended short profiles repeat the last knot more softly. Old feedback has no reported coordinates and is omitted from training. To move from the old Workers site, open its Library in the same browser, back up with observations if desired and choose **Import JSON** on the new site.
 - Each save captures the active composition, displayed syllables, predicted locations, audio settings and view. **Compare saved take** replays that result even after more learning. **Open** restores the editable design and evaluates it with current reports if personalization was enabled. Save a new version to keep both.
-- **Export** creates a mono 24 kHz 16-bit WAV, a 1920 × 1920 PNG, a silent 480 × 480 animated GIF or one editable JSON composition. Spectrum adds a CSV of 256 positions and Fourier modes. The GIF keeps phrase duration at up to 15 fps and 180 frames. Listening volume and Solo affect live playback only. A single JSON export includes the targets and realized predictions. Reports and notes stay out.
+- **Export** creates a mono 24 kHz 16-bit WAV, a 1920 × 1920 PNG, a silent 480 × 480 animated GIF or one editable JSON composition. Studio’s shape CSV includes the projected optical frequency and wavelength wherever the area is nonzero. Spectrum adds a CSV of 256 positions and Fourier modes. The GIF keeps phrase duration at up to 15 fps and 180 frames. Listening volume and Solo affect live playback only. A single JSON export includes the targets and realized predictions. Reports and notes stay out.
 - **Library → Back up** can include reports, notes and saved check predictions via the checkbox. Browser storage and backup files are plain text. Import validates the batch and previews additions, skipping identical entries. Limits are 500 compositions, 1,500 reports and 15 MB per import, subject to browser quota. Back up before clearing data.
 - Audio analysis runs locally. The app has no upload service and stores no recording. Closing the listening panel or hiding the tab stops the microphone. Studio also reads `?study=`, `?mantra=`, `?mode=body`, `?view=graphs`, `?set=om` and `?pair=` links. **Open this spelling in Classic** includes the spelling in the URL.
 - For standalone copies, run `npm run portable`. Keep `Studio.html` and `Classic.html` together. Directly opened files may have limited storage, clipboard or microphone support. Use localhost or HTTPS for those features. The portable Classic build skips URL rewriting on local files.
@@ -105,6 +127,8 @@ The dashed path joins targets. The colored curve follows predicted positions, in
 ## Implementation notes
 
 Start at [the Studio entry point](src/studio/main.ts). [The release check](README.md#reproduce-the-published-build) compares a local build with the published snapshot. For the purpose of each check, see [how to verify the intent](PROJECT_INTENT.md#checks-that-carry-the-intent-into-code).
+
+The [workspace](src/studio/workspace.ts) shares controls between views and restores their original positions when loading a comparison model. The [portrait](src/studio/seated.ts) and its overlay share a coordinate system. [Artwork notes](src/studio/art/README.md) describe the local images. The normal build serves these images and the typefaces as separate assets. The portable build embeds both.
 
 - `src/phonetics/recitations.ts` defines a reading as syllables with IPA and source references. `src/phonetics/notation.ts` keeps lip gestures, stress and tone with their sounds. `src/phonetics/sources.ts` contains the citations.
 - `src/studio/axis-fit.ts` searches allowed ordered sequences for the current model. The pronunciation test parses each proposed spelling again to check the predicted positions. This differs from the earlier dynamic program described below.

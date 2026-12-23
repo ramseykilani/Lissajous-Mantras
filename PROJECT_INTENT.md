@@ -56,7 +56,7 @@ The later 0–1 spectrum proposal asked whether one coordinate could relate soun
 
 > “That AUM is just a more detailed map to help people though but that OM is a more simple one that plots the trajectory essentially.”
 
-The request is to simplify the map without losing the movement. Keep **one flat fill**. A shaded bubble suggests lighting and curvature unrelated to felt area. The AUM, OM and unlettered views must agree frame by frame. The original Om comparison card still offers a deliberately different pronunciation with a sustained O.
+The original request for **one flat fill** was about preserving the area. A shaded bubble suggests lighting and curvature unrelated to felt area. The later visual clarification below allows pigment variation within that same two-dimensional boundary. The AUM, OM and unlettered views must agree frame by frame. The original Om comparison card still offers a deliberately different pronunciation with a sustained O.
 
 The owner asked whether the two Fourier components themselves could be O and M. Treat this as a question to test. In the current encoding the fixed and rotating terms both contribute throughout. O and M can instead identify two timed observations of the sum. They recover the whole curve if we already know the two frequencies and retain magnitude and phase. Record those assumptions so a later representation can challenge them.
 
@@ -72,15 +72,39 @@ The owner asked whether the two Fourier components themselves could be O and M. 
 
 The owner also asked about seven chakras, three Daoist fields, other traditions, and what lies outside the outer markers. Keep the guides separate from the movement. Compare their named regions side by side, preserve the unbinned view and explain where the drawing ends. Avoid inferring unseen centers from an artifact of binning. The suggestion that Zen Mu nearly reverses Om deserves a direct comparison with a time-reversed sweep, including a clear account of where the approximation stops.
 
+## Visual direction for Studio
+
+> “Let's really rethink the whole layout. I want this to feel beautiful and meditative.”
+
+The owner asked for a quieter visual experience, rejected the teal palette, gradients and dotted rendering of the seated person, and asked for a review of real screenshots. Let one movement hold attention. Keep the drawing legible, and make the analytical controls available when someone wants to inspect the prediction.
+
+> “I feel like these could all be one view because even when you're meditating you do want to see all these things at the same time.”
+
+The owner liked the ink landscape and seated drawing. Meditate, Body map and Explore split one movement across three screens. Show the shape, predicted body height, pronunciation cue and timeline together in Studio and during practice. Details can reveal additional controls in place. Keep the name beside the person, with one moving marker. A landmark name can change without the point snapping to that landmark. Numbered targets belong to the body editor. A test without hints must still withhold predictions until the person has made a report.
+
+The owner also asked for variation within the solid color and ruled out a glossy gradient. Keep the fibers and pools of ink still as the ellipse changes shape. The texture conveys no additional quantity. Keep the interior filled and both zero-area endpoints clear. The landscape remains optional.
+
+> “I feel like intuitively those should be going in the same direction.”
+
+Show **Body height** by default. In the full AUM pass the line and the point on the back rise together. Keep the descending **Shape s** plot available to inspect the aspect of the very same figure.
+
+> “The chakras should not tell us where the colors are.”
+
+The owner asked to keep the wash and change its color continuously from the lowest visible frequency at the root to the highest at the crown. Use the absolute predicted body height on a single 0–1 scale. Give equal increments of height equal increments of optical frequency. A named place samples the scale at its own height. Colors may differ from customary associations. Keep the moving color independent of the nearest name, the number of landmarks and the duration of the pass.
+
+Show the optical frequency and wavelength alongside the drawing. Let a separate ruler inspect even the two silent limits. The selected limits and screen approximation are [display conventions](HYPOTHESIS.md#visible-light-as-a-guide-to-height). Retain the original vermilion wash as an option.
+
 ## Checks that carry the intent into code
 
 Each live example has a corresponding check in this repository. Use [the local test instructions](README.md#checks) to run them or [compare a production build with the website release](README.md#reproduce-the-published-build).
 
 | Check | What should happen | Studio verification |
 | --- | --- | --- |
+| Follow one pass | The drawing, point, cue and plot share one instant. Changing notation leaves the path intact. Texture stays fixed within the moving oval and its coverage matches a plain fill. | `tests/studio.html` and the [Studio walkthrough](STUDIO.md#find-your-way-around-studio) |
+| Follow color by height | At U the rising plot, body marker and textured wash meet at 0.500 and 586.6 THz. Heart samples 0.540 and 602.8 THz. Changing the guide preserves both readings. A partial reversal retraces the same hues. | `src/studio/light.test.ts`, `tests/studio.html`, [light ruler](STUDIO.md#visible-light) |
 | [Hide the letters](https://www.ramseykilani.ca/mantras/?view=sweep) | AUM, OM labels and no labels follow one path. No extra pause at the circle or a letter. Both endpoints have zero ink, including the outline, trace and guide dot. | `src/math/sweep.test.ts`, `tests/studio.html` |
 | [Reconstruct the movement](https://www.ramseykilani.ca/mantras/?labels=om&view=fourier) | Two timed complex samples recover the full sweep given its two frequencies. Removing phase changes it. Literal ओम् is a counterexample to a universal two-term rule. | `src/math/sweep.test.ts`, `src/studio/centers.test.ts` |
-| [Switch the body guide](https://www.ramseykilani.ca/mantras/?view=maps) | An overlay changes labels and groupings only. On the full rising scale A, U and M land at 2.5%, 50% and 97.5%. The outer limits remain silent. | `src/studio/centers.test.ts`, `src/studio/ellipse.test.ts` |
+| [Switch the body guide](https://www.ramseykilani.ca/mantras/?view=maps) | An overlay changes labels and groupings only. On the full rising scale A, U and M land at 2.5%, 50% and 97.5%. The outer limits remain silent. | `src/studio/centers.test.ts`, `src/studio/ellipse.test.ts`, `tests/studio.html` |
 | [Compare Sanskrit and Tibetan](https://www.ramseykilani.ca/mantras/?view=mani) | Both readings begin with o. The Sanskrit a in ma recurs in pad. The Tibetan practice reading uses pe. Pasting a guide’s IPA preserves its syllables and motion. | `src/studio/recitations.test.ts`, `src/studio/pronunciation.test.ts` |
 | [Compare Aum and Aiṃ](https://www.ramseykilani.ca/mantras/?pair=aum,ai-nasal) | The selected closing hum is the same. Different vowel landmarks give the same full movement at constant angular speed. A consistent felt difference would challenge this rule. | `src/phonetics/comparisons.test.ts`, `src/studio/pronunciation.test.ts` |
 | [Vary the lips on Mu](https://www.ramseykilani.ca/mantras/?view=mu) | The compressed, unrounded and rounded vowels predict different fractions of the reversed AUM span. None takes the whole return trip. | `src/studio/pronunciation.test.ts`, `tests/studio.html` |

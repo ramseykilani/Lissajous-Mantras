@@ -17,6 +17,8 @@ import { spectrumPanel } from "./spectrum";
 import { stage } from "./stage";
 import { Studio } from "./studio";
 import { icons } from "./ui";
+import { inkReady } from "./ink";
+import { lightPanel } from "./light-panel";
 
 icons();
 // A path back to the host site without changing the offline and root builds.
@@ -37,7 +39,7 @@ const panels:Record<string,(app:Studio)=>void>={
   spectrum:app=>app.design.axis ? hypothesis(app) : spectrumPanel(app),
   "spectrum-score":app=>app.design.axis ? hypothesis(app) : spectrumPanel(app),
   "one-seed":app=>app.design.axis ? fitShape(app,text=>testFit(app,text)) : spectrumPanel(app,true),
-  fourier:fourierPanel,help,legend:projection,practice,compare,hum,save,library,guide,
+  light:lightPanel,fourier:fourierPanel,help,legend:projection,practice,compare,hum,save,library,guide,
   "compare-maps":compareMaps,"compare-mu":compareMu,
   reflect:app=>app.design.axis ? observe(app) : reflect(app),
   "blind-check":app=>observe(app),
@@ -53,9 +55,12 @@ button("to-map").onclick=()=>{el("stage").classList.add("map-open");button("to-a
 button("to-art").onclick=()=>{el("stage").classList.remove("map-open");button("to-map").focus();};
 
 app.start(()=>{editor();redraw();});
+// Also refresh an initially paused frame when the local wash decodes.
+void inkReady.then(()=>app.plotUpdate());
 const view=new URL(location.href).searchParams.get("view");
 if (app.design.spectrum && view==="spectrum") spectrumPanel(app);
 if (app.design.axis && view==="test") observe(app);
+if (app.design.axis && view==="light") lightPanel(app,.5);
 if (app.design.axis && view==="hypothesis") hypothesis(app);
 if (app.design.axis && view==="fourier") fourierPanel(app);
 if (app.design.axis && view==="maps") compareMaps(app);

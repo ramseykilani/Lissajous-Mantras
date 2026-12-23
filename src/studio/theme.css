@@ -1,0 +1,53 @@
+body.shape-mode {
+  color-scheme:light;
+  --paper:#fbf3e6;
+  --sheet:#fffaf1;
+  --ink:#332d27;
+  --dim:#62574c;
+  --muted:#776b5e;
+  --line:#65524035;
+  --faint:#7953320e;
+  --cinnabar:#af4029;
+  --red:#cb5136;
+  --accent:var(--cinnabar);
+  --rust:#953b26;
+  --raised:#f4ecdf;
+  --panel:var(--sheet);
+  --black:#f7efe2;
+  --mint:var(--cinnabar);
+  --gold:#544438;
+  --serif:"Newsreader Variable",Georgia,"Nirmala UI",serif;
+  --sans:"DM Sans Variable","Segoe UI",sans-serif;
+  --gutter:clamp(18px,3.6vw,82px);
+  --pair:min(100%,65vw,118svh,1280px);
+  font:15px/1.45 var(--sans);
+  color:var(--ink);
+  background:var(--paper);
+  min-height:100svh;
+  isolation:isolate;
+}
+html:has(body.shape-mode) {background:#fbf3e6;color-scheme:light}
+.shape-mode {
+  * {scrollbar-color:#baa99175 transparent}
+  h1,h2 {color:var(--ink);font-family:var(--serif);font-weight:440}
+  h3,.eyebrow {font:600 11px/1.5 var(--sans);color:var(--dim);letter-spacing:.12em}
+  button,a,select,input,textarea {font-family:var(--sans);font-size:14px}
+  button,a,summary {transition:background .18s,color .18s,border-color .18s}
+  button,select,input[type=text],input[type=number],textarea {border-radius:8px;background:var(--sheet);border-color:var(--line);color:var(--ink)}
+  button.plain,a,.group button {background:transparent;color:var(--dim);border-color:transparent}
+  button[aria-pressed=true],button.selected {background:#a64c2f0e;border-color:#b55d403d;color:var(--rust)}
+  :is(button:not(:disabled),a,summary):hover {color:var(--rust);border-color:transparent;background:var(--faint)}
+  :focus-visible {outline:2px solid var(--cinnabar);outline-offset:3px}
+  button.accent {background:var(--cinnabar);border-color:transparent;color:var(--sheet);font-weight:550}
+  button.accent:not(:disabled):hover {background:var(--rust);color:white}
+  .group {background:var(--black);border-color:var(--line);gap:3px}
+  .group button[aria-pressed=true] {background:var(--sheet);border-color:var(--line);color:var(--rust)}
+  .group.light-group {background:none}
+  .group.light-group button[aria-pressed=true] {background:#a64c2f10;border-color:transparent;color:var(--rust)}
+  .glyph {width:20px;height:20px;stroke-width:1.55}
+  #to-editor,#to-stage {visibility:hidden;position:absolute;pointer-events:none}
+  #toast {background:#382f26;border-color:transparent;color:var(--sheet);box-shadow:0 6px 16px #33231120}
+}
+@media(prefers-reduced-motion:reduce) {
+  .shape-mode * {transition:none!important;animation:none!important}
+}

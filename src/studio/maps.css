@@ -76,9 +76,6 @@
 .range-presets button {font-size:13px;min-height:36px}
 #panel-body .range-presets {display:flex;gap:6px}
 .range-presets button {flex:1}
-#sweep.height-plot #sweep-curve {stroke:var(--gold)}
-#sweep.height-plot .sweep-scale {align-items:center;left:-27px}
-#sweep.height-plot .sweep-scale span:nth-child(2) {color:var(--gold);font:11px/12px var(--mono)}
 #show-height[aria-pressed=true] {color:var(--gold)}
 #show-height,#guide,#show-graphs {column-gap:0}
 #show-graphs .glyph {margin-right:5px}

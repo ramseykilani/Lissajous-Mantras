@@ -1,4 +1,5 @@
-import { areaInk, drawEllipse } from "../render/ellipse";
+import { paper } from "../render/ellipse";
+import { paintArea, pigment } from "./ink";
 import { TAU } from "../math/curve";
 import { color, project, type View } from "./geometry";
 import type { Performance, Pose } from "./score";
@@ -78,26 +79,32 @@ function background(score:Performance, view:View, canvas:Surface, radius:number)
   const ctx = layer.getContext("2d")!;
   ctx.scale(dpr,dpr);
   ctx.translate(w/2,h/2);
-  guide(ctx,radius);
+  const ink=!!score.parsed.axis;
+  if(!ink) guide(ctx,radius);
   const scale = drawingScale(score,view,radius);
-  const count = view.lens==="orbit" ? 38 : score.parsed.spectrum ? 90 : 142;
+  // In Trail and 3D, leave white space between the traces on paper.
+  // Only the backdrop is sampled. The filled shape uses the live pose.
+  const count = ink ? Math.min(65,Math.max(21,Math.round(radius/5))) :
+    view.lens==="orbit" ? 38 : score.parsed.spectrum ? 90 : 142;
   const rings = Array.from({length:count},(_,i)=>{
     const t=(i+.5)/count;
     const f=score.pose(t);
     const trace=path(f,view,scale,184);
-    return {trace,t,color:color(f.focus,!!(f.ellipse||f.harmonic)),depth:project(f,0,view).depth,E:f.ellipse ? Math.sqrt(f.ellipse.area) : f.E};
+    return {trace,t,color:ink ? "#665342" : color(f.focus,!!f.harmonic),depth:project(f,0,view).depth,E:f.ellipse ? Math.sqrt(f.ellipse.area) : f.E};
   });
   if (view.lens==="space") rings.sort((a,b)=>a.depth-b.depth);
-  ctx.globalCompositeOperation="lighter";
+  if(!ink) ctx.globalCompositeOperation="lighter";
   ctx.lineJoin="round";
   for (const ring of rings) {
     const fade = (score.parsed.spectrum ? .36 : 1)*Math.min(1,ring.E*2)*(view.lens==="orbit" ? .42 : 1);
     ctx.strokeStyle=ring.color;
-    ctx.lineWidth=5;
-    ctx.globalAlpha=.018*fade;
-    ctx.stroke(ring.trace);
-    ctx.lineWidth=.78;
-    ctx.globalAlpha=(.34+.095*ring.depth)*fade;
+    if(!ink) {
+      ctx.lineWidth=5;
+      ctx.globalAlpha=.018*fade;
+      ctx.stroke(ring.trace);
+    }
+    ctx.lineWidth=ink ? 1 : .78;
+    ctx.globalAlpha=(ink ? .72 : .34+.095*ring.depth)*fade;
     ctx.stroke(ring.trace);
   }
   // A gold thread follows the moving point (θ = 2πNt), joining all
@@ -111,7 +118,7 @@ function background(score:Performance, view:View, canvas:Surface, radius:number)
       thread.lineTo(scale*p.x,-scale*p.y);
     }
     ctx.lineWidth=.72;
-    ctx.strokeStyle="#ffe5ac";
+    ctx.strokeStyle=ink ? "#6c4234" : "#ffe5ac";
     ctx.globalAlpha=score.parsed.spectrum ? .135 : .26;
     ctx.stroke(thread);
   }
@@ -124,7 +131,7 @@ const cache = new WeakMap<Context,Back>();
 export function figure(canvas:Surface,score:Performance,f:Pose,view:View,solid=false) {
   const {ctx,w,h,dpr}=canvas;
   if (w<4 || h<4) return;
-  if (f.ellipse && (view.lens==="orbit" || !f.ellipse.area)) return drawEllipse(ctx,w,h,f,solid);
+  if (f.ellipse && (view.lens==="orbit" || !f.ellipse.area)) return paintArea(ctx,w,h,f.ellipse,f.focus,view.fixedInk,solid);
   const r=Math.min(w,h)*.448;
   const scale=drawingScale(score,view,r);
   const key = [w,h,dpr,view.lens,view.yaw,view.tilt,view.angle].join(",");
@@ -136,7 +143,7 @@ export function figure(canvas:Surface,score:Performance,f:Pose,view:View,solid=f
   ctx.save();
   ctx.clearRect(0,0,w,h);
   if (solid) {
-    ctx.fillStyle="#081518";
+    ctx.fillStyle=f.ellipse ? paper : "#081518";
     ctx.fillRect(0,0,w,h);
   }
   ctx.globalAlpha=f.ellipse ? .35*Math.sqrt(f.ellipse.area) : 1;
@@ -145,7 +152,7 @@ export function figure(canvas:Surface,score:Performance,f:Pose,view:View,solid=f
   ctx.translate(w/2,h/2);
   if (f.ellipse) {
     const current=path(f,view,scale,330);
-    ctx.fillStyle=areaInk;
+    ctx.fillStyle=pigment(ctx,Math.min(w,h),f.focus,view.fixedInk);
     ctx.fill(current);
     ctx.restore();
     return;

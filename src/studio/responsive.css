@@ -172,7 +172,7 @@
   #practice,#to-editor { padding-inline:8px }
   #panel-body .group button { padding-inline:4px }
 }
-body.expanded .mast,body.expanded #editor,body.expanded .body-field,body.expanded #to-editor,body.expanded #to-map { display:none !important }
+body.expanded .mast,body.expanded #editor,body.expanded:not(.shape-mode) .body-field,body.expanded #to-editor,body.expanded #to-map { display:none !important }
 body.expanded main,body.expanded .sights { display:grid; grid-template-columns:1fr; height:auto }
 body.expanded #stage { height:100dvh; min-height:548px; max-height:none }
 body.expanded #stage .visual { display:grid }

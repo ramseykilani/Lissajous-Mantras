@@ -2,7 +2,9 @@ import { button, download, el, input, pressed } from "../dom";
 import { echoSample, summarizeEcho, type EchoSample } from "./echo";
 import { audioFile, filename } from "./exports";
 import { observe } from "./observe";
-import { describeSound, passageLabel } from "./strip";
+import { describeSound, passageLabel, sweepTrack } from "./strip";
+import { Spine } from "./body";
+import { showLight } from "./light";
 import { landmarks, omCue } from "./readings";
 import { shapeName } from "../math/ellipse";
 import { reflect } from "./feedback";
@@ -13,7 +15,7 @@ import { Microphone } from "./microphone";
 import { inputRange, restOf, bound, pct, region } from "./model";
 import { durationOf, loop, type Sequence } from "./sequence";
 import type { Studio } from "./studio";
-import { display, esc, fader, icon, noteName, toast } from "./ui";
+import { display, esc, fader, icon, livePercent, noteName, toast } from "./ui";
 
 type Session={rounds:number;rest:number;mode:"silent"|"voice"|"echo"};
 export function practice(app:Studio,settings:Session={rounds:3,rest:restOf(app.design.sound),mode:"silent"}) {
@@ -89,6 +91,8 @@ function session(app:Studio,settings:Session) {
   const sounds=score.parsed.axis ? landmarks(score,app.omLabels) : undefined;
   const points:EchoSample[]=[];
   const heard:Reading[]=[];
+  const drawing='<canvas id="ritual-figure" aria-label="Guided figure"></canvas>';
+  let track:ReturnType<typeof sweepTrack>|undefined;
   let raf=0,active=true,started=false,done=false;
   const resize=new ResizeObserver(()=>{if (active) {field=surface(canvas);draw();}});
   const visibility=()=>{
@@ -105,8 +109,13 @@ function session(app:Studio,settings:Session) {
   app.show(echo ? "Pitch echo" : "Practice",`
     <div class="row session-state"><span id="pass"></span><span id="remaining"></span></div>
     <div id="session-progress-bar"><div></div></div>
-    <div class="ritual">
-      <canvas id="ritual-figure" aria-label="Guided figure"></canvas>
+    <div class="ritual" data-phase="prepare">
+      ${sounds ? `<div id="round-scene">
+        ${drawing}
+        <div id="round-spine" class="portrait"></div>
+        <div id="round-area"><span id="round-size"></span><span class="light-reading" id="round-light"></span></div>
+        <div id="round-height"></div>
+      </div>` : drawing}
       <div class="cue">
         <small id="cue-label"></small>
         <strong lang="sa" id="cue-sound"></strong>
@@ -114,17 +123,18 @@ function session(app:Studio,settings:Session) {
         <p id="cue-tip"></p>
       </div>
     </div>
-    <div class="flow" ${app.hideLetters ? "hidden" : ""}>${(sounds?.map(p=>p.iast) ?? score.steps.map(s=>s.syllable.iast)).map(label=>`<span>${esc(label)}</span>`).join("")}</div>
+    ${sounds ? `<div id="round-track" role="group" class="${app.hideLetters ? "unmarked" : ""}"></div>` :
+      `<div class="flow">${score.steps.map(s=>`<span>${esc(s.syllable.iast)}</span>`).join("")}</div>`}
     <div id="live-echo" ${echo ? "":"hidden"}>
       <canvas id="echo-plot" aria-label="Guide and microphone pitch"></canvas>
-      <div class="row"><small>Mint · Guide</small><small id="echo-hz">Gold · Your pitch</small></div>
+      <div class="row"><small>Line · Guide</small><small id="echo-hz">Points · Your pitch</small></div>
     </div>
     <div id="outcome" class="stack" hidden>
       <p id="result"></p><button id="use-echo" hidden>Compose from my pitch</button>
       <h3>${score.parsed.axis ? "What did you feel?" : "Log how a syllable felt"}</h3>
       <div class="step-picks" id="felt">${score.parsed.axis ? "<button>Record this path</button>" : score.steps.map(({syllable:s},i)=>`<button>${i+1} · ${esc(s.iast)}</button>`).join("")}</div>
     </div>
-    <div class="row"><button id="session-back">Settings</button>
+    <div class="row session-actions"><button id="session-back">Settings</button>
       <button class="accent" id="session-pause" disabled>Preparing…</button>
     </div>
   `,"wide session",()=>{
@@ -132,14 +142,22 @@ function session(app:Studio,settings:Session) {
     document.removeEventListener("visibilitychange",visibility);
     cancelAnimationFrame(raf);
     resize.disconnect();
+    track?.dispose();
     mic.stop();
     player.dispose();
   });
   const canvas=el<HTMLCanvasElement>("ritual-figure");
+  const ritual=canvas.closest<HTMLElement>(".ritual")!;
+  const spine=sounds ? new Spine(el("round-spine"),false) : undefined;
+  if(spine) {
+    spine.update(score,app.selected,app.view.level,app.centers,app.view.fixedInk);
+    track=sweepTrack(el("round-track"));
+    track.update(score,app.omLabels,app.heightPlot,app.view.fixedInk);
+  }
   const graph=el<HTMLCanvasElement>("echo-plot");
   let field:Surface=surface(canvas);
   const action=button("session-pause");
-  const flow=el("panel-body").querySelector<HTMLElement>(".flow")!;
+  const flow=el("panel-body").querySelector<HTMLElement>(".flow");
   const progress=el("session-progress-bar").firstElementChild as HTMLElement;
   const count=el("pass"),left=el("remaining");
   let last=-1;
@@ -152,17 +170,17 @@ function session(app:Studio,settings:Session) {
   function plot(t:number) {
     const {ctx,w,h}=surface(graph);
     const y=(hz:number)=>bound(.5-12*Math.log2(hz/sound.root)/32,.03,.97)*h;
-    ctx.strokeStyle="#b2e1e233";
+    ctx.strokeStyle=sounds ? "#65524035" : "#b2e1e233";
     line(ctx,0,h/2,w,h/2);
-    ctx.strokeStyle="#9bedd0";
+    ctx.strokeStyle=sounds ? "#4a3d31" : "#9bedd0";
     ctx.lineWidth=2;
     ctx.beginPath();
     for(let i=0;i<=200;i++) ctx.lineTo(i*w/200,y(score.pose(i/200).pitch));
     ctx.stroke();
-    ctx.strokeStyle="#c7e9db44";
+    ctx.strokeStyle=sounds ? "#65524055" : "#c7e9db44";
     line(ctx,t*w,0,t*w,h);
-    points.forEach(s=>disc(ctx,s.t*w,y(s.hz),2,"#ffc280"));
-    el("echo-hz").textContent="Gold · "+(points.length ? Math.round(points.at(-1)!.hz)+" Hz" : "Your pitch");
+    points.forEach(s=>disc(ctx,s.t*w,y(s.hz),2,sounds ? "#cb5136" : "#ffc280"));
+    el("echo-hz").textContent="Points · "+(points.length ? Math.round(points.at(-1)!.hz)+" Hz" : "Your pitch");
   }
   function finish() {
     if (done) return;
@@ -171,7 +189,7 @@ function session(app:Studio,settings:Session) {
     player.pause();
     action.textContent=echo ? "Try again" : "Repeat";
     el("outcome").hidden=false;
-    cue("Complete","✓",app.hideLetters ? "" : app.omLabels ? "om" : score.parsed.romanization,"Notice where the movement went.");
+    cue("Complete",sounds ? "" : "✓",app.hideLetters ? "" : app.omLabels ? "om" : score.parsed.romanization,"Notice where the movement went.");
     if (!echo) {
       el("result").textContent=seq.rounds+" × "+sound.seconds+"s · "+(total-3)+" seconds including rests";
       return;
@@ -200,9 +218,17 @@ function session(app:Studio,settings:Session) {
   function draw() {
     if (!active) return;
     const m=player.moment();
+    if(ritual.dataset.phase!==m.segment) ritual.dataset.phase=m.segment;
     const f=score.pose(m.t);
     if(m.segment==="rest") field.ctx.clearRect(0,0,field.w,field.h);
     else figure(field,score,f,app.view);
+    if (m.segment==="sound" && f.ellipse) {
+      spine?.draw(f);
+      track?.paint(f);
+      showLight(el("round-scene"),el("round-light"),f.ellipse.area ? f.focus : undefined,app.view.fixedInk);
+      el("round-size").textContent="Area · "+livePercent(f.ellipse.area,player.playing);
+      el("round-height").textContent=f.ellipse.area ? "Height · "+livePercent(f.focus,player.playing) : "—";
+    }
     if (echo) plot(m.t);
     if (!started) return;
     count.textContent="Round "+m.round+" of "+seq.rounds;
@@ -217,20 +243,20 @@ function session(app:Studio,settings:Session) {
     } else if (f.ellipse) {
       const shape=shapeName(f.ellipse.v);
       if (!f.ellipse.area || app.hideLetters) cue("","","","");
-      else if(short) cue(shape,short.label,short.detail,"Area "+pct(f.ellipse.area));
-      else cue(shape,passageLabel(score.parsed.timed,f),describeSound(f.active),"Area "+pct(f.ellipse.area));
+      else if(short) cue(shape,short.label,short.detail,"");
+      else cue(shape,passageLabel(score.parsed.timed,f),describeSound(f.active),"");
     } else {
       const step=score.steps[f.index];
       const s=step.syllable;
       cue(region(f.focus)+" · "+noteName(f.pitch)+" · "+Math.round(f.pitch)+" Hz",s.word,s.iast+" · "+s.plain,s.cue);
     }
-    const index=m.segment==="sound" ? sounds ? f.E ? sounds.indexOf(short?.active ?? f.active) : -1 : f.index : -1;
-    if (last!==index) {
+    const index=m.segment==="sound" ? f.index : -1;
+    if (flow && last!==index) {
       flow.children[last]?.classList.remove("current");
       last=index;
       const part=flow.children[index] as HTMLElement | undefined;
       if (part) {
-        part.style.color=sounds ? "#97e5ce" : "color-mix(in srgb,"+color(score.steps[index].estimate.y,!!score.parsed.spectrum)+" 52%,#fff)";
+        part.style.color="color-mix(in srgb,"+color(score.steps[index].estimate.y,!!score.parsed.spectrum)+" 52%,#fff)";
         part.classList.add("current");
         flow.scrollLeft=part.offsetLeft-(flow.clientWidth-part.offsetWidth)/2;
       }

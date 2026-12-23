@@ -10,7 +10,9 @@ import { isCenterMap, maps, mapTitles } from "./centers";
 import { canReadOm, omCue, omMarks } from "./readings";
 import { figure, surface } from "./figure";
 import { addKnot } from "./arrange";
-import { icon, noteName, range, toast } from "./ui";
+import { icon, livePercent, noteName, range, toast } from "./ui";
+import { workspace } from "./workspace";
+import { showLight } from "./light";
 import type { Studio } from "./studio";
 
 export function stage(app:Studio) {
@@ -27,9 +29,11 @@ export function stage(app:Studio) {
   const slider=input("seek");
   const activePhone=el("active-phone");
   const strip=soundStrip(app);
+  const pages=workspace(app);
+  const instrument=el("stage"), reading=button("light"), wash=button("spectrum-wash");
+  wash.onclick=()=>{view.fixedInk=!view.fixedInk;refresh();redraw();};
   const query=new URL(location.href).searchParams;
   const bare=query.get("view")==="sweep";
-  let showHeight=query.get("plot")==="height";
   let letters=!bare;
   const sValue=el("flow-s"), areaValue=el("flow-area");
   const labels=button("letters"),aum=button("read-aum"),om=button("read-om");
@@ -72,23 +76,27 @@ export function stage(app:Studio) {
     if(resting) field.ctx.clearRect(0,0,field.w,field.h);
     else figure(field,app.score,f,view);
     if (app.graphs) chart.draw(f);
-    else strip.paint(f);
+    strip.paint(f);
     spine.draw(f);
     const silent=resting || (f.ellipse && !f.ellipse.area);
     if(f.ellipse) {
+      showLight(instrument,reading,silent ? undefined : f.focus,view.fixedInk);
       const v=silent ? "—" : f.ellipse.v.toFixed(3);
-      const a=heightPercent(f.ellipse.area);
+      const a=livePercent(f.ellipse.area,player.playing);
       if(sValue.textContent!==v) sValue.textContent=v;
       if(areaValue.textContent!==a) areaValue.textContent=a;
     }
     const cue=pair && !silent ? omCue(t,pair) : undefined;
     const label=resting ? "Rest" : cue ? cue.label : f.ellipse ? passageLabel(app.score.parsed.timed,f) : f.E<.055 ? "·":f.active.iast;
     const detail=silent ? "" : cue ? cue.detail : app.graphs && !f.ellipse ? Math.round(f.pitch)+" Hz" : describeSound(f.active);
+    pages.paint(t,resting);
     const phone=label+detail;
     const p=f.harmonic ? projectNormalizedCoordinate(f.focus) : undefined;
     const area=f.ellipse ? app.location(f.focus) : p ? p.somatic.name : focusName(f.focus,view.level);
-    const exact=letters && Math.abs((cue?.active ?? f.active).t-t)<1e-8;
-    const hover=silent ? "—" : f.ellipse ? (exact ? label+" · " : "")+area+" · "+heightPercent(f.focus) : label+"  ·  "+area+(p ? "  ·  "+Math.round(p.optical.nm)+" nm" : "");
+    const hover=silent ? "—" : f.ellipse ? "Height · "+livePercent(f.focus,player.playing) : label+"  ·  "+area+(p ? "  ·  "+Math.round(p.optical.nm)+" nm" : "");
+    const tip="Predicted height from the base to the crown"+
+      (f.ellipse && !silent && app.centers!=="continuous" ? " · Near "+area : "");
+    if(bodyNow.title!==tip) bodyNow.title=tip;
     if (hover!==lastBody) {
       bodyNow.textContent=lastBody=hover;
       const phoneFocus=el("phone-focus");
@@ -221,8 +229,8 @@ export function stage(app:Studio) {
       toast(depth ? "Depth updated · Height and timing preserved" : stops.length===1 ? "One point placed. Drag to draw a longer path." : "Path drawn · "+stops.length+" knots");
     }
   };
-  button("show-sounds").onclick=()=>{showHeight=false;app.graphs=false;setDrawing(false);};
-  button("show-height").onclick=()=>{showHeight=true;app.graphs=false;setDrawing(false);};
+  button("show-sounds").onclick=()=>{app.heightPlot=false;app.graphs=false;setDrawing(false);};
+  button("show-height").onclick=()=>{app.heightPlot=true;app.graphs=false;setDrawing(false);};
   button("show-graphs").onclick=()=>{app.graphs=true;refresh();redraw();};
   button("solo").onclick=()=>app.toggleSolo();
   levels.forEach((b,i)=>b.onclick=()=>app.setLevel(resolutions[i]));
@@ -248,6 +256,7 @@ export function stage(app:Studio) {
     const name=on?"Exit expanded view":"Expand visualizer";
     button("expand").title=name;
     button("expand").setAttribute("aria-label",name);
+    pages.layout();
     if (on) window.scrollTo(0,0);
   }
   if(bare && app.design.axis) expanded(true);
@@ -282,7 +291,7 @@ export function stage(app:Studio) {
     }
     el("stage").classList.toggle("graphs",app.graphs);
     el("stage").classList.toggle("composing",body);
-    const heightPlot=!!design.axis && showHeight;
+    const heightPlot=!!design.axis && app.heightPlot;
     pressed(button("show-sounds"),!app.graphs && !heightPlot);
     pressed(button("show-height"),!app.graphs && heightPlot);
     pressed(button("show-graphs"),app.graphs);
@@ -290,7 +299,8 @@ export function stage(app:Studio) {
     document.body.classList.toggle("shape-mode",!!axis);
     el("shape-title").textContent=axis ? "Continuous map" : "Sound shape";
     button("show-sounds").textContent=axis ? "Shape s" : "Sounds";
-    button("show-sounds").title=axis ? "Shape position during this pass" : "Sounds";
+    button("show-sounds").title=axis ? "Tall is 1, wide is 0. Shape s falls as body height rises." : "Sounds";
+    pressed(wash,!view.fixedInk);
     updateLabels();
     el("map-title").textContent=axis ? (body ? "Body path":"Prediction") : body ? "Body path":design.spectrum ? "Spectrum":"Earlier map";
     if(axis) centers.value=app.centers;
@@ -310,7 +320,7 @@ export function stage(app:Studio) {
     }[view.lens];
     el("body-action").textContent=body ? (score.steps.length<7 ? "Drag a number or tap to add a point." : "Drag a number to move a point.") : "";
     el("body-action").hidden=!body;
-    strip.refresh(heightPlot);
+    strip.refresh();
     levels.forEach((b,i)=>pressed(b,level===resolutions[i]));
     modes.forEach((b,i)=>pressed(b,mode===graphs[i]));
     lenses.forEach(b=>{
@@ -341,17 +351,18 @@ export function stage(app:Studio) {
     button("solo").title="Loop "+app.step.syllable.iast;
     button("solo").innerHTML=icon("loop")+(app.solo ? "Exit solo" : "Solo");
     el("dev").textContent=score.parsed.label;
-    el("stage").classList.toggle("short-reading",!!axis && view.lens==="orbit" && score.parsed.romanization.length<=10);
     el("iast").textContent=pair ? "om" : score.parsed.romanization;
     el("ipa").textContent=pair ? "Two landmarks" : "/"+score.parsed.ipa+"/";
     const reports=app.reports.length;
     const reflect=button("reflect");
     if(reflect.lastChild?.nodeType===Node.TEXT_NODE) reflect.lastChild.textContent=axis ? "Test this path" : "Log sensation";
     el("map-label").textContent=axis ? "My observations" : (design.personal ? "Personal map" : "Base map")+(reports ? " · "+reports : "");
-    button("audio-settings").innerHTML=icon("adjust")+"<span>"+(app.graphs ? noteName(design.sound.root)+" · "+design.sound.seconds+"s" : "Sound settings")+"</span>";
+    const audioLabel=axis ? "Sound & pacing" : app.graphs ? noteName(design.sound.root)+" · "+design.sound.seconds+"s" : "Sound settings";
+    button("audio-settings").innerHTML=icon("adjust")+"<span>"+audioLabel+"</span>";
     activeIndex=-1;
     chart.update(score,body||app.solo ? app.selected : -1,mode,app.hideLetters ? false : pair ? "om" : true);
-    spine.update(score,app.selected,level,axis ? app.centers : undefined);
+    spine.update(score,app.selected,level,axis ? app.centers : undefined,view.fixedInk);
+    pages.sync();
   }
   return refresh;
 }

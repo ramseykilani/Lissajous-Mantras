@@ -1,0 +1,20 @@
+/* The comparison editions keep their original layout. Current Studio shares
+   their controls but has an independent presentation layer. */
+@import "./fonts.css";
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/newsreader/wght-italic.css";
+@import "./studio.css" layer(base);
+@import "./panels.css" layer(base);
+@import "./responsive.css" layer(base);
+@import "./focus.css" layer(base);
+@import "./spectrum.css" layer(base);
+@import "./ellipse.css" layer(base);
+@import "./maps.css" layer(base);
+
+@import "./theme.css";
+@import "./study.css";
+@import "./sheets.css";
+@import "./paper.css";
+@import "./practice.css";
+@import "./light.css";

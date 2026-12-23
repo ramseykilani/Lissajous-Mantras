@@ -13,8 +13,15 @@
   import { library } from "../src/studio/archive.ts";
   import { blank, merge } from "../src/studio/storage.ts";
   import { Player } from "../src/studio/player.ts";
-  import { defaultDesign } from "../src/studio/model.ts";
+  import { defaultDesign, patterns } from "../src/studio/model.ts";
   import { figure } from "../src/studio/figure.ts";
+  import { lightPanel } from "../src/studio/light-panel.ts";
+  import { lightAt, lightLabel, showLight } from "../src/studio/light.ts";
+  import { inkReady } from "../src/studio/ink.ts";
+  import { paintArea } from "../src/render/ellipse.ts";
+  import { Spine } from "../src/studio/body.ts";
+  import { sweepTrack } from "../src/studio/strip.ts";
+  import { maps,levelFor } from "../src/studio/centers.ts";
   import { descending, fullAxis } from "../src/math/ellipse.ts";
   import { catalogue } from "../src/phonetics/recitations.ts";
   import { readingNotes } from "../src/studio/pronunciation.ts";
@@ -50,7 +57,8 @@
   };
   // Let an inline bundle initialize its dynamic GIF dependency before
   // starting the checks. Top-level await would block that initialization.
-  function verifyShape() {
+  async function verifyShape() {
+    await inkReady;
     // Inspect actual painted pixels, not just the trajectory numbers. The
     // wide canvas catches a circle accidentally stretched to fill its box.
     const score=perform({...defaultDesign(),source:"text",text:"ॐ",personal:false,axis:descending});
@@ -85,21 +93,254 @@
     const actual=t.map(t=>bounds(t));
     check(actual.every((p,i)=>p.mass>0 && Math.abs(p.mass/u.mass-Math.sin(Math.PI*t[i]))<.003),
       "Painted area follows sin(πt) and remains visible up to both limits");
+    // The wash must change neither the boundary nor any fully exposed fiber.
+    // Compare actual antialiasing at several widths with the reference mask.
+    const reference=document.createElement("canvas");
+    reference.width=w;
+    reference.height=h;
+    const mask=reference.getContext("2d",{willReadFrequently:true});
+    check([.01,.25,.5,.75,.99].every(t=>{
+      bounds(t);
+      paintArea(mask,w,h,score.pose(t).ellipse);
+      const a=ctx.getImageData(0,0,w,h).data,b=mask.getImageData(0,0,w,h).data;
+      for(let i=3;i<a.length;i+=4) if(Math.abs(a[i]-b[i])>1) return false;
+      return true;
+    }),"The pigment keeps the reference ellipse’s exact coverage, including its edge");
+    function grain(t) {
+      bounds(t);
+      return ctx.getImageData(w/2-32,h/2-32,64,64).data;
+    }
+    view.fixedInk=true;
+    const tall=grain(.3),wide=grain(.7);
+    check(tall.every((v,i)=>v===wide[i] && (i%4!==3 || v===255)),
+      "The paper grain stays opaque and stationary as the oval changes proportions");
     for (const lens of ["space","weave","orbit"]) {
       view.lens=lens;
       bounds(.5);
       const rgba=ctx.getImageData(0,0,w,h).data;
-      let fill=0;
+      let fill=0,sum=0,squares=0;
       for(let i=0;i<rgba.length;i+=4) {
-        if(rgba[i]===138 && rgba[i+1]===219 && rgba[i+2]===196 && rgba[i+3]===255) fill++;
+        const r=rgba[i],g=rgba[i+1];
+        if(rgba[i+3]!==255 || r<g+40 || r<rgba[i+2]+30) continue;
+        fill++;
+        sum+=g;
+        squares+=g*g;
       }
-      check(fill>(lens==="space" ? 2000:30000),"One flat mint fill without interior shading in "+lens);
+      check(fill>(lens==="space" ? 2000:30000) && squares/fill-(sum/fill)**2>50,
+        "Visible tonal variation within the opaque vermilion wash in "+lens);
       check(bounds(1).mass===0 && bounds(0).mass===0,"No trace survives either limit in "+lens);
     }
     const heights=Array.from({length:601},(_,i)=>score.pose(i/600).ellipse.v);
     check(heights.every((p,i)=>i===0 || Math.abs(heights[i-1]-p-1/600)<1e-11),
       "Uniform motion over 600 intervals, including all three letters");
     const read=text=>perform({...defaultDesign(),source:"text",text,personal:false,axis:fullAxis});
+    const rise=read("ॐ");
+    view.fixedInk=false;
+    function mean(data) {
+      const sum=[0,0,0];
+      for(let i=0;i<data.length;i+=4) for(let k=0;k<3;k++) sum[k]+=data[i+k];
+      return sum.map(n=>n*4/data.length);
+    }
+    const dye=y=>lightAt(y).color.slice(1).match(/../g).map(x=>parseInt(x,16));
+    const closeRGB=(a,b,tolerance)=>a.every((n,i)=>Math.abs(n-b[i])<=tolerance);
+    check([.2,.31,.5,.62,.8].every(t=>{
+      bounds(t,rise);
+      return closeRGB(mean(ctx.getImageData(w/2-32,h/2-32,64,64).data),dye(t),28);
+    }),"The painted AUM follows the optical frequency at the moving height through five distinct hues");
+    // Compare light and dark fibers while changing the dye and the aspect.
+    const warm=grain(.3),cool=grain(.7);
+    const brightness=(data,i)=>data[i]+data[i+1]+data[i+2];
+    let agree=0,compared=0;
+    for(let i=4;i<warm.length;i+=4) {
+      const a=brightness(warm,i)-brightness(warm,i-4);
+      const b=brightness(cool,i)-brightness(cool,i-4);
+      if(Math.abs(a)<6) continue;
+      compared++;
+      if(a*b>0) agree++;
+    }
+    check(compared>500 && agree/compared>.98 && !closeRGB(mean(warm),mean(cool),50),
+      "The same paper fibers stay in place as color changes");
+    for(const lens of ["space","weave","orbit"]) {
+      view.lens=lens;
+      bounds(.5,rise);
+      const pixels=ctx.getImageData(0,0,w,h).data;
+      const shades=new Set();
+      for(let i=0;i<pixels.length;i+=4) {
+        if(pixels[i+3]===255 && pixels[i+1]-pixels[i]>40) shades.add(pixels[i]);
+      }
+      check(shades.size>25 && !bounds(0).mass && !bounds(1).mass,
+        "Textured green circle and empty limits in the spectral wash · "+lens);
+    }
+    const host=document.createElement("div"),label=document.createElement("button");
+    check([.5,.54,undefined,.18,undefined].every(y=>{
+      showLight(host,label,y);
+      const light=y===undefined ? undefined : lightAt(y);
+      return label.textContent===(light ? lightLabel(light) : "") &&
+        host.style.getPropertyValue("--live-ink")===(light?.color ?? "");
+    }),"The live ink and label follow exact height and clear together at rest");
+    showLight(host,label,.5,true);
+    check(label.hidden && !label.textContent && !host.style.getPropertyValue("--live-ink"),
+      "Vermilion mode removes the live spectrum reading");
+    showLight(host,label,.5);
+    check(!label.hidden && label.textContent==="587 THz · 511 nm","The same reading returns when color is restored");
+
+    // Exercise the real light ruler. The chosen center is a probe and must
+    // never change the player's position, map or range.
+    document.body.append(host);
+    try {
+      let paused=false;
+      const studio={score:rise,centers:"chakras",player:{moment:()=>({t:paused ? .5 : .49,segment:"sound"})},
+        show:(_,html)=>{paused=true;host.innerHTML=html;}};
+      lightPanel(studio);
+      await inkReady;
+      const value=id=>host.querySelector("#light-"+id).textContent;
+      const reading=()=>[value("height"),value("thz"),value("nm")].join(" ");
+      const guide=host.querySelector("#light-map");
+      const choose=name=>host.querySelector('[aria-label^="'+name+' ·"]').click();
+      check(reading()==="0.500 586.6 THz 511.0 nm" && !host.querySelector('[aria-pressed="true"]'),
+        "The ruler opens at the exact paused height, with no snap to the nearest chakra");
+      choose("Heart");
+      const heart=reading();
+      guide.value="dantian";
+      guide.dispatchEvent(new Event("change"));
+      check(heart==="0.540 602.8 THz 497.3 nm" && reading()===heart &&
+        host.querySelector('[aria-pressed="true"]').textContent.includes("Middle"),
+        "Heart and Middle sample the same color without changing the player’s guide");
+      guide.value="chakras";
+      guide.dispatchEvent(new Event("change"));
+      choose("Root");
+      const red=reading();
+      choose("Crown");
+      check(red==="0.000 384.3 THz 780.0 nm" && reading()==="1.000 788.9 THz 380.0 nm" &&
+        studio.centers==="chakras" && studio.player.moment().t===.5,
+        "The ruler exposes both silent limits without moving the phrase");
+      const slider=host.querySelector("#light-position");
+      slider.value=".501";
+      slider.dispatchEvent(new Event("input"));
+      check(reading()==="0.501 587.0 THz 510.7 nm","The ruler samples between named places at a thousandth of the range");
+    } finally {host.remove();}
+    const rail=document.createElement("div");
+    const timed=document.createElement("div");
+    let hit;
+    const scrub=sweepTrack(rail,p=>{hit=p.t;});
+    const practice=sweepTrack(timed);
+    try {
+      scrub.update(rise,false);
+      practice.update(rise,false);
+      check([rail,timed].every(root=>{
+        const path=root.querySelector("path.sweep-curve");
+        return path.style.stroke.includes("height-scale-") && path.getAttribute("d").endsWith("1000.00000 0.00000");
+      }),"The default AUM and practice plots rise together on the color scale");
+      for(const heightPlot of [false,true]) {
+        scrub.update(rise,false,heightPlot);
+        const line=rail.querySelector("path.sweep-curve").getAttribute("d");
+        const keys=rail.querySelectorAll("button");
+        keys[1].click();
+        check(keys.length===3 && hit===.5,"Selecting U holds the circle on the "+(heightPlot?"height":"shape")+" plot");
+        scrub.update(rise,true,heightPlot);
+        practice.update(rise,true,heightPlot);
+        check(rail.querySelectorAll("button").length===2 && !timed.querySelector("button") &&
+          [rail,timed].every(root=>root.querySelector("path.sweep-curve").getAttribute("d")===line),
+          "AUM, OM and read-only practice share one "+(heightPlot?"height":"shape")+" curve");
+        check([0,.025,.25,.5,.71,.975,1].every(t=>{
+          const f=rise.pose(t);
+          scrub.paint(f);
+          practice.paint(f);
+          return [rail,timed].every(root=>{
+            const dot=root.querySelector(".sweep-dot");
+            return dot.hidden===(t===0||t===1) && Math.abs(parseFloat(dot.style.left)-100*t)<.001 &&
+              Math.abs(parseFloat(dot.style.top)-100*(heightPlot ? 1-t : t))<.001;
+          });
+        }),"Both players follow the same instant on the "+(heightPlot?"rising height":"falling shape")+" scale");
+      }
+    } finally {
+      scrub.dispose();
+      practice.dispose();
+    }
+    const picture=await still({score:rise,view:{...defaultView,lens:"orbit"},player:{moment:()=>({t:.5})},hideLetters:true});
+    const png=await createImageBitmap(picture);
+    try {
+      mask.drawImage(png,0,0,1920,1920,0,0,h,h);
+      const patch=mask.getImageData(148,148,104,104).data;
+      const shades=new Set();
+      for(let i=0;i<patch.length;i+=4) if(patch[i+1]>patch[i]+40) shades.add(patch[i]);
+      check(shades.size>24 && png.width===1920 && png.height===1920,
+        "The unlettered Studio print includes the midpoint’s green texture at full resolution");
+    } finally { png.close(); }
+    if(typeof ImageDecoder!=="undefined") {
+      const signal=new AbortController().signal;
+      const design={sound:{seconds:2}};
+      const gif=await animation({score:rise,design,view,hideLetters:true},signal,()=>{});
+      const decoder=new ImageDecoder({data:await gif.arrayBuffer(),type:"image/gif"});
+      try {
+        await decoder.tracks.ready;
+        const frames=decoder.tracks.selectedTrack.frameCount;
+        const print=document.createElement("canvas");
+        print.width=print.height=480;
+        const ink=print.getContext("2d",{willReadFrequently:true});
+        const read=()=>mean(ink.getImageData(220,220,40,40).data);
+        let matches=frames===30;
+        for(let frame=3;frame<frames-2;frame++) {
+          const {image}=await decoder.decode({frameIndex:frame});
+          ink.drawImage(image,0,0);
+          image.close();
+          const saved=read();
+          figure({ctx:ink,w:480,h:480,dpr:1},rise,rise.pose(frame/frames),view,true);
+          matches=matches && closeRGB(saved,read(),5);
+        }
+        check(matches,"Decoded GIF frames preserve in-between hues of the live watercolor");
+      } finally {decoder.close();}
+    }
+    const container=document.createElement("div");
+    const spine=new Spine(container);
+    const samples=[0,.025,.5,.975,1];
+    for(const key of maps) {
+      spine.update(rise,0,levelFor(key),key);
+      const cursor=container.querySelector("[data-cursor]");
+      const portrait=container.querySelector(".ink-portrait");
+      const layer=container.querySelector("svg[data-map]");
+      if(!portrait || portrait.getAttribute("viewBox")!==layer.getAttribute("viewBox")
+        || cursor.querySelectorAll("circle").length!==1 || container.querySelector("[data-guides] circle,linearGradient,radialGradient,filter")) {
+        throw new Error("The ink portrait needs one plain marker and a matching viewport for "+key);
+      }
+      const ticks=Array.from(container.querySelectorAll("[data-guides] [data-height]"));
+      check(ticks.length>0 && ticks.every(g=>g.style.getPropertyValue("--sample")===lightAt(Number(g.dataset.height)).color),
+        "Each landmark samples its own absolute height · "+key);
+      check(samples.every(t=>{
+        spine.draw(rise.pose(t));
+        const {e:x,f:y}=cursor.transform.baseVal.getItem(0).matrix;
+        return Math.abs(y-(301-276*t))<.001 && x===119 && (cursor.style.display==="none")===(t===0||t===1) &&
+          cursor.querySelector("circle").getAttribute("fill")===lightAt(t).color;
+      }),"One body marker follows the same rise and color and vanishes at both ends · "+key);
+    }
+    const seven=patterns.find(p=>p.stops.length===7).stops;
+    const preview=document.createElement("div");
+    const passive=new Spine(preview,false);
+    const draft=perform({...defaultDesign(),source:"body",stops:seven,axis:fullAxis,personal:false});
+    passive.update(draft,0,7,"chakras");
+    passive.draw(draft.pose(.5));
+    check(preview.querySelectorAll("[data-cursor] circle").length===1 && !preview.querySelector("[data-stop],.editable"),
+      "Practice shows the prediction alone and cannot edit the requested targets");
+    for(const level of [null,0,.5,1]) {
+      const stops=seven.map(p=>({...p,y:level??p.y}));
+      const draft=perform({...defaultDesign(),source:"body",stops,axis:fullAxis,personal:false});
+      spine.update(draft,1,7,"chakras");
+      const targets=Array.from(container.querySelectorAll("[data-stop]"));
+      const labels=targets.map(g=>g.querySelector("text"));
+      check(targets.length===7 && container.querySelectorAll("circle").length===1 &&
+        labels.every((label,i)=>+label.getAttribute("x")<0 && (!i ||
+          +label.getAttribute("y")-labels[i-1].getAttribute("y")>=35.99)) &&
+        targets.every(g=>{
+          const leader=g.querySelector("path");
+          const tip=leader.getPointAtLength(leader.getTotalLength());
+          return tip.x<0 && Math.abs(tip.y-(301-276*stops[+g.dataset.stop].y))<.001;
+        }),"Seven separate handles with exact targets outside the portrait · "+(level??"ascending"));
+    }
+    const illustration=new Image();
+    illustration.src=container.querySelector(".ink-portrait image").getAttribute("href");
+    await illustration.decode();
+    check(illustration.naturalWidth===illustration.naturalHeight && illustration.naturalWidth>=600,
+      "The seated drawing loads at full resolution with the expected proportions");
     const vowels=["मु","無","[mɯ]"].map(text=>{
       const word=read(text);
       return bounds(word.parsed.timed[2].t,word);
@@ -122,7 +363,7 @@
     check(true,"All "+catalogue.length+" guides show their spoken IPA, numeric predictions and source links");
   }
   async function verify() {
-    verifyShape();
+    await verifyShape();
     const sourceFile=new File([examples],"compare.json",{type:"application/json"});
     const imported=decodeBackup(await sourceFile.text());
     const backupFile=new File([JSON.stringify(imported)],"copy.json",{type:"application/json"});

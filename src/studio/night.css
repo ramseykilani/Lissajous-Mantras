@@ -1,0 +1,103 @@
+/* Current Studio palette and layout. Earlier maps retain their own theme. */
+body.shape-mode {
+  --black:#090e19;
+  --panel:#111927;
+  --raised:#1a2435;
+  --line:#bdcfff22;
+  --faint:#bdcfff0e;
+  --ink:#f1f4fa;
+  --dim:#afbacd;
+  --muted:#97a6bd;
+  --mint:#99e2cd;
+  --gold:#ffdaa1;
+  background:var(--black);
+  color:var(--ink);
+}
+.shape-mode * {scrollbar-color:#39465b transparent}
+.shape-mode :is(.mast,.timeline,.controls) {background:#0f1624}
+.shape-mode aside {background:var(--panel)}
+.shape-mode .sights {background:radial-gradient(ellipse at 68% 48%,#152339,transparent 65%),var(--black)}
+.shape-mode :is(.visual,.body-field) {background:transparent}
+.shape-mode #stage .visual::before {display:none}
+.shape-mode .body-field {border:0;position:relative}
+.shape-mode .body-field::before {content:"";position:absolute;inset:5% auto 5% 0;width:1px;background:linear-gradient(transparent,var(--line) 15% 85%,transparent)}
+.shape-mode #shape-title {color:var(--dim);font-size:10px}
+.shape-mode .sources {background:var(--black);border-radius:30px}
+.shape-mode .sources button {border-radius:25px}
+.shape-mode .group button[aria-pressed=true] {background:#29374c;color:#fff;border-color:transparent}
+.shape-mode .sources button[aria-pressed=true] {background:#273945;color:var(--mint)}
+.shape-mode :is(button:not(:disabled),a):hover {background-color:#28364a;border-color:transparent;color:white}
+.shape-mode #mantra {background:#0c1320;border-color:#344052;border-radius:10px}
+.shape-mode #mantra:focus {border-color:var(--mint)}
+.shape-mode :is(#blind-check,#reflect) {background:#ffdb9e0a;color:var(--gold);border-color:#ffdb9e40}
+.shape-mode :is(#blind-check,#reflect):hover {background:#ffdb9e20}
+.shape-mode #remix {background:transparent;border-color:transparent;margin-block:3px;padding-block:8px}
+.shape-mode #remix:hover {background:var(--faint)}
+.shape-mode #presets {gap:1px 5px}
+.shape-mode #presets button {border:0;border-radius:7px;background:none;padding:9px 12px;gap:2px}
+.shape-mode #presets button:hover {background:var(--faint)}
+.shape-mode #presets button[aria-pressed=true] {color:var(--mint);background:#97e7ce10;padding-right:25px;box-shadow:inset 2px 0 var(--mint)}
+.shape-mode #presets small {color:var(--muted);font-size:13px}
+.shape-mode #presets.phrases span {font:17px/1.2 var(--serif)}
+.shape-mode #presets.phrases button {padding-block:9px}
+.shape-mode :is(#centers,.pick select,.knot) {background-color:var(--raised);border-color:var(--line)}
+.shape-mode #centers {padding-inline:10px}
+.shape-mode #stage #body-now {font:italic 19px/1.2 var(--serif);margin:0}
+.shape-mode #spine [data-guides] text {stroke:#101928;fill:#c5d0e0}
+.shape-mode #stage:not(.graphs) #spine .point-name {font-size:17px;transform:translateY(7px)}
+.shape-mode #stage:not(.graphs) #spine [data-guides] :is(rect,circle:nth-of-type(2),.range-span) {display:none}
+.shape-mode #stage:not(.graphs) #spine [data-guides] circle {r:5px;stroke:#0b1222;stroke-width:2px;filter:saturate(.7) brightness(1.25)}
+.shape-mode #stage:not(.graphs) #spine [data-guides] path {stroke:#a8bad6;stroke-dasharray:none;stroke-opacity:.26}
+.shape-mode #stage #spine [data-guides] .nearest .point-name {fill:var(--gold);font-weight:600}
+.shape-mode #stage:not(.graphs) #spine [data-guides] .nearest path {stroke:#ffdc9f;stroke-opacity:.8}
+.shape-mode #stage:not(.graphs) #spine [data-guides] .nearest circle {stroke:#ffdc9f}
+.shape-mode #stage.graphs #spine .point-name {font-size:16px}
+.shape-mode #stage.graphs #spine .point-wavelength {font-size:14px;fill:var(--dim)}
+.shape-mode #stage.graphs #spine .point-percent {font-size:14px}
+.shape-mode #stage.graphs #spine [data-guides] rect {height:4px}
+.shape-mode #stage.graphs .caption {display:flex;justify-content:center;flex-wrap:wrap;align-items:center;gap:0 12px}
+.shape-mode .group:not(.light-group) {background:var(--black)}
+.shape-mode .knot[aria-pressed=true] {background:var(--raised);border-color:#7387a4}
+.shape-mode .sources #body-source[aria-pressed=true] {background:#273945;color:var(--mint)}
+.shape-mode #flow-values {color:var(--muted);letter-spacing:.2px;font-size:12px}
+.shape-mode #flow-values b {color:var(--ink)}
+.shape-mode #play:hover {background:#ffebce;color:var(--black)}
+.shape-mode #practice {background:var(--mint);color:var(--black);border-radius:24px}
+.shape-mode #practice:hover {background:#c6f6e9}
+.shape-mode #sweep-dot {box-shadow:0 0 0 4px #ffdaa124,0 0 15px #ffdaa155}
+.shape-mode #seek::-webkit-slider-runnable-track {background:linear-gradient(90deg,var(--accent) var(--value,0%),#344156 var(--value,0%))}
+@media(min-width:961px) {
+  body.shape-mode {--side:clamp(280px,23.5vw,370px)}
+  .shape-mode:not(.expanded) .sights {grid-template-columns:minmax(0,1fr) 38%}
+  .shape-mode #spine {margin-inline:calc(8px - var(--pad))}
+  .shape-mode .map-footer {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 10px}
+  .shape-mode #spectrum-score {flex-basis:100%}
+  .shape-mode #reflect {padding:7px 10px}
+  .shape-mode .scroll {padding-inline:clamp(16px,1.6vw,28px)}
+  .shape-mode #presets.phrases {margin-inline:-8px}
+}
+@media(min-width:961px) and (max-width:1230px) {
+  .shape-mode .view-bar h3 {display:none}
+  .shape-mode #stage .map-footer {gap:2px}
+  .shape-mode .map-footer button {font-size:11px;padding-inline:4px}
+}
+@media(max-width:600px) {
+  .shape-mode .body-field::before {display:none}
+  .shape-mode #stage #body-now {font-size:16px}
+}
+@media(min-width:961px) {
+  .shape-mode #stage.short-reading:not(.graphs) .visual {container-type:inline-size}
+  @container (min-width:520px) {
+    .shape-mode #stage:not(.graphs) .canvas {position:static}
+    .shape-mode #stage:not(.graphs) #figure {inset:auto;position:relative}
+    .shape-mode #stage:not(.graphs) #active-phone {bottom:24px;max-width:26%}
+    .shape-mode #stage:not(.graphs) #active-phone span {font-size:27px!important}
+    .shape-mode #stage:not(.graphs) .caption {margin-inline:27%;padding:0 0 15px;min-height:90px;align-content:center}
+    .shape-mode #stage:not(.graphs) #flow-values {position:absolute;right:calc(var(--pad) - 27cqw);width:max-content;flex-direction:column;align-items:end;gap:5px}
+  }
+}
+@media(min-width:601px) and (max-width:960px) {
+  .shape-mode:not(.expanded) .sights {grid-template-columns:minmax(0,1fr) 39%}
+  .shape-mode #spine {margin-inline:-10px}
+  .shape-mode #stage:not(.graphs) #spine .point-name {font-size:18px}
+}

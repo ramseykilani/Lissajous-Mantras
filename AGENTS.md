@@ -8,7 +8,7 @@ The instrument tests a first-person observation in two directions. Can a sound p
 
 ## Identify the edition first
 
-- [Studio](STUDIO.md) is the current reference. The live site is [ramseykilani.ca/mantras](https://www.ramseykilani.ca/mantras/). Check for `src/studio/` and `src/math/sweep.ts` before assuming a checkout contains that implementation. See [checkout and release scope](README.md#which-version-am-i-looking-at).
+- [Studio](STUDIO.md) is the current reference at [ramseykilani.ca/mantras](https://www.ramseykilani.ca/mantras/). Start with the [Studio entry point](src/studio/main.ts) and [continuous sweep](src/math/sweep.ts). See [how to reproduce the published build](README.md#reproduce-the-published-build) to check a specific release.
 - [Classic](SPEC.md), [Spectrum](SPECTRUM.md) and earlier Studio are comparisons. Keep them available. Their traces, coordinate conventions and lookup tables belong to those models.
 - For sounds, read the [pronunciation audit](PRONUNCIATION.md) and [comparison notes](SOUNDS.md). Use the chosen language and reading, then the Sanskrit inventory and explicit IPA refinements. English titles are lookup keys.
 
@@ -20,6 +20,6 @@ The instrument tests a first-person observation in two directions. Can a sound p
 
 ## Verify and maintain
 
-Use the [acceptance checks](PROJECT_INTENT.md#checks-that-carry-the-intent-into-code) for the affected behavior. The project uses TypeScript, Vite and Vitest. Run `npm test` and `npm run build` for code changes. In a Studio checkout, run `npm run dev` and open `/tests/studio.html` for the rendered checks.
+Use the [acceptance checks](PROJECT_INTENT.md#checks-that-carry-the-intent-into-code) for the affected behavior. The project uses TypeScript, Vite and Vitest. Run `npm test` and `npm run build` for code changes. Run `npm run dev` and open [`/tests/studio.html`](tests/studio.html) for the rendered checks.
 
 When the owner clarifies the experience, update the intent record. When a formula changes, record the assumption, predicted difference and a way to challenge it in the hypothesis. Keep the corresponding checks and pronunciation sources current. A future agent should be able to recover the reasoning without a chat transcript.

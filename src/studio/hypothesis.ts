@@ -1,0 +1,167 @@
+import { button, el, input, pressed, heightPercent } from "../dom";
+import { bodyAt, chantingAxis, ellipseAt, fullAxis, moveLimit, shapeName, verticality } from "../math/ellipse";
+import { getTarget } from "../phonetics/registry";
+import { pin } from "./arrange";
+import { fitAxisSeed } from "./axis-fit";
+import { solve } from "./inverse";
+import { source } from "./map-panel";
+import { readSeed } from "./sounds";
+import { readChant } from "./score";
+import type { Studio } from "./studio";
+import { display, esc, fader, icon } from "./ui";
+
+export const percent=heightPercent;
+
+function silhouette(v:number) {
+  const {ax,ay,area}=ellipseAt(v);
+  return `<svg viewBox="-25 -25 50 50" role="img" aria-label="${shapeName(v)}">
+    ${area ? `<ellipse rx="${22*ax}" ry="${22*ay}"/>` : ""}
+  </svg>`;
+}
+
+function diagram() {
+  const shapes=Array.from({length:15},(_,i)=>{
+    const t=(i+1)/16;
+    const {ax,ay}=ellipseAt(1-t);
+    return `<ellipse cx="${t*512}" cy="42" rx="${15*ax}" ry="${15*ay}"/>`;
+  });
+  return `<svg class="flow-diagram" viewBox="0 0 512 84" role="img" aria-label="One continuous sweep from zero area through a circle and back to zero area">
+    <g fill="#99e2ca">${shapes.join("")}</g>
+  </svg>`;
+}
+
+export function hypothesis(app:Studio) {
+  const shape=app.design.axis!;
+  const frame=app.score.pose(app.player.moment().t);
+  const landmarks=["a","u","ma"].map(id=>verticality(getTarget(id)));
+  app.show("What we’re testing",`
+    <p>Can a continuous pattern predict where you feel a mantra, even when you imagine it silently? Can a path you feel suggest a mantra that takes you there?</p>
+    <div>${diagram()}
+      <div class="flow-positions">${["A","U","M"].map(label=>`<span><b>${label}</b><span></span></span>`).join("")}</div>
+    </div>
+    <p>Our hypothesis is that AUM rises. The shape goes from tall to round to wide as s falls from 1 to 0. The predicted height rises from the lower end of the range to the upper end.</p>
+    <h3>Body range</h3>
+    <div class="range-presets"><button id="full-range">Full range</button><button id="chant-range">Belly to head</button></div>
+    <small>0% is the pelvic floor and 100% is the crown. The limits stay at least five percentage points apart.</small>
+    ${fader("vertical-limit","Lower end",0,1,.001)}
+    ${fader("horizontal-limit","Upper end",0,1,.001)}
+    <p id="axis-change"></p>
+    <button id="apply-range" class="accent">Use this range</button>
+    <details><summary>Why an upward sweep? ${icon("down")}</summary>
+      <p>In one reading of the ${source("ascent")}, the breath rises to the heart and Om is carried higher. The verse describes a continuous Om. It gives no separate heights for A, U and M.</p>
+      <p>One way of teaching A, U and M asks you to notice the abdomen, then the chest, then the throat and head. The optional shorter range of 16–92% approximates those regions on this drawing. The percentages and constant speed are our choices. ${source("chant")} · ${source("chant2")}</p>
+      <p>The ${source("om")} connects A, U and M to waking, dreaming and deep sleep. It gives no spinal distances. We use the upward reading as a fixed hypothesis that you can test against your own reports.</p>
+      <p>At zero area the cursor disappears. In the seven-chakra view Root is exactly 0% and Crown exactly 100%. The older view used the centers of seven equal bins, so the cursor could pass the outer dots.</p>
+      <button id="maps-from-range">Compare three body maps ${icon("right")}</button>
+    </details>
+    <details><summary>What does “frequency” mean here? ${icon("down")}</summary>
+      <p>A written syllable, an image, a voice and this visualization can all point toward the same inner experience. None captures it completely. We want a precise map whose predictions you can check against what you feel.</p>
+      <p>The shared coordinate s runs from 0 to 1. It has no physical units. Voice pitch in Hz describes one way to express the experience. You can explore the same path without making any sound.</p>
+      <p>The Fourier view breaks the modeled motion into components and reconstructs it with their frequencies, amplitudes and phases.</p>
+      <button id="inverse-from-map">Inspect the Fourier reconstruction ${icon("right")}</button>
+    </details>
+    <details><summary>How the map works ${icon("down")}</summary>
+      <p>One complete pass takes time t from 0 to 1. The AUM path runs at constant angular speed. The aspect gives the position. The area gives the intensity.</p>
+      <pre>s = 1 − t
+width radius  = cos(πs/2)
+height radius = sin(πs/2)
+relative area = sin(πs)
+body = H + s(V − H)</pre>
+      <p>Both ends have zero area. Nothing is visible there and no body point is asserted. V and H set the body range as the shape approaches those limits.</p>
+      <p>L runs from throat to lips and P from closed to open. R is lip rounding. The Sanskrit place already includes its usual rounding R₀. Only a change in that gesture moves a marker.</p>
+      <pre>s = (1 − L + P − ¼(R − R₀)) / 2</pre>
+      <p>R runs from 0 for unrounded to 1 for rounded. We use ½ for lip compression as a trial. Each full change shifts s by ⅛ before we keep it inside 0.025–0.975. The sign and weight are assumptions. Closing the lips for m requires no rounding.</p>
+      <p>Other phrases may turn or cover only part of the range. Time follows distance unless you place your own timing points. A single position grows and fades in place.</p>
+      <small>Now · ${frame.ellipse!.area ? `${shapeName(frame.ellipse!.v)} · s = ${frame.ellipse!.v.toFixed(4)} · area ${percent(frame.ellipse!.area)}` : "No area"}</small>
+    </details>
+    <details><summary>Om, Aum and the original observation ${icon("down")}</summary>
+      <p>The ${source("om")} discusses Om in three parts. The continuous movement from tall to round to wide comes from a personal meditation.</p>
+      <p>A and U can combine into O in Sanskrit. The OM button uses two landmarks on the same path. It leaves the guide unchanged. For a sustained O followed by M, enter ओम् or /om/. ${source("sandhi")}</p>
+    </details>
+    <button id="test-from-map">Test without hints ${icon("right")}</button>
+  `,"shape-panel");
+  let next={...shape};
+  const rows=el("panel-body").querySelectorAll<HTMLElement>(".flow-positions span>span");
+  const update=()=>{
+    display("vertical-limit",next.vertical,percent(next.vertical));
+    display("horizontal-limit",next.horizontal,percent(next.horizontal));
+    rows.forEach((node,i)=>node.textContent=percent(bodyAt(landmarks[i],next)));
+    pressed(button("chant-range"),next.vertical===chantingAxis.vertical && next.horizontal===chantingAxis.horizontal);
+    pressed(button("full-range"),next.vertical===0 && next.horizontal===1);
+    el("axis-change").textContent=`The sweep spans ${percent(next.horizontal-next.vertical)} of the body axis. U is at ${percent(bodyAt(.5,next))}.`;
+  };
+  input("vertical-limit").oninput=()=>{next=moveLimit(next,"vertical",Number(input("vertical-limit").value));update();};
+  input("horizontal-limit").oninput=()=>{next=moveLimit(next,"horizontal",Number(input("horizontal-limit").value));update();};
+  button("chant-range").onclick=()=>{next={...chantingAxis};update();};
+  button("full-range").onclick=()=>{next={...fullAxis};update();};
+  button("maps-from-range").onclick=()=>button("compare-maps").click();
+  button("apply-range").onclick=()=>{app.edit(d=>d.axis=next);app.close();};
+  button("test-from-map").onclick=()=>button("reflect").click();
+  button("inverse-from-map").onclick=()=>button("fourier").click();
+  update();
+}
+
+export function chooseSound(app:Studio) {
+  const {stops,tuning,axis}=app.design;
+  const target=app.knot, index=app.selected;
+  const choices=solve(stops.map((p,i)=>i===index ? {...p,pin:undefined} : p),tuning,app.model).options[index];
+  const active=app.step.syllable;
+  const outside=axis && (target.y<Math.min(axis.vertical,axis.horizontal) || target.y>Math.max(axis.vertical,axis.horizontal));
+  app.show("Sounds for this position",`
+    <div class="row"><h3>Point ${index+1} · ${app.location(target.y)}</h3><span class="tag">Target ${percent(target.y)}</span></div>
+    <p>The smallest height gap wins. Several sounds can share a shape. The feeling helps choose among ties. Some consonants are brief stops.</p>
+    ${outside ? `<div class="callout"><p>This point is outside the current body range. The list shows the closest available sounds.</p><button id="widen-range">Adjust body range ${icon("right")}</button></div>` : ""}
+    ${target.pin ? `<button class="full" id="free-pin">Unpin ${esc(active.iast)}</button>` : ""}
+    <div class="list shape-choices">${choices.map(({sound,estimate})=>{
+      const v=verticality(sound.gestures[sound.peak]);
+      const gap=Math.abs(estimate.y-target.y);
+      return `<button data-word="${esc(sound.word)}">
+        ${silhouette(v)}<span><strong>${esc(sound.iast)} · ${esc(sound.word)}</strong>
+        <small>${shapeName(v)} · ${percent(estimate.y)} up</small></span>
+        <small>${gap<1e-10 ? "Exact" : (100*gap).toFixed(1)+" pt"}</small></button>`;
+    }).join("")}</div>
+    <form id="pin-form" class="inline"><input type="text" class="fill" aria-label="Your own sound" placeholder="Try a syllable" id="pin-text" maxlength="80" required><button>Pin</button></form>
+    <small id="choice-note">For a syllable the target falls on its vowel.</small>
+  `);
+  if (target.pin) button("free-pin").onclick=()=>{pin(app);app.close();};
+  if(outside) button("widen-range").onclick=()=>hypothesis(app);
+  el("panel-body").querySelectorAll<HTMLButtonElement>("[data-word]").forEach(b=>{
+    pressed(b,b.dataset.word===active.word);
+    b.onclick=()=>{pin(app,b.dataset.word);app.close();};
+  });
+  el("pin-form").onsubmit=e=>{
+    e.preventDefault();
+    const seed=readSeed(readChant(input("pin-text").value),false,axis);
+    if (!seed) {el("choice-note").textContent="Choose a single sound above or enter a syllable with one vowel.";return;}
+    if(seed.word!==target.pin) pin(app,seed.word);
+    app.close();
+  };
+}
+
+export function fitShape(app:Studio, check:(text:string)=>void, selected=0) {
+  const {stops,axis}=app.design;
+  if(stops.length===1) return chooseSound(app);
+  const {ties,tested}=fitAxisSeed(stops,axis!);
+  const winner=ties[selected];
+  app.show("Closest sound sequence",`
+    <div class="row"><h3>${tested.toLocaleString("en")} options</h3>
+      <span class="tag">${ties.length} best fit${ties.length===1 ? "" : "s"}</span></div>
+    <div class="word"><span lang="sa">${esc(winner.word)}</span><em>${esc(winner.name)}</em></div>
+    <div class="landmarks">${winner.parts.map((p,i)=>`<div>${silhouette(p.v)}<strong>${esc(p.iast)}</strong>
+      <small>${percent(stops[i].y)} → ${percent(bodyAt(p.v,axis!))}</small></div>`).join("")}</div>
+    <p>${winner.gap<1e-10 ? "All target positions match." : `The weighted gap is ${(100*winner.gap).toFixed(1)} percentage points.`}
+      These are predicted positions, in the order you chose. The test is where you feel them.</p>
+    <div class="row"><button id="use-fit">Try this sequence ${icon("right")}</button><button class="accent" id="test-fit">Test against my points</button></div>
+    ${ties.length>1 ? `<details><summary>Equally close choices ${icon("down")}</summary>
+    <div class="list">${ties.map((p,i)=>i===selected ? "" : `<button data-fit="${i}">${esc(p.name)} · ${esc(p.word)}</button>`).join("")}</div></details>` : ""}
+    <small>Brackets mark IPA refinements of the Sanskrit inventory. One or two vowels can follow the opening gesture. Three-part sequences end in a nasal. The fit minimizes squared height gaps weighted by intensity squared. Vowels, nasal endings and simpler spellings break ties. It uses positions only. Your timing, pins and body draft stay in the editor.</small>
+  `);
+  function use(i:number) {
+    app.edit(d=>{d.source="text";d.text=ties[i].word;},true,0);
+    app.seek(app.score.parsed.timed[1].t);
+    app.close(false);
+  }
+  button("use-fit").onclick=()=>use(selected);
+  button("test-fit").onclick=()=>check(winner.word);
+  el("panel-body").querySelectorAll<HTMLButtonElement>("[data-fit]").forEach(b=>b.onclick=()=>fitShape(app,check,Number(b.dataset.fit)));
+}

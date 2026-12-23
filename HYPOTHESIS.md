@@ -226,4 +226,4 @@ The [Māṇḍūkya Upaniṣad, verse 8](https://www.franpritchett.com/00indciv/
 
 [Previous outline release](https://6d351b6f-lissajous-mantras.kilani-ramsey.workers.dev/) · [Previous Spectrum](https://www.ramseykilani.ca/mantras/?map=spectrum) · [Earlier Studio](https://www.ramseykilani.ca/mantras/?map=legacy) · [Classic](https://www.ramseykilani.ca/mantras/classic/)
 
-In a [Studio checkout](README.md#which-version-am-i-looking-at), the calculation runs through `src/math/sweep.ts`, `src/math/ellipse.ts` and `src/math/fourier.ts`. The ordered search lives in `src/studio/axis-fit.ts`. The report format and scoring live in `src/studio/observations.ts`. See [acceptance checks](PROJECT_INTENT.md#checks-that-carry-the-intent-into-code) for the corresponding tests.
+The calculation runs through [the sweep](src/math/sweep.ts), [ellipse geometry](src/math/ellipse.ts) and [Fourier transform](src/math/fourier.ts). See [the ordered search](src/studio/axis-fit.ts), [report format and scoring](src/studio/observations.ts) and [acceptance checks](PROJECT_INTENT.md#checks-that-carry-the-intent-into-code) for how to test both directions.

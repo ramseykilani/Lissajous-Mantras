@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Offline drone check</title>
+<h1>Offline drone check</h1>
+<p>This test renders to memory. No samples are sent to the speakers.</p>
+<pre id="result">Rendering…</pre>
+<script type="module">
+  import { Drone } from "../src/audio.ts";
+  import { trackFor } from "../src/math/curve.ts";
+  import { synthesizeMantraFromKnots } from "../src/math/somatic.ts";
+  const result = document.querySelector("#result");
+  try {
+    const { parsed } = synthesizeMantraFromKnots([
+      {y:.27,grip:"Heavy",weight:.72},
+      {y:.5,grip:"Tight",weight:.6},
+      {y:.88,grip:"Unsettled",weight:.9},
+    ]);
+    const track = trackFor(parsed);
+    const rate = 44100;
+    const ctx = new OfflineAudioContext(1, rate*5, rate);
+    const drone = new Drone(ctx);
+    for (let i=0;i<=240;i++) drone.update(track(i/240), true, i/60);
+    drone.update(track(.5), false, 4);
+    const data = (await ctx.startRendering()).getChannelData(0);
+    const peak = (start,end) => data.subarray(start*rate,end*rate).reduce((v,x) => Math.max(v,Math.abs(x)),0);
+    const levels = [peak(0,1),peak(1,2),peak(2,3),peak(3,4)];
+    const tail = peak(4.5,5);
+    const ok = levels.every(v => v>.001 && v<1) && tail<.00001;
+    result.textContent = [ok ? "PASS" : "FAIL", parsed.romanization,
+      "Peak per second", ...levels, "Muted tail", tail].join("\n");
+  } catch (error) {
+    result.textContent = "FAIL\n"+error;
+  }
+</script>

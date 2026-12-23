@@ -1,129 +1,254 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Lissajous Mantras</title>
-    <link rel="stylesheet" href="/src/style.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
-  </head>
-  <body>
-    <div id="app">
-      <div class="sidebar">
-        <header>
-          <h1>Lissajous Mantras</h1>
-          <p class="lede">
-            Visualizing the phonetic mathematics of Sanskrit mantras.
-            <button id="about-btn" class="text-btn">How it works</button>
-            <span class="lede-sep" aria-hidden="true">·</span>
-            <a class="text-btn nowrap" href="https://github.com/ramseykilani/Lissajous-Mantras" target="_blank" rel="noopener">Source on GitHub</a>
-          </p>
-        </header>
-
-        <section class="input-section">
-          <label class="field">
-            <span>Mantra (Devanagari)</span>
-            <input id="mantra-input" type="text" value="ॐ" spellcheck="false" autocomplete="off" />
-            <span id="romanization" class="romanization" aria-label="IAST romanization"></span>
-            <span id="parse-warnings" class="parse-warnings" role="status" hidden></span>
-          </label>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#091517">
+  <title>Lissajous Mantras · Studio</title>
+  <link rel="stylesheet" href="/src/studio/studio.css">
+  <link rel="stylesheet" href="/src/studio/panels.css">
+  <link rel="stylesheet" href="/src/studio/responsive.css">
+  <link rel="stylesheet" href="/src/studio/focus.css">
+  <link rel="stylesheet" href="/src/studio/spectrum.css">
+  <link rel="stylesheet" href="/src/studio/ellipse.css">
+  <link rel="stylesheet" href="/src/studio/maps.css">
+  <link rel="stylesheet" href="/src/studio/night.css">
+  <link rel="stylesheet" href="/src/studio/night.css">
+</head>
+<body>
+  <header class="mast">
+    <h1>
+      <svg class="seal" viewBox="-24 -24 48 48" aria-hidden="true">
+        <ellipse rx="8" ry="21" transform="rotate(0)"/>
+        <ellipse rx="8" ry="21" transform="rotate(30)"/>
+        <ellipse rx="8" ry="21" transform="rotate(60)"/>
+        <ellipse rx="8" ry="21" transform="rotate(90)"/>
+        <ellipse rx="8" ry="21" transform="rotate(120)"/>
+        <ellipse rx="8" ry="21" transform="rotate(150)"/>
+        <circle r="4" fill="currentColor"/>
+      </svg>
+      <span>Lissajous Mantras</span><small>Studio</small>
+    </h1>
+    <nav class="group sources" aria-label="Compose from">
+      <button id="text-source" aria-pressed="true">Mantra → Body</button>
+      <button id="body-source" aria-pressed="false">Body → Mantra</button>
+      <button id="hum" data-icon="mic" aria-haspopup="dialog">Hum</button>
+    </nav>
+    <div class="tools">
+      <button class="plain" id="compare" title="Compare Studio with Classic or a saved version" aria-label="Compare" data-icon="compare">Compare</button>
+      <button class="plain" id="library" aria-label="Library" data-icon="book">Library</button>
+      <a class="classic" href="./classic/" target="_blank" rel="noopener">Classic<span data-icon="external"></span></a>
+      <button class="plain icon" id="help" data-icon="help" title="How it works" aria-label="How it works"></button>
+    </div>
+  </header>
+  <main>
+    <aside id="editor">
+      <div class="scroll">
+        <div class="row section-head">
+          <h2 id="editor-title">Your mantra</h2>
+          <div class="inline">
+            <button class="plain mobile" id="to-stage" data-icon="up">View</button>
+            <button id="undo" class="plain icon" title="Undo" aria-label="Undo" data-icon="undo"></button>
+            <button id="redo" class="plain icon" title="Redo" aria-label="Redo" data-icon="redo"></button>
+          </div>
+        </div>
+        <section id="path-edit" hidden>
+          <div class="pick">
+            <span data-icon="route"></span><select id="pattern" aria-label="Path presets"></select><span data-icon="down"></span>
+          </div>
+          <div class="row small-title">
+            <h3>Points <span id="count"></span></h3>
+            <button id="add" data-icon="plus" class="plain highlight">Add point</button>
+          </div>
+          <div class="knots" id="knots"></div>
+          <button id="one-seed" class="full" aria-haspopup="dialog" hidden>Fit one seed to these points <span data-icon="right"></span></button>
+          <section class="inspector">
+            <div class="row">
+              <h3 id="editing">Point 1</h3>
+              <div class="inline">
+                <button id="earlier" title="Move earlier" aria-label="Move earlier" data-icon="up" class="plain icon"></button>
+                <button id="later" title="Move later" aria-label="Move later" data-icon="down" class="plain icon"></button>
+                <button id="remove" title="Remove point" aria-label="Remove point" data-icon="minus" class="plain icon"></button>
+              </div>
+            </div>
+            <div class="group grips" aria-label="Feeling">
+              <button title="Open and soften" data-grip="Tight">Tight</button>
+              <button title="Lift with an aspirated onset" data-grip="Heavy">Heavy</button>
+              <button title="Settle into a hum" data-grip="Unsettled">Buzzing</button>
+            </div>
+            <div id="sliders">
+              <label class="fader">Height<input id="y" type="range" min="0" max="1" step=".001"><span id="y-value"></span></label>
+              <label class="fader">Intensity<input id="weight" type="range" min=".1" max="1" step=".01"><span id="weight-value"></span></label>
+              <details id="point-options">
+                <summary>Depth &amp; timing <span data-icon="down"></span></summary>
+                <label class="fader" title="Surface to deep">Depth<input id="depth" type="range" min="0" max="1" step=".01"><span id="depth-value"></span></label>
+                <label class="fader">Timing<input id="at" type="range" min=".06" max=".94" step=".001"><span id="at-value"></span></label>
+              </details>
+            </div>
+            <div class="row option-head">
+              <h3 id="seed-title">Suggested sounds</h3>
+              <button id="more-seeds" class="plain highlight">All sounds <span data-icon="right"></span></button>
+            </div>
+            <div class="seed-row" id="seeds"></div>
+            <p id="seed-reason"></p>
+          </section>
+          <details id="tuning">
+            <summary><span data-icon="adjust"></span> Fine-tune the phrase <span data-icon="down"></span></summary>
+            <div id="tune-sliders"></div>
+            <button class="plain highlight" id="reset-tuning">Reset tuning</button>
+          </details>
         </section>
-
-        <section class="presets-section">
-          <div class="tabs" role="tablist" aria-label="Preset categories">
-            <button class="tab active" id="tab-btn-mantras" data-target="tab-mantras" role="tab" aria-selected="true" aria-controls="tab-mantras">Mantras</button>
-            <button class="tab" id="tab-btn-bija" data-target="tab-bija" role="tab" aria-selected="false" aria-controls="tab-bija" tabindex="-1">Bīja (Seed)</button>
-            <button class="tab" id="tab-btn-world" data-target="tab-world" role="tab" aria-selected="false" aria-controls="tab-world" tabindex="-1">World</button>
-          </div>
-
-          <div id="tab-mantras" class="tab-content active" role="tabpanel" aria-labelledby="tab-btn-mantras">
-            <div class="presets">
-              <button class="preset" data-mantra="ॐ"><span class="preset-iast">aum</span><span class="preset-deva">ॐ</span></button>
-              <button class="preset" data-mantra="ॐ नमः शिवाय"><span class="preset-iast">aum namaḥ śivāya</span><span class="preset-deva">ॐ नमः शिवाय</span></button>
-              <button class="preset" data-mantra="ॐ गं गणपतये नमः"><span class="preset-iast">aum gaṃ gaṇapataye namaḥ</span><span class="preset-deva">ॐ गं गणपतये नमः</span></button>
-              <button class="preset" data-mantra="ॐ मणि पद्मे हूं"><span class="preset-iast">aum maṇi padme hūṃ</span><span class="preset-deva">ॐ मणि पद्मे हूं</span></button>
-              <button class="preset" data-mantra="ॐ नमो भगवते वासुदेवाय"><span class="preset-iast">aum namo bhagavate vāsudevāya</span><span class="preset-deva">ॐ नमो भगवते वासुदेवाय</span></button>
+        <section id="text-edit">
+          <textarea id="mantra" rows="1" maxlength="600" spellcheck="false" placeholder="ॐ" dir="auto" aria-label="Mantra, title, Devanagari, IAST or IPA"></textarea>
+          <small id="writing-hint">Type a title, Devanagari, IAST or /IPA/</small>
+          <p id="warning" role="status"></p>
+          <button id="pronunciation" class="plain" aria-haspopup="dialog" hidden>
+            <span id="spoken-language"></span><span>Pronunciation <span data-icon="right"></span></span>
+          </button>
+          <div id="alternate-readings" role="group" aria-label="Pronunciation choices" hidden></div>
+          <div id="mani-reading" hidden>
+            <div class="group light-group" aria-label="Mantra reading" role="group">
+              <button id="mani-0">Sanskrit</button><button id="mani-1">Tibetan</button>
             </div>
+            <span id="mani-summary"></span>
+            <button id="mani-compare" class="plain highlight" aria-haspopup="dialog">Compare all six syllables ⇄</button>
           </div>
-          
-          <div id="tab-bija" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-bija">
-            <div class="presets">
-              <button class="preset" data-mantra="ॐ"><span class="preset-iast">aum</span><span class="preset-deva">ॐ</span></button>
-              <button class="preset" data-mantra="ऐं"><span class="preset-iast">aiṃ</span><span class="preset-deva">ऐं</span></button>
-              <button class="preset" data-mantra="श्रीं"><span class="preset-iast">śrīṃ</span><span class="preset-deva">श्रीं</span></button>
-              <button class="preset" data-mantra="ह्रीं"><span class="preset-iast">hrīṃ</span><span class="preset-deva">ह्रीं</span></button>
-              <button class="preset" data-mantra="क्लीं"><span class="preset-iast">klīṃ</span><span class="preset-deva">क्लीं</span></button>
-              <button class="preset" data-mantra="क्रीं"><span class="preset-iast">krīṃ</span><span class="preset-deva">क्रीं</span></button>
-              <button class="preset" data-mantra="गं"><span class="preset-iast">gaṃ</span><span class="preset-deva">गं</span></button>
-              <button class="preset" data-mantra="हूं"><span class="preset-iast">hūṃ</span><span class="preset-deva">हूं</span></button>
-            </div>
+          <button class="full shape-only" id="blind-check" data-icon="pin">Test without hints</button>
+          <button id="remix" class="full" data-icon="path">Edit as a body path</button>
+          <div id="preset-tabs" aria-label="Preset categories" role="group">
+            <button aria-pressed="true">Mantras</button><button title="Seed sounds">Bīja</button><button>World</button><button>Om &amp; Amen</button>
           </div>
-          <div id="tab-world" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-world">
-            <div class="presets">
-              <button class="preset" data-mantra="एलोहिम"><span class="preset-label">Elohim</span><span class="preset-tradition">Hebrew</span><span class="preset-deva">एलोहिम</span></button>
-              <button class="preset" data-mantra="बिस्मिल्लाह"><span class="preset-label">Bismillah</span><span class="preset-tradition">Islam</span><span class="preset-deva">बिस्मिल्लाह</span></button>
-              <button class="preset" data-mantra="सत् नाम"><span class="preset-label">Sat Nam</span><span class="preset-tradition">Sikh</span><span class="preset-deva">सत् नाम</span></button>
-              <button class="preset" data-mantra="गते गते"><span class="preset-label">Gate Gate</span><span class="preset-tradition">Buddhist</span><span class="preset-deva">गते गते</span></button>
-              <button class="preset" data-mantra="एह्येह"><span class="preset-label">Ehyeh</span><span class="preset-tradition">Kabbalist</span><span class="preset-deva">एह्येह</span></button>
-              <button class="preset" data-mantra="शान्ति"><span class="preset-label">Shanti</span><span class="preset-tradition">Sanskrit</span><span class="preset-deva">शान्ति</span></button>
-              <button class="preset" data-mantra="मू"><span class="preset-label">Mu</span><span class="preset-tradition">Zen</span><span class="preset-deva">मू</span></button>
-              <button class="preset" data-mantra="माअत्"><span class="preset-label">Ma'at</span><span class="preset-tradition">Kemetic</span><span class="preset-deva">माअत्</span></button>
-              <button class="preset" data-mantra="वु वेई"><span class="preset-label">Wu Wei</span><span class="preset-tradition">Taoist</span><span class="preset-deva">वु वेई</span></button>
-              <button class="preset" data-mantra="ऐन सोफ"><span class="preset-label">Ein Sof</span><span class="preset-tradition">Kabbalah</span><span class="preset-deva">ऐन सोफ</span></button>
-              <button class="preset" data-mantra="अब्रक्सास्"><span class="preset-label">Abraxas</span><span class="preset-tradition">Gnostic</span><span class="preset-deva">अब्रक्सास्</span></button>
-            </div>
-          </div>
+          <div id="presets"></div>
+          <button id="compare-nasals" class="plain highlight" aria-haspopup="dialog" hidden>Compare Aiṃ and Aim ⇄</button>
+          <button id="compare-mu" class="shape-only plain highlight" aria-haspopup="dialog">Does Mu reverse Aum? ⇄</button>
+          <div id="sound-words" hidden></div>
         </section>
+      </div>
+      <div class="sidebar-foot">
+        <button class="fill" id="save" data-icon="bookmark">Save to library</button>
+        <button class="icon" id="export" data-icon="download" title="Export WAV, GIF, PNG, CSV or JSON" aria-label="Export"></button>
+      </div>
+    </aside>
 
-        <section class="controls-section">
-          <div class="timeline-container">
-            <label for="timeline">Timeline</label>
-            <input id="timeline" type="range" min="0" max="1" step="0.001" value="0" />
-          </div>
-
-          <div class="controls">
-            <div class="playback">
-              <button id="play-pause" type="button" aria-label="Pause">⏸ Pause</button>
-              <button id="reset" type="button" aria-label="Reset to start">↺ Reset</button>
+    <section id="stage" aria-label="Instrument">
+      <div class="sights">
+        <div class="visual">
+          <div class="row view-bar">
+            <h3 id="shape-title">Sound shape</h3>
+            <div class="group light-group" id="lenses" aria-label="Figure view">
+              <button title="Filled area at this moment" data-lens="orbit">Area</button>
+              <button title="All the sounds woven together" data-lens="weave" aria-pressed="true">Weave</button>
+              <button title="Time in three dimensions" data-lens="space">3D</button>
             </div>
-            <label class="wave-toggle">
-              <input id="show-waves" type="checkbox" checked />
-              <span>Sine waves</span>
-            </label>
-            <label class="duration-label">
-              Duration
-              <input id="anim-duration" type="range" min="4" max="24" step="1" value="10" />
-              <output id="anim-duration-out">10</output>s
-            </label>
-            <button id="export-btn" type="button" aria-label="Export GIF">⤓ Export</button>
+            <div class="inline">
+              <div id="readings" class="shape-only group light-group" role="group" aria-label="Landmarks on the sweep">
+                <button id="read-aum" title="Mark A, U and M">AUM</button>
+                <button id="read-om" title="Mark O and M on the same movement">OM</button>
+                <button id="letters" title="Hide letters">Hide letters</button>
+              </div>
+              <button class="small-map plain" id="to-map">Body</button>
+              <button class="plain analysis-only" id="axis" title="Rotate the axes" aria-label="Rotate axes">45°</button>
+              <button class="plain icon analysis-only" id="equations" data-icon="math" title="Live equations" aria-label="Live equations"></button>
+              <button class="plain icon" id="expand" data-icon="expand" title="Expand visualizer" aria-label="Expand visualizer"></button>
+            </div>
+          </div>
+          <div class="canvas">
+            <canvas id="figure" aria-label="Continuous Lissajous signature"></canvas>
+            <div id="active-phone"><span></span><small></small></div>
+            <div id="phone-focus"><span></span><small>Estimated focus</small></div>
+            <div id="rotate-tip" hidden>Drag to rotate</div>
+          </div>
+          <div class="caption">
+            <div class="script" dir="auto" id="dev"></div>
+            <div class="reading"><span id="iast"></span><span id="ipa"></span></div>
+            <div id="flow-values" class="shape-only" aria-label="Continuous position and filled area"><span title="Shape position on the normalized path">Position s <b id="flow-s"></b></span><span>Area <b id="flow-area"></b></span></div>
+            <div id="visual-note"></div>
+          </div>
+        </div>
+        <section class="body-field">
+          <div class="row body-heading">
+            <button id="spectrum" class="plain" aria-label="Explore spectrum"><span id="map-title">Spectrum</span><span data-icon="right"></span></button><button class="small-map plain" id="to-art" data-icon="left">Figure</button>
+            <div class="group light-group" id="resolution" aria-label="Body map detail">
+              <button title="Three regions">3</button><button title="Seven centers" aria-pressed="true">7</button>
+              <button title="Continuous · 256 samples" aria-label="Continuous">∞</button>
+            </div>
+            <select class="shape-only" id="centers" aria-label="Body landmarks"></select>
+          </div>
+          <div class="shape-only axis-row">
+            <button id="compare-maps" class="plain highlight" title="See three traditions at the same height" aria-haspopup="dialog">Compare maps</button>
+          </div>
+          <div id="spine"></div>
+          <div id="body-action" hidden></div>
+          <div class="focus-label" id="body-now"></div>
+          <div class="map-footer">
+            <button id="spectrum-score" class="plain" aria-haspopup="dialog"></button>
+            <button id="reflect" data-icon="pin">Log sensation</button>
+            <button id="my-map" class="plain"><span id="map-label">Personal map</span><span data-icon="right"></span></button>
           </div>
         </section>
       </div>
-
-      <main class="canvas-container">
-        <canvas id="curve" width="720" height="720" aria-label="Mantra Lissajous curve"></canvas>
-      </main>
+      <section class="timeline">
+        <div class="row score-tabs">
+          <div class="group light-group" aria-label="Timeline view">
+            <button id="show-sounds" aria-pressed="true">Sounds</button>
+            <button id="show-height" class="shape-only" aria-pressed="false" title="Body height during this pass"><span class="score-long">Body </span>height</button>
+            <button id="fourier" class="shape-only" aria-haspopup="dialog">Fourier</button>
+            <button id="show-graphs" data-icon="route" aria-pressed="false">Graphs<span class="score-long"> &amp; math</span></button>
+          </div>
+          <div class="inline">
+            <button class="plain" id="guide"><span class="score-long">Chanting </span>guide <span data-icon="right"></span></button>
+            <button id="solo" class="plain" data-icon="loop" aria-pressed="false">Solo</button>
+          </div>
+        </div>
+        <div class="sound-run">
+          <div id="phone-strip" role="group" aria-label="Hold a sound"></div>
+          <div id="sweep" class="shape-only" role="group" aria-label="Continuous position through the phrase">
+            <div aria-hidden="true" class="sweep-scale"><span>1</span><span>s</span><span>0</span></div>
+            <svg id="sweep-path" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 0H1000M0 50H1000M0 100H1000" class="ticks"/>
+              <path id="sweep-curve"/>
+            </svg>
+            <div id="sweep-labels"></div>
+            <i id="sweep-dot"></i>
+          </div>
+        </div>
+        <div class="row analysis-only">
+          <div class="group light-group" id="graph-mode">
+            <button aria-pressed="true">Path</button><button title="Depth over time">Depth</button><button>Wave</button><button>Pitch</button>
+          </div>
+          <button id="legend" class="plain" title="Compare target with predicted positions" aria-label="Inspect targets and predictions"><span>Target</span><span>Prediction</span><b id="gap"></b></button>
+          <div class="inline">
+            <button id="draw" class="plain" data-icon="pen" aria-pressed="false">Draw</button>
+          </div>
+        </div>
+        <div class="score-field analysis-only"><canvas id="chart" aria-label="Drag a knot to reshape it or drag the graph to scrub"></canvas></div>
+        <input type="range" aria-label="Playback position" min="0" max="1" step=".0001" id="seek">
+      </section>
+      <footer class="controls">
+        <div class="inline playback">
+          <button id="reset" title="Restart" aria-label="Restart" data-icon="restart" class="plain icon"></button>
+          <button id="play" aria-label="Play" class="round"></button>
+          <span id="clock"></span>
+        </div>
+        <div class="inline sound-tools">
+          <button id="sound" class="plain" aria-pressed="false"></button>
+          <button id="audio-settings" title="Pitch, duration and sound" aria-label="Pitch, duration and sound" data-icon="adjust"></button>
+        </div>
+        <div class="inline">
+          <button class="mobile" id="to-editor" data-icon="adjust">Edit</button>
+          <button id="practice" class="accent">Practice <span data-icon="right"></span></button>
+        </div>
+      </footer>
+    </section>
+  </main>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="panel-head row">
+      <h2 id="panel-title"></h2>
+      <form method="dialog"><button aria-label="Close" data-icon="close" class="icon plain"></button></form>
     </div>
-
-    <div id="about-modal" class="modal hidden">
-      <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="about-title">
-        <button id="close-modal" class="close-btn" aria-label="Close">&times;</button>
-        <h2 id="about-title">How it works</h2>
-        <p>Each mantra becomes a single continuous shape that morphs over time. Four properties of Sanskrit phonetics control the drawing:</p>
-        <ul>
-          <li><strong>Place</strong> (sthāna) — where in the mouth a sound is made — sets the <em>axis</em> of the shape. Throat sounds are vertical, lip sounds are horizontal.</li>
-          <li><strong>Openness</strong> (prayatna) — how open the vocal tract is — sets the <em>width</em>. Stops produce thin lines, vowels open into ellipses or circles.</li>
-          <li><strong>Voicing</strong> (ghoṣa) — whether the vocal cords hum — sets the <em>weight</em> of the stroke. Voiced sounds like <em>ga</em> draw heavier and brighter than unvoiced ones like <em>ka</em>.</li>
-          <li><strong>Aspiration</strong> (prāṇa) — the puff of breath — adds a soft <em>halo</em> around the line. <em>Kha</em> breathes; <em>ka</em> doesn't.</li>
-        </ul>
-        <p>Take <strong>aum</strong>: <em>A</em> is a throat vowel, so the shape starts as a tall vertical ellipse. <em>U</em> is a lip vowel, so it rounds into a circle. <em>M</em> closes the lips, collapsing the circle into a horizontal line.</p>
-        <p class="note">This is a simplified, archetypal model. Nasality and vowel length are not yet distinguished — <em>a/ā</em> and <em>i/ī</em> look identical.</p>
-        <p class="modal-footer">Open source — read the code and the full spec on <a href="https://github.com/ramseykilani/Lissajous-Mantras" target="_blank" rel="noopener">GitHub</a>.</p>
-      </div>
-    </div>
-
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+    <div id="panel-body"></div>
+  </dialog>
+  <div id="toast" hidden role="status"></div>
+  <script type="module" src="/src/studio/main.ts"></script>
+</body>
 </html>

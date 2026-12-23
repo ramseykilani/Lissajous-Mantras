@@ -1,0 +1,219 @@
+.small-map { display:none }
+@media (min-width:1600px) {
+  :root { --bar:80px }
+  .knot { padding:12px 14px }
+  .section-head { margin-bottom:24px }
+  .fader { padding:8px 0 }
+  .caption { padding-block:10px 23px }
+  .view-bar,.body-field { padding-top:22px }
+  .body-field { padding-bottom:20px }
+  .controls { padding-block:15px 21px }
+}
+@media (min-width:961px) and (max-height:825px) {
+  :root { --bar:62px }
+  .scroll { padding-top:16px }
+  .section-head { margin-bottom:10px }
+  .small-title { margin:11px 0 5px }
+  .pick select { padding-block:8px }
+  .knot { padding:7px 11px }
+  .inspector { margin-top:12px; padding-block:10px 13px }
+  .grips { margin:5px 0 9px }
+  .fader { padding-block:4px }
+  .option-head { margin-top:7px; margin-bottom:4px }
+  .sidebar-foot { padding-block:12px }
+  .view-bar,.body-field { padding-top:10px }
+  .caption,.body-field { padding-bottom:8px }
+  .controls { padding-block:10px 11px }
+}
+@media (max-width:1150px) {
+  :root { --pad:17px; --side:295px }
+  .sources button { min-width:0; padding-inline:10px }
+  .tools { gap:0 }
+  .tools .plain { padding-inline:6px; gap:5px }
+  h1 { gap:8px }
+  .seal { width:32px; height:32px }
+  h1 small { font-size:10px }
+  .sights { grid-template-columns:minmax(0,1fr) clamp(217px,22.5vw,246px) }
+  .body-field { padding-inline:13px }
+  .light-group button { padding-inline:8px }
+  #legend { gap:8px; font-size:11px }
+  .playback { gap:8px }
+  #resolution button { padding-inline:6px }
+}
+@media (min-width:961px) and (max-width:1040px) {
+  h1 small { display:none }
+  .view-bar { padding-inline:10px }
+  .tools .plain { font-size:12px }
+}
+@media (max-width:960px) {
+  :root { --bar:103px; --pad:20px }
+  .mast { grid-template-columns:1fr auto; grid-template-rows:1fr auto; gap:6px; padding-block:9px 8px }
+  .sources { grid-column:1/-1; justify-self:center; width:min(100%,480px) }
+  .sources button { padding-block:5px }
+  .tools { grid-area:1 / 2 }
+  .tools .plain { padding-block:5px }
+  main { display:flex; flex-direction:column; min-height:0; height:auto }
+  #stage { order:-1; height:calc(100svh - var(--bar)); min-height:580px; max-height:920px }
+  .sights { grid-template-columns:minmax(0,1fr) minmax(212px,32%) }
+  #editor { border-right:none; border-top:1px solid var(--line) }
+  .scroll,.sidebar-foot { width:min(100%,660px); margin-inline:auto; overflow:visible }
+  .fader { grid-template-columns:78px minmax(50px,1fr) 46px; padding-block:10px }
+  button.mobile { display:flex !important }
+  #to-stage { margin-right:14px }
+  .map-footer { padding-top:0 }
+  #clock { font-size:12px }
+  #practice { padding-inline:14px }
+  .controls .inline { gap:6px }
+  .caption { padding:3px 6px 10px }
+}
+@media (max-width:720px) {
+  :root { --pad:14px }
+  h1 small { display:none }
+  .tools .plain { font-size:12px }
+  .tools button:not(.icon) { font-size:0; gap:0; padding:6px 8px }
+  .view-bar { padding-top:11px }
+  .body-field { padding-top:11px }
+  .sound-tools button span { display:none }
+  #sound,#audio-settings { padding:8px 9px }
+  .timeline .inline button { padding-inline:6px; gap:4px }
+  #legend span::before { width:12px }
+  .ritual { grid-template-columns:1fr; gap:8px }
+  #panel-body #ritual-figure { height:clamp(135px,31dvh,250px) }
+  #cue-sound { font-size:44px }
+  #panel-body #cue-plain { font-size:21px; max-height:62px }
+  .cue p { margin-block:4px; font-size:13px }
+}
+@media (max-width:600px) {
+  :root { --pad:13px; --bar:97px }
+  h1 { gap:6px; font-size:19px }
+  .seal { width:29px; height:29px }
+  .mast { padding-block:6px 7px; gap:4px }
+  .tools .classic { font-size:12px; padding-inline:5px }
+  .tools button:not(.icon) { padding:6px }
+  .sources { max-width:none }
+  .sources button { padding:6px 7px; font-size:13px; gap:6px }
+  #stage { grid-template-rows:minmax(320px,1fr) auto auto; min-height:548px }
+  .sights { grid-template-columns:1fr }
+  button.small-map { display:flex; color:var(--gold); background:#2a291f; border-color:#f7d69d29; padding:4px 8px; gap:3px; font-size:12px }
+  #to-art { padding-left:4px }
+  #stage:not(.map-open) .body-field,#stage.map-open .visual { display:none }
+  .body-field { padding-bottom:6px; border-left:0 }
+  .map-footer { display:flex; align-items:center; justify-content:center; gap:12px }
+  #reflect { padding-inline:9px }
+  .view-bar { padding-inline:9px }
+  .view-bar .inline { gap:0 }
+  .light-group { gap:1px }
+  .light-group button { padding-inline:7px }
+  #axis { padding-inline:7px }
+  .caption { gap:2px }
+  .script { font-size:27px }
+  .reading { gap:9px }
+  #iast { font-size:17px }
+  #ipa { font-size:13px }
+  .timeline { padding-top:8px }
+  .timeline .row { position:relative }
+  .timeline .row:has(#legend:not([hidden])) { padding-bottom:20px }
+  .score-field { height:clamp(84px,12.5svh,125px); margin-top:1px }
+  #legend { position:absolute; bottom:-3px; left:7px; gap:13px }
+  #legend span { gap:5px }
+  #seek { margin-top:3px }
+  #practice { padding:10px 12px }
+  #practice .glyph { display:none }
+  .controls { padding:9px 11px 12px; gap:4px }
+  #clock { font-size:11px }
+  .playback .round { width:38px; height:38px }
+  .playback .icon.plain { padding:5px 3px }
+  .controls .inline { gap:3px }
+  #sound,#audio-settings { padding:8px 6px }
+  #to-editor { padding:9px 10px }
+  #to-editor .glyph { display:none }
+  .scroll { padding:20px var(--pad) }
+  #active-phone { bottom:5px }
+  #active-phone span { font-size:23px }
+  #active-phone small { font-size:10px }
+  dialog { --gutter:16px; max-height:94dvh; width:96vw }
+  .panel-head { padding-block:12px }
+  #panel-title { font-size:22px }
+  #panel-body { padding-block:15px 18px; gap:14px }
+  #panel-body .group button { padding:7px; font-size:12px }
+  #panel-body .list button { padding-inline:10px }
+  #panel-body .list .icon { padding-inline:4px }
+  .entry { padding:10px; gap:6px; flex-wrap:wrap }
+  .entry .inline { margin-left:auto; gap:4px }
+  .entry>div:first-child { min-width:108px }
+  .callout { padding:12px }
+  .sides { gap:6px }
+  .sides section { padding:9px 7px }
+  .sides h3 { font-size:10px; letter-spacing:.6px }
+  .sides small { font-size:10px }
+  .card-phrase strong { font-size:18px }
+  #panel-body .card-phrase em { font-size:15px }
+  #panel-body .sides section>canvas { height:clamp(128px,38vw,200px) }
+  #panel-body .mini-graph canvas { height:85px }
+  #panel-body .switch-row { gap:4px }
+  #reference { padding:7px 5px; max-width:40vw }
+  #ab-mute { font-size:12px; gap:4px; padding:8px }
+  #panel-body .ab-transport { gap:5px }
+  .hum-buttons { gap:5px }
+  .hum-buttons button { padding:10px 6px; font-size:12px; gap:4px }
+}
+@media (max-width:374px) {
+  .mast { padding-inline:9px }
+  .tools .classic .glyph,#reset { display:none }
+  .tools .plain.icon { padding-inline:4px }
+  .seal { width:23px; height:23px }
+  h1 { font-size:17px }
+  .sources button { padding-inline:4px; font-size:12px }
+  .view-bar { padding-inline:4px; gap:2px }
+  .light-group button { padding-inline:5px }
+  .view-bar .plain.icon { padding:5px }
+  .controls { padding-inline:7px }
+  #clock { font-size:10px }
+  #practice,#to-editor { padding-inline:8px }
+  #panel-body .group button { padding-inline:4px }
+}
+body.expanded .mast,body.expanded #editor,body.expanded .body-field,body.expanded #to-editor,body.expanded #to-map { display:none !important }
+body.expanded main,body.expanded .sights { display:grid; grid-template-columns:1fr; height:auto }
+body.expanded #stage { height:100dvh; min-height:548px; max-height:none }
+body.expanded #stage .visual { display:grid }
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { transition:none !important; scroll-behavior:auto !important }
+}
+
+@media (min-width:721px) and (max-height:850px) {
+  dialog.ab { max-height:96dvh }
+  .ab .panel-head { padding-block:10px }
+  .ab #panel-body { padding-block:12px; gap:10px }
+  .ab .sides section { padding:10px 14px }
+  .ab #panel-body .sides section>canvas { height:clamp(120px,24dvh,212px) }
+  .ab #panel-body .mini-graph canvas { height:80px }
+  #comparison-note { min-height:0 }
+}
+
+@media (min-width:601px) and (max-width:1040px) {
+  .timeline .row { gap:4px }
+  #graph-mode { gap:0 }
+  #graph-mode button { padding-inline:6px }
+  .timeline .inline button { gap:5px; padding-inline:5px }
+  #legend { padding:3px 2px; gap:8px }
+  #legend span { gap:4px }
+  #legend span::before { width:11px }
+}
+@media (max-width:600px) {
+  #legend { padding:3px 2px; left:5px; bottom:-4px }
+  #graph-mode { gap:0 }
+  #graph-mode button { padding-inline:6px }
+  #gap { font-size:11px }
+  .fit-header { gap:14px }
+  .fit-header p { font-size:12px }
+}
+@media (max-width:395px) {
+  .timeline .inline button { padding-inline:5px; font-size:12px }
+  .timeline .inline button .glyph { width:14px }
+  .timeline .row { gap:2px }
+  #graph-mode button { font-size:11px; padding-inline:5px }
+}
+@media (max-width:342px) {
+  .timeline .inline button .glyph { display:none }
+  .timeline .inline button { padding-inline:4px }
+}

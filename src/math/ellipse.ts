@@ -1,0 +1,155 @@
+import type { ArticulationTarget, ParsedMantra } from "../phonetics/types";
+import { SAMPLE_COUNT, unit } from "./normalized";
+import { limits, margin, passageTimes } from "./sweep";
+import { getTarget } from "../phonetics/registry";
+export { ellipseAt } from "./sweep";
+
+/** One scalar controls the aspect of an unrotated, equal-frequency ellipse.
+ * Body coordinates are a separate, reversible hypothesis. */
+export type BodyAxis = Readonly<{ vertical:number; horizontal:number }>;
+// Retained for reading snapshots and checking historical observations only.
+export const descending:BodyAxis = {vertical:1,horizontal:0};
+export const fullAxis:BodyAxis = {vertical:0,horizontal:1};
+// A rehearsal of the belly → chest → head teaching, not measured anatomy.
+// The inset landmarks land at heights .179, .540 and .901 on the drawing.
+export const chantingAxis:BodyAxis = {vertical:.16,horizontal:.92};
+export const flipAxis = (axis:BodyAxis):BodyAxis => ({vertical:axis.horizontal,horizontal:axis.vertical});
+/** All new Studio work uses the rising AUM hypothesis. Preserve an old
+ * span when reopening it, without changing the stored original. */
+export const risingAxis=(axis:BodyAxis):BodyAxis=>axis.vertical<axis.horizontal ? {...axis} : flipAxis(axis);
+export function initialAxis(query:URLSearchParams):BodyAxis {
+  // The old 16–92% teaching span compressed every mantra. Use the whole
+  // coordinate system unless an explicit shorter range has been requested.
+  return {...(query.get("range")==="chant" ? chantingAxis : fullAxis)};
+}
+export const minimumSpan=.05;
+export function moveLimit(axis:BodyAxis,end:keyof BodyAxis,value:number):BodyAxis {
+  const y=unit(value);
+  const limit=end==="vertical" ? Math.min(y,axis.horizontal-minimumSpan) : Math.max(y,axis.vertical+minimumSpan);
+  return {...axis,[end]:Number(limit.toFixed(12))};
+}
+export const audibleLimit = margin;
+export const isAxis = (a:BodyAxis) => !!a && [a.vertical,a.horizontal].every(n=>Number.isFinite(n)&&n>=0&&n<=1)
+  && Math.abs(a.vertical-a.horizontal)>=minimumSpan-1e-10;
+
+// Rounding is relative to the gesture already encoded by a Sanskrit place.
+// A full contrast moves one of the four equal place intervals. The sign and
+// size are a testable modeling choice. A, U and M keep the original anchors.
+type Gesture = Pick<ArticulationTarget,"s"|"p"|"rounding"|"referenceRounding">;
+export const roundingWeight = 1/4;
+export function lipAdjustment({referenceRounding=0,rounding=referenceRounding}:Gesture) {
+  return roundingWeight * (unit(rounding) - unit(referenceRounding));
+}
+export function verticality(gesture:Gesture) {
+  const value = (1 - unit(gesture.s) + unit(gesture.p) - lipAdjustment(gesture)) / 2;
+  return Math.max(audibleLimit, Math.min(1-audibleLimit,value));
+}
+
+export function bodyAt(v:number, axis:BodyAxis) {
+  return axis.horizontal+(axis.vertical-axis.horizontal)*unit(v);
+}
+export function verticalityAt(height:number, axis:BodyAxis) {
+  if (!isAxis(axis)) throw new RangeError("Choose two distinct body positions");
+  return unit((height-axis.horizontal)/(axis.vertical-axis.horizontal));
+}
+
+export function shapeName(v:number) {
+  if (v===1 || v===0) return "No area";
+  if (Math.abs(v-.5)<1e-9) return "Circle";
+  return v>.5 ? "Tall oval" : "Wide oval";
+}
+
+type Landmark = {id:string;v:number;t?:number};
+type Visit = {v:number;t:number;index?:number;glide?:string};
+export function glideEnds(id:string) {
+  if(id!=="ai" && id!=="au") return;
+  return ["a",id==="ai" ? "i" : "u"];
+}
+
+/** The Sanskrit ai / au are each one nucleus with moving articulators.
+ * Add the approach and release of the vowel to the continuous path while
+ * retaining ONE labeled midpoint and, in inverse mode, one time pin.
+ * Intermediate visits travel at constant angular speed between pins. */
+export function articulationPath(points:readonly Landmark[]):Visit[] {
+  const path:Visit[]=[];
+  const vowel=(id:string)=>({v:verticality(getTarget(id)),t:NaN,glide:id});
+  for(const [index,p] of points.entries()) {
+    const ends=glideEnds(p.id);
+    if(ends) path.push(vowel(ends[0]));
+    path.push({v:p.v,t:p.t ?? NaN,index});
+    if(ends) path.push(vowel(ends[1]));
+  }
+  if(!path.length || path.every(p=>Number.isFinite(p.t))) return path;
+  const values=path.map(p=>p.v);
+  if(points.every(p=>p.t===undefined)) {
+    const times=passageTimes(values);
+    path.forEach((p,i)=>p.t=times[i]);
+    return path;
+  }
+  const {from,to}=limits(values);
+  const visits:Visit[]=[{v:from,t:0},...path,{v:to,t:1}];
+  let start=0;
+  for(let end=1;end<visits.length;end++) {
+    if(!Number.isFinite(visits[end].t)) continue;
+    if(end>start+1) {
+      const distances=[0];
+      for(let i=start+1;i<=end;i++) distances.push(distances.at(-1)!+Math.abs(visits[i].v-visits[i-1].v));
+      const total=distances.at(-1)!;
+      const a=visits[start].t,b=visits[end].t;
+      for(let i=start+1;i<end;i++) {
+        const u=total ? distances[i-start]/total : (i-start)/(end-start);
+        visits[i].t=u===1 ? b : a+(b-a)*u;
+      }
+    }
+    start=end;
+  }
+  return path;
+}
+
+export function trajectoryVisits(parsed:ParsedMantra) {
+  return articulationPath(parsed.timed.slice(1,-1).map(p=>({id:p.id,v:verticality(p.target),t:p.t})));
+}
+
+/** A stop placed by the user has its own clock, fitted later in the score. */
+export function setEllipseTiming(parsed:ParsedMantra,axis:BodyAxis,pinned=false) {
+  if (!isAxis(axis)) throw new RangeError("Invalid body axis");
+  parsed.axis=axis;
+  const points=parsed.timed;
+  if(pinned) points.forEach((p,i)=>p.t=i/(points.length-1));
+  else {
+    const motion=articulationPath(points.slice(1,-1).map(p=>({id:p.id,v:verticality(p.target)})));
+    points[0].t=0;
+    for(const p of motion) if(p.index!==undefined) points[p.index+1].t=p.t;
+    points.at(-1)!.t=1;
+  }
+}
+
+/** Split a shared landmark's neighboring pronunciation window among its
+ * readings without adding artificial width to the geometric trajectory. */
+export function labelTimes(parsed:ParsedMantra) {
+  const pts=parsed.timed;
+  for(let i=1;i<pts.length-1;) {
+    let j=i+1;
+    while(j<pts.length-1 && pts[j].t===pts[i].t) j++;
+    if(j>i+1) {
+      const a=(pts[i-1].t+pts[i].t)/2,b=(pts[i].t+pts[j].t)/2;
+      for(let k=i;k<j;k++) pts[k].cue=a+(b-a)*(k-i+.5)/(j-i);
+    }
+    i=j;
+  }
+}
+
+export function shapeMass(track:(t:number)=>{focus:number;ellipse?:{area:number}}) {
+  const bins=new Float64Array(SAMPLE_COUNT);
+  let total=0;
+  // One regular clock, independent of the number and spacing of labels.
+  const count=8192;
+  for(let j=0;j<count;j++) {
+    const f=track((j+.5)/count), w=f.ellipse!.area;
+    const x=unit(f.focus)*(bins.length-1), k=Math.floor(x);
+    bins[k]+=w*(1-(x-k));
+    if(k+1<bins.length) bins[k+1]+=w*(x-k);
+    total+=w;
+  }
+  return Array.from(bins,x=>total ? x/total : 0);
+}

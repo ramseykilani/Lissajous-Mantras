@@ -1,0 +1,159 @@
+/* The main view pairs each sound with its shape and estimated focus.
+   Technical readouts share one switch with the editable graph. */
+.sources button { flex:auto; min-width:0; padding:8px 16px }
+.sources #hum { color:var(--mint) }
+.sources [aria-pressed=true] { background:#20433e; border-color:#477468 }
+#stage:not(.graphs) .analysis-only,#stage.graphs #phone-strip { display:none }
+#stage .analysis-only[hidden] { display:none }
+#mantra { min-height:0; line-height:1.5; padding:10px 14px; color:var(--ink); font-size:26px; max-height:210px }
+#mantra:focus { border-color:var(--mint) }
+#remix { margin:13px 0 10px; color:var(--mint); padding-block:10px }
+#warning:empty { display:none }
+#preset-tabs { display:flex; justify-content:space-between; border-bottom:1px solid var(--line); gap:6px; margin:5px 0 12px }
+#preset-tabs button { background:transparent; padding:11px 0; border:0; border-radius:0; color:var(--dim); border-bottom:2px solid transparent }
+#preset-tabs button[aria-pressed=true] { color:var(--mint); border-color:var(--mint) }
+#preset-tabs button:hover { color:var(--ink) }
+#presets { margin:0; gap:7px }
+#presets button { position:relative; gap:2px; padding:10px 13px; background:#102429; border-color:#1d3336 }
+#presets button:hover { background:#173236; border-color:#385a58 }
+#presets [aria-pressed=true] { border-color:#487e70; color:#baf4db; background:linear-gradient(105deg,#193e36,#122c2d); padding-right:28px }
+#presets [aria-pressed=true]::after { content:"✓"; position:absolute; right:10px; top:11px; color:var(--mint) }
+#presets span { line-height:1.3 }
+#presets small { color:#a3bab7 }
+#presets:has(button:nth-child(6)) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+#compare-nasals { margin-top:10px; padding-left:1px }
+#seed-reason { margin-top:9px; color:var(--dim); font-size:12px; line-height:1.4 }
+#point-options summary { padding:7px 0; color:var(--dim); justify-content:space-between; list-style:none }
+#point-options summary:hover { color:var(--ink) }
+#stage .sights { min-width:0 }
+.view-bar { gap:9px }
+.view-bar #lenses { margin-right:auto }
+.view-bar h3 { margin-right:7px }
+.caption { gap:5px; padding-bottom:19px }
+#visual-note { color:var(--dim); font-size:12px; padding-top:3px; line-height:1.45 }
+#stage.graphs #visual-note { display:none }
+#stage:not(.graphs) #ipa { display:none }
+#stage:not(.graphs) .caption { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:0 13px }
+#stage:not(.graphs) #iast { font-size:24px }
+#stage:not(.graphs) #visual-note { width:100% }
+#stage:not(.graphs) #active-phone small { font:13px/1.35 "Segoe UI",sans-serif; color:var(--dim); letter-spacing:0 }
+#stage:not(.graphs) #active-phone span { font-size:35px }
+#stage .body-field { grid-template-rows:auto minmax(0,1fr) auto auto auto }
+.body-heading { min-height:30px }
+#body-action { color:var(--dim); font-size:12px; text-align:center; margin-bottom:6px }
+.composing .focus-label::before { content:"Estimate"; display:inline; color:var(--dim); font:12px/1.3 "Segoe UI",sans-serif; margin-right:9px }
+.focus-label { text-align:center; color:var(--gold); font:italic 21px/1.15 var(--serif); margin-bottom:15px }
+#map-title { letter-spacing:1.35px }
+#stage.graphs #map-title { font-size:10px; letter-spacing:1px }
+.map-footer { gap:6px }
+.score-tabs { margin-bottom:8px }
+.score-tabs .light-group button { flex:auto }
+#phone-focus { display:none }
+#show-graphs .glyph { height:15px; width:15px }
+.score-tabs .inline { gap:10px }
+#guide,#solo { font-size:13px }
+#guide { padding-inline:3px; color:var(--mint) }
+#solo { padding-block:4px; gap:5px }
+#phone-strip {
+  display:flex; align-items:stretch; gap:7px; overflow:auto; padding:3px;
+  margin:0 -3px 6px; scrollbar-width:thin; min-width:0;
+}
+#phone-strip button {
+  flex:1 0 116px; display:grid; grid-template-columns:auto auto; justify-content:center;
+  grid-template-rows:auto auto; text-align:left; align-content:center; gap:1px 14px;
+  background:linear-gradient(120deg,#102427,#102326); padding:10px; color:var(--shade);
+  border:1px solid #243c3e; min-height:70px; height:clamp(70px,9dvh,96px);
+}
+#phone-strip.few button { flex-basis:0; min-width:110px }
+#phone-strip button:hover { border-color:var(--shade) }
+#phone-strip button:focus-visible { outline-offset:0 }
+#phone-strip button[aria-current] {
+  background:linear-gradient(125deg,color-mix(in srgb,var(--shade) 14%,#0e2225),#12292c);
+  border-color:color-mix(in srgb,var(--shade) 63%,transparent);
+}
+#phone-strip svg { grid-row:1/3; width:48px; height:48px; fill:none; stroke:currentColor; stroke-width:1.65; overflow:visible }
+#phone-strip button[aria-current] svg { filter:drop-shadow(0 0 6px var(--shade)) }
+#phone-strip span { font:italic 27px/1 var(--serif) }
+#phone-strip small { color:var(--dim); font-size:13px; font-weight:400 }
+#phone-strip button[aria-current] small { color:var(--ink) }
+#phone-strip.many button { display:flex; flex-direction:column; flex-basis:90px; padding-inline:8px }
+#phone-strip.many small { font-size:12px }
+#phone-strip.many span { font-size:23px }
+.timeline { min-width:0; padding-top:11px }
+#stage:not(.graphs) .controls { padding-top:10px }
+#stage:not(.graphs) #audio-settings { font:13px/1.35 "Segoe UI",sans-serif }
+@media (min-width:961px) and (max-height:825px) {
+  .caption { padding-bottom:11px }
+  #presets button { padding-block:8px }
+  #stage.graphs .caption { padding-block:1px 6px }
+  #stage.graphs .score-field { height:clamp(84px,12.5vh,110px) }
+  #remix { margin:11px 0 6px }
+  .focus-label { margin-bottom:10px }
+  .map-footer { gap:3px }
+  .score-tabs { margin-bottom:5px }
+  .timeline { padding-top:7px }
+}
+@media (max-width:1250px) {
+  .sources button { padding-inline:11px }
+  .tools { gap:0 }
+  .tools .plain { padding-inline:7px }
+  #stage.graphs .view-bar h3 { display:none }
+  #stage.graphs #map-title { font-size:10px; letter-spacing:.6px }
+  #phone-strip button { gap:2px 9px; flex-basis:103px }
+  #phone-strip:not(.few) button { display:flex; flex-direction:column; flex-basis:90px }
+  #phone-strip:not(.few) svg { display:none }
+}
+@media (min-width:961px) and (max-width:1080px) {
+  h1 small { display:none }
+  .tools .plain { font-size:12px; padding-inline:5px }
+  .sources button { font-size:12px; padding-inline:8px }
+  .view-bar h3 { display:none }
+  #audio-settings span { display:none }
+  #preset-tabs button { font-size:12px }
+}
+@media (max-width:960px) {
+  .caption { padding-bottom:10px }
+  .view-bar h3 { display:none }
+  #stage { min-width:0 }
+  #stage.graphs { min-height:620px }
+  .focus-label { font-size:19px; margin-bottom:11px }
+  #stage.graphs #map-title { line-height:1.3 }
+  #phone-strip button { gap:2px 7px }
+  #phone-strip svg { width:40px; height:40px }
+  .score-tabs { margin-bottom:5px }
+  #stage.graphs #audio-settings span,#stage:not(.graphs) #audio-settings span { display:none }
+}
+@media (max-width:600px) {
+  .sources button { padding:6px 8px; font-size:13px; gap:4px }
+  #phone-strip { gap:5px; padding:3px; margin-bottom:4px }
+  #phone-strip button,#phone-strip.few button { gap:1px; padding:7px 3px; min-width:0; min-height:62px; height:69px; display:flex; flex-direction:column; text-align:center }
+  #phone-strip:not(.few) button { flex-basis:75px }
+  #phone-strip span,#phone-strip.many span { font-size:23px }
+  #phone-strip small,#phone-strip.many small { font-size:11px; letter-spacing:-.1px }
+  #phone-strip svg { display:none }
+  #show-graphs .glyph { display:none }
+  #phone-focus { display:block; position:absolute; right:var(--pad); bottom:6px; text-align:right; pointer-events:none }
+  #phone-focus span { font:italic 18px/1.25 var(--serif); color:var(--gold) }
+  #phone-focus small { display:block; color:var(--dim); font-size:11px }
+  #stage:not(.graphs) #visual-note { font-size:11px }
+  .score-tabs .light-group button { padding-inline:6px }
+  #stage.graphs { min-height:594px }
+  .timeline { padding-top:7px }
+  .score-tabs { margin-bottom:3px }
+  #guide,#solo { padding:5px 3px; font-size:12px }
+  #solo .glyph { height:13px; width:13px }
+  #visual-note { font-size:11px }
+  #stage:not(.graphs) #active-phone small { font-size:12px }
+  #stage:not(.graphs) #active-phone span { font-size:30px }
+  .focus-label { margin-bottom:9px }
+  #stage.composing .body-heading { flex-wrap:wrap }
+  .caption { padding-inline:14px }
+}
+@media(max-width:385px) {
+  .sources button { padding-inline:5px; font-size:12px }
+  #guide,#solo,.score-tabs .light-group button { font-size:11px; padding-inline:4px }
+  #to-editor { padding-inline:6px }
+  #guide svg.glyph,#solo .glyph { display:none }
+  .score-tabs .inline { gap:3px }
+  #stage.graphs #resolution button { padding-inline:5px }
+}

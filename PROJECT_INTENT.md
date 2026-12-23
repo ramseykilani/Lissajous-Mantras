@@ -74,7 +74,7 @@ The owner also asked about seven chakras, three Daoist fields, other traditions,
 
 ## Checks that carry the intent into code
 
-These checks work from the live links even when a checkout contains only the original visualizer. File paths name the corresponding tests in the Studio source tree. See [which version is present](README.md#which-version-am-i-looking-at) before using them.
+Each live example has a corresponding check in this repository. Use [the local test instructions](README.md#checks) to run them or [compare a production build with the website release](README.md#reproduce-the-published-build).
 
 | Check | What should happen | Studio verification |
 | --- | --- | --- |

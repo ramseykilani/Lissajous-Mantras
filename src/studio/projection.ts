@@ -1,0 +1,73 @@
+import { el, input } from "../dom";
+import { color } from "./geometry";
+import { pct } from "./model";
+import type { Studio } from "./studio";
+import { display, esc, fader, icon, seconds } from "./ui";
+
+/** Show both dimensions together with the same coordinate convention as
+ * the listening trials. One mark per vowel, plus the continuous gesture. */
+export function projection(app:Studio) {
+  if (!app.body) return;
+  const {score}=app;
+  const x=(n:number)=>28+364*n;
+  const y=(n:number)=>232-206*n;
+  const pos=(height:number,depth:number)=>x(depth).toFixed(2)+" "+y(height).toFixed(2);
+  const path:string[]=[],intent:string[]=[];
+  for (let i=0;i<=500;i++) {
+    const f=score.pose(i/500);
+    path.push(pos(f.focus,f.depth));
+    intent.push(pos(f.ideal,f.idealDepth));
+  }
+  const height=score.meanDistance;
+  const depth=score.steps.reduce((total,s)=>total+Math.abs(s.target!.depth-s.estimate.depth),0)/score.steps.length;
+  app.show("Target & prediction",`
+    <div class="fit-header">
+      <div><small>Height gap</small><strong>${(height*100).toFixed(1)}</strong></div>
+      <div><small>Depth gap</small><strong>${(depth*100).toFixed(1)}</strong></div>
+      <p>Average differences at the ${score.parsed.axis ? "sound targets" : "vowel peaks"}, in percentage points.</p>
+    </div>
+    <div class="field-view">
+      <svg role="img" aria-label="Height and depth of your target and predicted trajectory" viewBox="0 0 420 262">
+        <g stroke="#b2d3ca" stroke-opacity=".13">
+          ${Array.from({length:7},(_,i)=>`<path d="M28 ${y(i/6)}H392M${x(i/6)} 26V232"/>`).join("")}
+        </g>
+        <g fill="#b4c5bf" font-size="11">
+          <text x="210" y="14" text-anchor="middle">Crown</text><text x="210" y="252" text-anchor="middle">Pelvis</text>
+          <text x="28" y="252">Surface</text><text x="392" y="252" text-anchor="end">Deep</text>
+        </g>
+        <g fill="none"><path stroke="#f8ce90" stroke-dasharray="4 5" stroke-width="1.5" d="M${intent.join("L")}"/>
+          <path stroke="#8be1c2" stroke-width="2" d="M${path.join("L")}"/>
+        </g>
+        ${score.steps.map(({target,estimate},i)=>`<g>
+          <path d="M${pos(target!.y,target!.depth)}L${pos(estimate.y,estimate.depth)}" stroke="#b4c5bf" stroke-dasharray="2 2"/>
+          <circle cx="${x(target!.depth)}" cy="${y(target!.y)}" r="7" stroke="#f8ce90" fill="#081a1f"/>
+          <text x="${x(target!.depth)-10}" y="${y(target!.y)-6}" fill="#f8ce90" font-size="11" text-anchor="end">${i+1}</text>
+          <circle cx="${x(estimate.depth)}" cy="${y(estimate.y)}" r="3.8" fill="${color(estimate.y)}"/>
+        </g>`).join("")}
+        <circle id="field-cursor" r="9.5" stroke="#fff9d2" stroke-width="1.5" fill="#ffffff27"/>
+      </svg>
+      ${fader("field-time","Time",0,1,.001)}
+      <div class="row"><small id="intent"></small><small id="estimate"></small></div>
+    </div>
+    <small>Gold rings mark targets. Colored dots mark predictions. The solid line follows the sounds between them. Scrub time to trace it.</small>
+    <div class="list" id="target-table">${score.steps.map(({syllable:s,target,estimate},i)=>`
+      <button><span><strong>${i+1} · ${esc(s.iast)}</strong>
+      <small>Height ${pct(target!.y)} → ${pct(estimate.y)} · Depth ${pct(target!.depth)} → ${pct(estimate.depth)}</small></span>
+      ${icon("right")}</button>`).join("")}
+    </div>
+    <small>Select a row to return to that knot. These gaps describe the model. Use Log sensation to tell Studio what you noticed.</small>
+  `);
+  function move(t:number) {
+    const f=score.pose(t);
+    display("field-time",t,seconds(t*app.design.sound.seconds));
+    document.getElementById("field-cursor")!.setAttribute("transform","translate("+pos(f.focus,f.depth)+")");
+    el("intent").textContent="Target "+pct(f.ideal)+" · "+pct(f.idealDepth);
+    el("estimate").textContent="Prediction "+pct(f.focus)+" · "+pct(f.depth);
+  }
+  input("field-time").oninput=()=>move(Number(input("field-time").value));
+  move(app.player.moment().t);
+  el("target-table").querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{
+    app.select(i);
+    app.close(false);
+  });
+}

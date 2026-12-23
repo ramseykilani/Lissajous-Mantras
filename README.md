@@ -30,16 +30,16 @@ Can the same rule predict where you feel another mantra? Can a felt path suggest
 
 ## Which version am I looking at?
 
-The documentation follows the [live Studio](https://www.ramseykilani.ca/mantras/). The public source at the time of this documentation update contains the earlier, Devanagari-only visualizer. A Studio working copy also has `src/studio/`, `src/math/sweep.ts`, `classic/index.html` and `tests/studio.html`. Check those paths before following the Studio build or test instructions. A successful build of the original app only checks that edition.
+This repository contains the source for [Studio](https://www.ramseykilani.ca/mantras/) and [Classic](https://www.ramseykilani.ca/mantras/classic/). The [release check](#reproduce-the-published-build) ties this snapshot to website revision `9142217`. The website and this repository have separate histories.
 
-The [original README](https://github.com/ramseykilani/Lissajous-Mantras/blob/57062b2d02b183dc77577126e8a856b1da85bde9/README.md) and [original technical specification](https://github.com/ramseykilani/Lissajous-Mantras/blob/57062b2d02b183dc77577126e8a856b1da85bde9/SPEC.md) describe the earlier source at `57062b2`. Use those for its parser, preset tabs and renderer. The bidirectional Classic release came later. The Studio and Classic source paths mentioned in these guides identify files in the corresponding working copy.
+The [original README](https://github.com/ramseykilani/Lissajous-Mantras/blob/57062b2d02b183dc77577126e8a856b1da85bde9/README.md) and [original technical specification](https://github.com/ramseykilani/Lissajous-Mantras/blob/57062b2d02b183dc77577126e8a856b1da85bde9/SPEC.md) describe the earlier source at `57062b2`. Use those for its parser, preset tabs and renderer. The bidirectional Classic release came later.
 
 [Older Workers site](https://lissajous-mantras.kilani-ramsey.workers.dev/) · [Previous body range](https://25abcace-lissajous-mantras.kilani-ramsey.workers.dev/) · [Previous filled sweep](https://121efcad-lissajous-mantras.kilani-ramsey.workers.dev/) · [Previous outline release](https://6d351b6f-lissajous-mantras.kilani-ramsey.workers.dev/) · [Previous Spectrum](https://www.ramseykilani.ca/mantras/?map=spectrum) · [Earlier Studio](https://www.ramseykilani.ca/mantras/?map=legacy)
 
-| Edition | Path in a Studio checkout | Use it for |
-| --- | --- | --- |
-| [Studio guide](STUDIO.md) | `/` | Draw a timed path in height and depth, enter a mantra or hum a contour. Compare suggestions and learn from your own reports. |
-| [Classic model](SPEC.md) | `/classic/` | Revisit the previous one-to-three-knot instrument with its original controls, sound and library. |
+| Edition | Development URL path | Entry points | Use it for |
+| --- | --- | --- | --- |
+| [Studio guide](STUDIO.md) | `/` | [HTML](index.html) · [TypeScript](src/studio/main.ts) | Draw a timed path in height and depth, enter a mantra or hum a contour. Compare suggestions and learn from your own reports. |
+| [Classic model](SPEC.md) | `/classic/` | [HTML](classic/index.html) · [TypeScript](src/main.ts) | Revisit the previous one-to-three-knot instrument with its original controls, sound and library. |
 
 Classic keeps its original calculations, library and controls. Both editions use the [spoken readings](PRONUNCIATION.md) and include [Om & Amen](SOUNDS.md).
 
@@ -52,11 +52,24 @@ npm ci
 npm run dev
 ```
 
-Open the URL Vite prints. In the original checkout, try `ॐ` in the Devanagari input. In a Studio checkout, the server provides both editions. Run `npm run portable` there to create a standalone copy. Keep the two HTML files in `portable/` together. See [START.txt](examples/START.txt) for tips. For microphone access and consistent browser storage, use the local server.
+Open the URL Vite prints for Studio or append `/classic/` for Classic. For standalone copies run `npm run portable` and keep the two HTML files in `portable/` together. See [START.txt](examples/START.txt) for tips. For microphone access and consistent browser storage, use the local server.
+
+### Reproduce the published build
+
+From a clean checkout, use the committed lockfile. The reference build used Node.js 20.19.4 and npm 10.8.2 on Windows.
+
+```sh
+npm ci
+npm test
+npm run build
+node scripts/verify-release.mjs
+```
+
+The [offline release check](scripts/verify-release.mjs) compares every file in `dist/` with the nine SHA-256 checksums for website release `9142217`. That includes both HTML pages before Cloudflare adds analytics. It reports missing, changed or extra files. A later change to the app can pass the tests and still differ from this snapshot. Keep the reference tied to a verified deployment.
 
 ### Publish under the personal site
 
-The production Studio build uses relative URLs. The website repository serves the generated files under `mantras/` through its Cloudflare Pages workflow. For an authorized Studio release, build from a **Studio checkout**, then place only the corresponding `dist/` contents in that folder. Ship both HTML entry points and the matching hashed assets together. Documentation changes here need no website deployment.
+The [Vite build](vite.config.ts) uses relative URLs. Pushing source here does not deploy the website. For an authorized release, copy the contents of `dist/` into `mantras/` in the website repository. Ship both HTML entry points and the matching hashed assets together. The website’s Cloudflare Pages workflow publishes that folder.
 
 Saved libraries are local to the browser and origin. To move an existing library, open the old Workers address in the same browser, choose **Library → Back up**, optionally include observations and import that JSON on the new site.
 
@@ -100,7 +113,7 @@ npm run build
 npm run preview
 ```
 
-Run the checks for the edition present in the checkout. In a Studio checkout, the build covers both entry points. With the development server running, open `/tests/studio.html` for silent library, playback and media checks and `/tests/audio.html` for the Classic drone. `npm run portable -- --verify-media` also emits a self-contained Studio test page.
+The build covers both entry points. With `npm run dev` running, open [`/tests/studio.html`](tests/studio.html) for silent library, playback and media checks and [`/tests/audio.html`](tests/audio.html) for the Classic drone. `npm run portable -- --verify-media` also emits a self-contained Studio test page.
 
 For a documentation-only review, use the [live acceptance checks](PROJECT_INTENT.md#checks-that-carry-the-intent-into-code). They work without the Studio source or any saved personal observations.
 

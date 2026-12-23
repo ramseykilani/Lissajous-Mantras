@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "portable": "node scripts/build-portable.mjs",
     "test": "vitest run"
   },
   "devDependencies": {

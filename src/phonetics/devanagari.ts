@@ -4,7 +4,7 @@ type PhonemeInfo = { id: PhonemeId; iast: string };
 
 // ── Independent vowels (U+0905–U+0914, plus candra and vocalic ḹ) ──
 
-const VOWELS: Record<string, PhonemeInfo> = {
+export const VOWELS: Record<string, PhonemeInfo> = {
   "अ": { id: "a", iast: "a" },
   "आ": { id: "aa", iast: "ā" },
   "इ": { id: "i", iast: "i" },
@@ -25,7 +25,7 @@ const VOWELS: Record<string, PhonemeInfo> = {
 
 // ── Consonants (U+0915–U+0939) ──
 
-const CONSONANTS: Record<string, PhonemeInfo> = {
+export const CONSONANTS: Record<string, PhonemeInfo> = {
   // Velar (kaṇṭhya)
   "क": { id: "ka", iast: "k" },
   "ख": { id: "kha", iast: "kh" },
@@ -77,7 +77,7 @@ const CONSONANTS: Record<string, PhonemeInfo> = {
 
 const NUKTA = "़";
 
-const NUKTA_FORMS: Record<string, PhonemeInfo> = {
+export const NUKTA_FORMS: Record<string, PhonemeInfo> = {
   "क": { id: "qa", iast: "q" },
   "ख": { id: "khha", iast: "ḵh" },
   "ग": { id: "ghha", iast: "ġ" },
@@ -90,7 +90,7 @@ const NUKTA_FORMS: Record<string, PhonemeInfo> = {
 
 // ── Dependent vowel signs / mātrā (U+093E–U+094C, plus candra and vocalic l) ──
 
-const VOWEL_SIGNS: Record<string, PhonemeInfo> = {
+export const VOWEL_SIGNS: Record<string, PhonemeInfo> = {
   "ा": { id: "aa", iast: "ā" },
   "ि": { id: "i", iast: "i" },
   "ी": { id: "ii", iast: "ī" },

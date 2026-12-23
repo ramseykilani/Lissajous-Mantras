@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classic · Lissajous Mantras</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <header>
+    <h1><svg width="39" height="39" viewBox="-20 -20 40 40" fill="none" stroke="currentColor" aria-hidden="true">
+      <ellipse rx="8" ry="18"/><ellipse rx="8" ry="18" transform="rotate(60)"/><ellipse rx="8" ry="18" transform="rotate(-60)"/><circle r="2" fill="currentColor"/>
+    </svg>Lissajous Mantras</h1>
+    <nav class="segments" aria-label="Mode">
+      <button id="forward" aria-pressed="true">Mantra → Body</button>
+      <button id="inverse" aria-pressed="false">Body → Mantra</button>
+    </nav>
+    <div class="row actions">
+      <a class="studio-link" href="../" target="_blank" rel="noopener">Studio ↗</a>
+      <button id="library-btn"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Library</button>
+      <button id="about-btn" aria-label="How it works" title="How it works">?</button>
+    </div>
+  </header>
+  <main>
+    <aside>
+      <div class="row">
+        <h2 id="source-title">Mantra input</h2>
+        <button id="save" class="text-btn">＋ Save</button>
+      </div>
+      <div id="text-mode">
+        <input id="mantra-input" type="text" value="ॐ" aria-label="Mantra in Devanagari, IAST or IPA" maxlength="600" spellcheck="false" autocomplete="off">
+        <small>Devanagari, IAST or /IPA/</small>
+        <div id="parse-warnings" role="status" hidden></div>
+      </div>
+      <div id="body-mode" hidden>
+        <p>Start at the heart or drag knot 1. Tap the spine to add up to two more.</p>
+        <div id="knot-tabs" class="row"></div>
+        <div class="row"><strong id="area"></strong><button class="text-btn" id="remove">Remove</button></div>
+        <label>Height <input id="height" type="range" min="0" max="1" step=".001"><output id="height-value"></output></label>
+        <label class="classic-only">Feeling
+          <select id="grip">
+            <option value="Tight">Tight · braced</option>
+            <option value="Heavy">Heavy · stagnant</option>
+            <option value="Unsettled">Unsettled · buzzing</option>
+          </select>
+        </label>
+        <label>Intensity <input id="weight" type="range" min=".1" max="1" step=".05"><output id="weight-value"></output></label>
+        <div class="segments classic-only">
+          <button id="seed" aria-pressed="true">Seed</button><button id="extend" aria-pressed="false">3 syllables</button>
+        </div>
+      </div>
+      <div class="reading">
+        <div id="devanagari" lang="sa"></div>
+        <div id="romanization"></div>
+        <div id="ipa"></div>
+      </div>
+      <section class="presets-section">
+          <div class="tabs" role="tablist" aria-label="Preset categories">
+            <button class="tab active" id="tab-btn-mantras" data-target="tab-mantras" role="tab" aria-selected="true" aria-controls="tab-mantras">Mantras</button>
+            <button class="tab" id="tab-btn-bija" data-target="tab-bija" role="tab" aria-selected="false" aria-controls="tab-bija" tabindex="-1" title="Seed sounds">Bīja</button>
+            <button class="tab" id="tab-btn-world" data-target="tab-world" role="tab" aria-selected="false" aria-controls="tab-world" tabindex="-1">World</button>
+            <button class="tab" id="tab-btn-echoes" data-target="tab-echoes" role="tab" aria-selected="false" aria-controls="tab-echoes" tabindex="-1">Om &amp; Amen</button>
+          </div>
+
+          <div id="tab-echoes" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-echoes"></div>
+          <div id="tab-mantras" class="tab-content active" role="tabpanel" aria-labelledby="tab-btn-mantras">
+            <div class="presets"></div>
+          </div>
+
+          <div id="tab-bija" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-bija">
+            <div class="presets"></div>
+            <button id="compare-nasals" class="text-btn" aria-haspopup="dialog">Compare Aiṃ and Aim ⇄</button>
+          </div>
+          <div id="tab-world" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-world">
+            <div class="presets"></div>
+          </div>
+        </section>
+      <div id="guide" hidden>
+        <div class="row">
+          <h2>Chanting guide</h2>
+          <button id="compare" class="text-btn" title="Open the syllables in Mantra → Body without knot settings">View as text ↗</button>
+        </div>
+        <ol id="phrases"></ol>
+        <small id="fit-gap" class="spectrum-only"></small>
+        <details id="tune-panel" class="classic-only">
+          <summary>Fine-tune the sound</summary>
+          <label>Phase <input id="phase" type="range" min="-1" max="1" step=".01" value="0"><output id="phase-value"></output></label>
+          <label>Openness <input id="openness" type="range" min="-1" max="1" step=".01" value="0"><output id="openness-value"></output></label>
+          <label>Aspiration <input id="aspiration" type="range" min="-1" max="1" step=".01" value="0"><output id="aspiration-value"></output></label>
+          <p id="live-reading" aria-live="polite"></p>
+          <button class="text-btn" id="neutral">Reset tuning</button>
+        </details>
+        <h2>How did it feel?</h2>
+        <div id="feedback">
+          <button>Sticky · hits the knot</button>
+          <button>Too blunt · refine</button>
+          <button>Finished · knot released</button>
+        </div>
+        <small id="response" role="status"></small>
+      </div>
+    </aside>
+    <section class="studio">
+      <div class="plots">
+        <section class="orbit">
+          <div class="row">
+            <h2>Lissajous figure</h2>
+            <div class="segments compact" aria-label="View rotation"><button id="axis" aria-pressed="false">0°</button><button id="diagonal" aria-pressed="true">45°</button></div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="curve" aria-label="Current orbit with faint contours of the full mantra"></canvas>
+            <div class="active-letter" id="sound"></div>
+          </div>
+          <button class="formula" id="equations" title="Inspect the live equations">
+            <span id="formula-x"></span><span id="formula-y"></span>
+            <span class="formula-more">ƒx &nbsp; Details ↗</span>
+          </button>
+        </section>
+        <section class="somatic">
+          <div class="row">
+            <h2>Spine</h2>
+            <div class="segments compact" id="levels" aria-label="Spine resolution">
+              <button title="Three regions">3</button><button title="Seven nodes" aria-pressed="true">7</button><button aria-label="Continuous spectrum" title="Continuous spectrum">∞</button>
+            </div>
+          </div>
+          <div id="map">
+            <svg viewBox="0 0 200 400" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="silk" x1="0" y1="0" x2="1" y2="0">
+                  <stop stop-color="#9796ec" stop-opacity=".04"/><stop offset=".55" stop-color="#9899ec" stop-opacity=".12"/><stop offset="1" stop-color="#929fe8" stop-opacity=".02"/>
+                </linearGradient>
+                <g id="half" stroke-linecap="round">
+                  <path fill="url(#silk)" stroke="#9ba2da" stroke-opacity=".65" d="M100 3 C65 3 59 32 65 56 Q59 55 65 72 Q68 81 71 78 Q73 91 81 97 L79 115 C72 132 37 126 23 144 C6 164 16 193 6 228 Q-2 255 -2 307 L4 394 L100 398"/>
+                  <path d="M42 175 Q36 206 24 232 Q20 250 20 278 L16 364 M34 393 Q27 351 47 313 C60 286 58 267 50 239 Q38 201 42 175" />
+                  <path d="M71 78 Q75 97 100 105 M84 101 Q85 129 99 144 M47 136 Q72 135 96 150 M25 147 Q51 150 46 199 M49 228 Q69 235 98 210 M48 313 Q79 324 96 372 M52 252 Q77 236 99 224 M52 329 Q78 332 100 392"/>
+                  <g id="ribs"></g>
+                </g>
+              </defs>
+              <g fill="none" stroke="#9ba2da" stroke-opacity=".29" stroke-width="1">
+                <use href="#half"/><use href="#half" transform="translate(200 0) scale(-1 1)"/>
+              </g>
+            </svg>
+            <div id="spine">
+              <div id="heat"></div>
+              <div id="nodes"></div>
+              <div id="cursor"></div>
+              <div id="markers"></div>
+            </div>
+          </div>
+          <div class="spine-footer">
+            <div class="segments compact" id="model-toggle" aria-label="Position model">
+              <button id="legacy-map" aria-pressed="true">Classic</button>
+              <button id="spectral-map" aria-pressed="false">Spectrum</button>
+            </div>
+            <small id="map-note"></small>
+          </div>
+        </section>
+      </div>
+      <section class="transport">
+        <div class="row">
+          <select id="strip" aria-label="Timeline graph">
+            <option value="wave">Sine wave</option><option value="aspect">Aspect ratio</option><option value="off">Hide graph</option>
+          </select>
+          <output id="clock"></output>
+        </div>
+        <div class="scrubber">
+          <canvas id="wave" aria-hidden="true"></canvas>
+          <input id="timeline" type="range" aria-label="Playback position" min="0" max="1" step=".0001" value="0">
+        </div>
+        <div class="row controls">
+          <div class="row">
+            <button id="play-pause"></button>
+            <button id="reset" title="Reset to start" aria-label="Reset to start"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1.5 6M4 4v7h7"/></svg></button>
+            <button id="audio" aria-pressed="false" title="Toggle pacing drone"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/></svg>Drone</button>
+          </div>
+          <label>Duration <input id="anim-duration" type="range" min="4" max="24" step="1" value="10"><output id="anim-duration-out"></output></label>
+          <button id="export-btn"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>GIF</button>
+        </div>
+      </section>
+    </section>
+  </main>
+  <dialog id="math">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <h3>Live equations</h3>
+    <p id="math-title"></p>
+    <pre id="parameters"></pre>
+    <div class="spectrum-only">
+      <pre>rₓ = 1 + 2s     rᵧ = 3 − 2s
+φ = πs          Aₓ / Aᵧ = 2^(2s − 1)
+θₐ = 2πN ∫₀ᵗ rₐ(u) du
+X = E Aₓ sin(θₓ + rₓτ + φ)
+Y = E Aᵧ sin(θᵧ + rᵧτ)</pre>
+      <p>The gold dot is at τ = 0. The curve holds the rates fixed over two carrier periods. The default view rotates the result by 45°.</p>
+      <h3>Fourier power</h3>
+      <div id="classic-fourier"></div>
+      <p>Low to high spatial modes of the sound field, using a cosine transform. The 3, 7 and ∞ buttons group both plots.</p>
+    </div>
+    <div class="classic-only">
+    <p>For the full orbit, sweep θ from 0 to 2π. The gold point uses θ = 2πNt at normalized time t.</p>
+    <pre>z = θ + φ
+X = E [Aₓ sin(z) + 0.045(1 − g) sin(8z)]
+Y = E Aᵧ [sin(z + δ) + 0.085(1 − g) sin(9z)]
+x = X cos(α) − Y sin(α)
+y = X sin(α) + Y cos(α)
+wave = (X + Y) / √2</pre>
+    <p>Place s and openness p set the axes. Voicing g controls the ripples. Aspiration h and nasality n shape the envelope and phase.</p>
+    </div>
+    <p>α rotates the view. The wave stays fixed to the model axes. The aspect graph runs from horizontal through circular to vertical.</p>
+  </dialog>
+  <dialog id="about">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <h3>How it works</h3>
+    <p>Choose a mantra or place knots on the spine. Drag across the wave to inspect a particular moment. The bright orbit follows the current sound, and the faint contours show the whole phrase.</p>
+    <p class="classic-only">Place of articulation sets the axis and phase. Openness shapes the ellipse. Voicing smooths the trace, aspiration adds a burst, and nasal sounds sustain a fading hum. At 0°, ॐ opens vertically, rounds into U and closes horizontally.</p>
+    <p>Type Sanskrit in Devanagari or IAST. Use slashes for broad IPA, such as /kʰɐ/. The drone guides timing and vowel color. It doesn't speak the words.</p>
+    <p>In the model, ॐ becomes a · u · m. The Bīja preset ऐं becomes ai · ṃ. The dot under ṃ marks anusvāra. Its pronunciation can vary. Compare the two spellings in Om &amp; Amen.</p>
+    <p>Spine brightness estimates focus over a whole cycle. Gold follows the current sound. Select ∞ for fine positions. The associations are creative prompts for personal reflection and have no diagnostic or therapeutic validation.</p>
+    <p class="classic-only">In Body → Mantra, tightness favors a soft downward hum, heaviness an aspirated lift, and buzzing a longer closed hum. Each knot gets one syllable. The longer option repeats the final one up to three syllables total.</p>
+    <p>Switch from Classic to Spectrum below the spine to compare the same input. A position from 0 to 1 sets the body region, wavelength, closest letter and orbit. Spectrum fits one sound per point in order. Open ƒx for Fourier power.</p>
+    <small>Color data from <a href="https://doi.org/10.25039/CIE.DS.xvudnb9b" target="_blank" rel="noopener">CIE 2019, Colour-matching functions of CIE 1931 standard colorimetric observer</a>, International Commission on Illumination (CIE), Vienna, AT. Original table under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Screen swatches use interpolation, exposure adjustment and clipping.</small>
+  </dialog>
+  <dialog id="library">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <h3>Library</h3>
+    <p>Saved on this browser. JSON files include knot positions, feedback and tuning.</p>
+    <div class="row"><button id="download">Export JSON</button><button id="upload">Import JSON</button></div>
+    <input type="file" accept=".json,application/json" id="file" hidden>
+    <p role="status" id="library-status"></p>
+    <div id="saved"></div>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

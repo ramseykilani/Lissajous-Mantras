@@ -1,0 +1,2 @@
+* text=auto eol=lf
+src/math/CIE_xyz_1931_2deg.csv -text whitespace=cr-at-eol

@@ -1,0 +1,105 @@
+.sound-shelf,.sound-pair { --quiet:var(--dim,var(--soft)); --wash:color-mix(in srgb,var(--accent) 7%,transparent) }
+.sound-shelf .pair-open {
+  width:100%; justify-content:space-between; padding:10px 13px; font-size:14px;
+  color:var(--accent); background:var(--wash); border-color:color-mix(in srgb,var(--accent) 35%,transparent);
+}
+.pair-open span { font-size:19px; line-height:1 }
+.sound-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:10px 0 }
+.sound-cards button {
+  display:grid; grid-template-columns:1fr auto; gap:1px 4px; padding:8px 10px; text-align:left;
+  background:transparent; line-height:1.35; font:17px/1.25 var(--serif);
+}
+.sound-cards bdi { color:var(--accent); font:15px/1.3 "Nirmala UI",sans-serif }
+.sound-cards small { grid-column:1/-1; font:12px/1.35 "Segoe UI",sans-serif; color:var(--quiet) }
+.sound-shelf .word-detail { margin:10px 0; color:var(--ink) }
+.sound-shelf p { color:var(--quiet); font-size:12px; line-height:1.5 }
+body:has(.sound-pair[open]) { overflow:hidden }
+dialog.sound-pair[open] {
+  display:block; overflow:auto; overscroll-behavior:contain; max-width:none; width:min(784px,96vw);
+  max-height:94dvh; padding:clamp(13px,2.2vw,26px); border-radius:18px;
+}
+.sound-pair .pair-heading,.pair-controls,.pair-footer,.pair-choices,.pair-sounds,.pair-script {
+  display:flex; gap:8px; align-items:center; justify-content:space-between;
+}
+.sound-pair .pair-model { margin-left:auto; color:var(--quiet); font-size:13px; padding:6px 8px }
+.sound-pair h3 { text-transform:none; font:26px/1.2 var(--serif); color:var(--ink); letter-spacing:-.4px; margin:0 }
+.sound-pair button { padding:7px 11px; font-size:13px }
+.sound-pair .pair-close { font:23px/1 sans-serif; width:35px; height:35px; color:var(--quiet) }
+.sound-pair .pair-choices { margin:14px 0; justify-content:start; gap:6px; flex-wrap:wrap }
+.sound-pair .pair-choices button { white-space:nowrap; flex:1 0 auto; padding:7px; background:transparent; color:var(--quiet) }
+.sound-pair .pair-choices [aria-pressed=true],.sound-cards [aria-pressed=true] {
+  background:var(--wash); color:var(--accent); border-color:var(--accent);
+}
+.pair-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+.pair-side { background:#050b1959; border:1px solid var(--line); border-radius:14px; padding:14px; min-width:0 }
+.pair-side select { font-size:15px; width:100%; padding:7px 8px; color:var(--ink) }
+.pair-script { font-size:19px; justify-content:center; margin:8px 0 2px; gap:10px; line-height:1.55 }
+.pair-script span { font:15px/1.3 "Segoe UI",sans-serif; color:var(--quiet) }
+.sound-pair canvas { display:block; position:static; width:100%; height:clamp(124px,25dvh,245px) }
+.pair-sounds { justify-content:center; gap:5px; margin:8px auto 10px }
+.sound-pair .pair-sounds button { font:20px/1.3 var(--serif); width:39px; background:none; padding:4px 1px; color:var(--quiet) }
+.sound-pair .pair-sounds [aria-pressed=true] { color:var(--gold); border-color:var(--gold); background:#fac4780d }
+.pair-path { position:relative; height:clamp(34px,5.7dvh,58px) }
+.pair-path svg { display:block; width:100%; height:100%; overflow:visible }
+.pair-path i {
+  position:absolute; width:8px; height:8px; background:var(--gold); border-radius:50%;
+  transform:translate(-50%,-50%); box-shadow:0 0 9px #ffdfaa88;
+}
+.pair-focus { color:var(--gold); margin:6px 0 11px; text-align:center; font-size:13px; font-variant-numeric:tabular-nums }
+.pair-footer { justify-content:center; gap:6px }
+.sound-pair .pair-hear { color:var(--quiet) }
+.sound-pair .pair-use { color:var(--accent); min-width:95px }
+.sound-pair .pair-controls { gap:16px; margin-top:16px }
+.sound-pair .pair-controls input { appearance:auto; flex:1; width:0; height:30px; margin:0; accent-color:var(--accent); cursor:ew-resize }
+.sound-pair .pair-play { width:88px; color:var(--ink) }
+.sound-pair .pair-align { color:var(--accent) }
+.sound-pair .pair-align[aria-pressed=true],.sound-pair .pair-hear[aria-pressed=true] { border-color:var(--gold); color:var(--gold) }
+.sound-pair p { color:var(--quiet); margin:10px 0; font-size:14px; line-height:1.5 }
+.sound-pair p.pair-insight { color:var(--ink); margin:16px 0 12px }
+.sound-pair details { border-top:1px solid var(--line); padding:10px 0 0; margin:0 }
+.sound-pair summary { display:list-item; list-style:disclosure-closed inside; color:var(--quiet); padding:2px 0; font-size:13px; justify-content:flex-start }
+.sound-pair strong { color:var(--accent) }
+.sound-pair details[open] summary { list-style-type:disclosure-open }
+@media (min-width:601px) and (max-height:810px) {
+  dialog.sound-pair[open] { padding:16px 19px; max-height:96dvh }
+  .sound-pair .pair-choices { margin:10px 0 }
+  .pair-side { padding:10px 13px }
+  .sound-pair canvas { height:clamp(116px,23dvh,183px) }
+  .pair-script { margin:5px 0 0 }
+  .pair-focus { margin:4px 0 7px }
+  .pair-sounds { margin:5px 0 7px }
+  .sound-pair .pair-controls { margin-top:11px }
+  .sound-pair p.pair-insight { margin:10px 0 8px }
+  .sound-pair details { padding-top:5px }
+}
+@media (max-width:600px) {
+  dialog.sound-pair[open] { padding:12px; max-height:96dvh }
+  .sound-pair h3 { font-size:20px; letter-spacing:-.5px }
+  .sound-pair .pair-model { font-size:12px; padding:6px 4px; max-width:34% }
+  .sound-pair .pair-close { flex:none; width:31px; height:31px; padding:2px }
+  .pair-columns { gap:6px }
+  .pair-side { padding:7px }
+  .pair-side select { font-size:13px; padding:7px 2px }
+  .sound-pair .pair-choices { gap:5px; margin:9px 0 }
+  .sound-pair .pair-choices button { flex-basis:28%; min-width:max-content; padding:7px 4px; font-size:12px }
+  .sound-pair canvas { height:clamp(102px,34vw,180px) }
+  .pair-script { font-size:17px; gap:5px; flex-wrap:wrap }
+  .pair-script span { font-size:13px }
+  .pair-sounds { gap:2px }
+  .sound-pair .pair-sounds button { font-size:17px; width:32px }
+  .pair-focus { font-size:11px; white-space:nowrap; letter-spacing:-.15px }
+  .pair-footer { gap:4px; flex-wrap:wrap }
+  .sound-pair .pair-footer button { padding:7px 4px; font-size:12px; min-width:0; flex:auto }
+  .sound-pair .pair-controls { margin-top:12px; gap:9px }
+  .sound-pair .pair-controls button { padding:8px 6px; font-size:12px }
+  .sound-pair .pair-play { width:66px }
+  .sound-pair p { font-size:13px }
+}
+@media(max-width:360px) {
+  .sound-pair .pair-heading { gap:4px }
+  .sound-pair h3 { font-size:17px }
+  .sound-pair .pair-model { font-size:11px; padding:4px 2px }
+  .pair-focus { font-size:10px }
+  .pair-script { display:block; text-align:center }
+  .pair-script span { display:block }
+}

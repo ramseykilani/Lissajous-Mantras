@@ -100,11 +100,11 @@ The dashed path joins targets. The colored curve follows predicted positions, in
 - **Export** creates a mono 24 kHz 16-bit WAV, a 1920 × 1920 PNG, a silent 480 × 480 animated GIF or one editable JSON composition. Spectrum adds a CSV of 256 positions and Fourier modes. The GIF keeps phrase duration at up to 15 fps and 180 frames. Listening volume and Solo affect live playback only. A single JSON export includes the targets and realized predictions. Reports and notes stay out.
 - **Library → Back up** can include reports, notes and saved check predictions via the checkbox. Browser storage and backup files are plain text. Import validates the batch and previews additions, skipping identical entries. Limits are 500 compositions, 1,500 reports and 15 MB per import, subject to browser quota. Back up before clearing data.
 - Audio analysis runs locally. The app has no upload service and stores no recording. Closing the listening panel or hiding the tab stops the microphone. Studio also reads `?study=`, `?mantra=`, `?mode=body`, `?view=graphs`, `?set=om` and `?pair=` links. **Open this spelling in Classic** includes the spelling in the URL.
-- For standalone copies in a Studio checkout, run `npm run portable`. Keep `Studio.html` and `Classic.html` together. Directly opened files may have limited storage, clipboard or microphone support. Use localhost or HTTPS for those features. The portable Classic build skips URL rewriting on local files.
+- For standalone copies, run `npm run portable`. Keep `Studio.html` and `Classic.html` together. Directly opened files may have limited storage, clipboard or microphone support. Use localhost or HTTPS for those features. The portable Classic build skips URL rewriting on local files.
 
 ## Implementation notes
 
-The paths in this section refer to the [Studio source tree](README.md#which-version-am-i-looking-at). For the purpose of each check, see [how to verify the intent](PROJECT_INTENT.md#checks-that-carry-the-intent-into-code).
+Start at [the Studio entry point](src/studio/main.ts). [The release check](README.md#reproduce-the-published-build) compares a local build with the published snapshot. For the purpose of each check, see [how to verify the intent](PROJECT_INTENT.md#checks-that-carry-the-intent-into-code).
 
 - `src/phonetics/recitations.ts` defines a reading as syllables with IPA and source references. `src/phonetics/notation.ts` keeps lip gestures, stress and tone with their sounds. `src/phonetics/sources.ts` contains the citations.
 - `src/studio/axis-fit.ts` searches allowed ordered sequences for the current model. The pronunciation test parses each proposed spelling again to check the predicted positions. This differs from the earlier dynamic program described below.

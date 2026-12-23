@@ -76,4 +76,4 @@ Studio also optimizes a longer phrase across one to seven points. Its dynamic pr
 
 CIE 2019, [Colour-matching functions of CIE 1931 standard colorimetric observer](https://doi.org/10.25039/CIE.DS.xvudnb9b), International Commission on Illumination (CIE), Vienna, AT, DOI 10.25039/CIE.DS.xvudnb9b. The unchanged CSV (`src/math/CIE_xyz_1931_2deg.csv`) is distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The [published metadata](https://files.cie.co.at/Publications-datasets/CIE_xyz_1931_2deg.csv_metadata.json) gives SHA-256 `fa663e3535a7e0763a745993a1f0a192eb0275ac46ad2d1befd7626841e713c1`. The app interpolates the data and converts it for display as described above.
 
-In a Studio checkout, run `npm test` for the numerical checks and `npm run build` for both applications. The dev server exposes `/tests/studio.html` and `/tests/audio.html` for silent in-memory browser checks.
+Run `npm test` for the numerical checks and `npm run build` for both applications. The dev server exposes `/tests/studio.html` and `/tests/audio.html` for silent in-memory browser checks.

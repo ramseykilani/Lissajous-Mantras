@@ -29,12 +29,9 @@ const HP = Math.PI / 2; // δ = π/2 → orthogonal components
  * Full Sanskrit phoneme registry.
  *
  * Each entry defines the archetypal articulatory target for one phoneme:
- * sthāna (s) and prayatna (p) set the geometry, ghoṣa sets stroke
- * weight/glow, prāṇa sets the breath halo. Within a varga the five
- * consonants now differ by voicing/aspiration; nasality and vowel length
- * remain unencoded.
+ * Nasality and relative duration are assigned below by sound class.
  */
-const R: Record<PhonemeId, ArticulationTarget> = {
+const R: Record<PhonemeId, Omit<ArticulationTarget, "nasal" | "beats">> = {
 
   // ── Silence ──
   silence: { s: S_KANTHA, p: P_SPRSTA, E: 0, phi: 0, delta: HP, ghosa: G_AGHOSA, prana: H_ALPA },
@@ -127,7 +124,23 @@ const R: Record<PhonemeId, ArticulationTarget> = {
   unknown: { s: S_MURDHA, p: P_ISAT_VIVRTA, E: 0.85, phi: 0, delta: HP, ghosa: 0.5, prana: H_ALPA },
 };
 
+const nasals = new Set(["nga", "nya", "nna", "na", "ma", "anusvara"]);
+const longVowels = new Set(["aa", "ii", "uu", "rii", "lii", "e", "o", "ai", "au"]);
+// Rounding is part of the Sanskrit labial/mixed place convention for these
+// vowels. A bilabial stop or nasal closes the lips without requiring a pucker.
+const rounded = new Set(["u", "uu", "o", "ocandra", "au"]);
+// Fine phase offsets distinguish sounds sharing the same coarse matrix cell.
+const offsets = new Map(Object.entries({
+  qa: -.12, lla: .06, dddha: -.07, yya: .07, anusvara: .12,
+  ecandra: -.08, ocandra: -.08, ai: .05, au: .05,
+}));
+
 export function getTarget(id: PhonemeId): ArticulationTarget {
-  const t = R[id] ?? R["unknown"]!;
-  return { ...t };
+  const base = Object.hasOwn(R, id) ? R[id] : R.unknown;
+  const nasal = Number(nasals.has(id));
+  const long = longVowels.has(id);
+  const beats = long ? 2 : nasal ? 1.35 : base.p === 1 || id === "silence" ? 1 : .64 + .32 * base.prana;
+  const phi = base.phi + (offsets.get(id) ?? 0) + (long ? .09 : 0);
+  const referenceRounding = Number(rounded.has(id));
+  return { ...base, nasal, beats, phi, referenceRounding, rounding:referenceRounding };
 }

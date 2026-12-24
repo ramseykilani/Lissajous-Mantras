@@ -108,7 +108,15 @@ export function sweepTrack(rail:HTMLElement,hold?:(point:TimedTarget)=>void) {
     scale[0].textContent="1";
     scale[1].textContent=heightPlot ? "0.5" : "s";
     const at=(t:number)=>ordinate(score.pose(t));
-    const coordinates=score.parsed.timed.map(p=>p.t);
+    // Follow the same curved interpolation as the playhead between landmarks.
+    const times=score.parsed.timed;
+    const coordinates=[times[0].t];
+    for(let i=1;i<times.length;i++) {
+      const start=times[i-1].t,end=times[i].t;
+      const steps=Math.max(16,Math.ceil(128*(end-start)));
+      for(let j=1;j<steps;j++) coordinates.push(start+(end-start)*j/steps);
+      coordinates.push(end);
+    }
     line.setAttribute("d",coordinates.map((t,i)=>(i?"L":"M")+(1000*t).toFixed(5)+" "+(100*(1-at(t))).toFixed(5)).join(" "));
     overlays.replaceChildren(...marks.map((p,i)=>{
       const b=document.createElement(hold ? "button" : "span");

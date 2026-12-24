@@ -135,6 +135,8 @@ Show the optical frequency and wavelength alongside the drawing. Let a separate 
 
 The owner asked for a dark mode after the watercolor design landed. Keep the same instrument in moonlight. Changing the paper and line work should leave the instant, the shape, the single point on the back and the height-derived pigment intact. Keep the landscape optional in both themes.
 
+Give the seated man a close, even buzz cut across the top, back and sides in both portraits. Keep the crown aligned with the top of the body scale.
+
 ## Checks that carry the intent into code
 
 Each live example has a corresponding check in this repository. Use [the local test instructions](README.md#checks) to run them or [compare a production build with the website release](README.md#reproduce-the-published-build).

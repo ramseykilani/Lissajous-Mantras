@@ -35,7 +35,7 @@ export function workspace(app:Studio) {
     place(el("utterance"),el("active-phone"));
     place(el("compose-actions"),button("hum"),button("compare"));
     place(el("record-actions"),button("save"),button("export"));
-    place(el("more-actions"),button("help"),document.querySelector(".mast .classic")!);
+    place(el("more-actions"),button("help"));
     place(el("notation"),el("readings"));
     place(document.querySelector(".body-heading")!,button("compare-maps"));
     place(el("play-actions"),button("audio-settings"),button("guide"),button("practice"));

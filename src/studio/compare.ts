@@ -1,17 +1,16 @@
 import { chantingAxis, fullAxis } from "../math/ellipse";
 import { readSeed } from "./sounds";
-import { button, download, el, input, pressed, heightPercent } from "../dom";
+import { button, el, input, pressed, heightPercent } from "../dom";
 import { plot, type ChartMode } from "./chart";
 import { figure, surface, type Surface } from "./figure";
 import { defaultView } from "./geometry";
 import { pct } from "./model";
-import { classicProfile, reference } from "./reference";
 import { perform } from "./score";
 import type { Studio } from "./studio";
 import { replay } from "./takes";
 import { esc, icon, range, select, toast } from "./ui";
 
-export function compare(app:Studio,initial="classic") {
+export function compare(app:Studio,initial=app.design.axis ? "alternate" : "map") {
   const player=app.secondaryPlayer();
   const {pieces,reports}=app.library.data;
   const d=app.design;
@@ -28,7 +27,6 @@ export function compare(app:Studio,initial="classic") {
   };
   const alternateDesign=()=>d.axis ? {...d,axis:useShort ? chantingAxis : fullAxis} : {...d,personal:!d.personal};
   const asShape=()=>({...d,spectrum:undefined,axis:fullAxis,personal:false});
-  if(d.axis && initial==="classic") initial="alternate";
   const options=pieces.map((p,i)=>`<option value="${i}">Saved · ${esc(p.title)}</option>`).join("");
   let side=1;
   let raf=0;
@@ -42,7 +40,7 @@ export function compare(app:Studio,initial="classic") {
   app.show("Compare versions",`
     <div class="row switch-row">
       <label class="inline">A <select id="reference" aria-label="Reference composition">
-        <option value="classic">Classic</option><option value="map">${otherMap}</option><option value="alternate">${alternate}</option>${d.axis ? "" : '<option value="shape">A–U–M model</option>'}${options}
+        <option value="map">${otherMap}</option><option value="alternate">${alternate}</option>${d.axis ? "" : '<option value="shape">A–U–M model</option>'}${options}
       </select></label>
       <div class="group light-group" id="compare-view"><button aria-pressed="true">Path</button><button>Wave</button></div>
     </div>
@@ -61,9 +59,7 @@ export function compare(app:Studio,initial="classic") {
       <button id="ab-mute">Silent</button>
     </div>
     <small id="comparison-note"></small>
-    <div class="row"><a class="classic" href="./classic/" target="_blank" rel="noopener">Open Classic ${icon("external")}</a>
-    <button id="classic-export" data-icon="download">Classic JSON</button>
-    <button id="adopt" hidden>Open A for editing</button></div>
+    <div class="row"><button id="adopt">Open A for editing</button></div>
   `,"wide ab",()=>{
     alive=false;
     document.removeEventListener("visibilitychange",visibility);
@@ -93,22 +89,15 @@ export function compare(app:Studio,initial="classic") {
   }
   function set(t:number) {
     const key=selection.value;
-    const classic=key==="classic", alt=key==="alternate";
+    const alt=key==="alternate";
     const other=key==="map";
     const saved=pieces[Number(key)];
     const shape=key==="shape";
-    scores[0]=classic ? reference(d) : other ? perform(otherDesign(),reports) : alt ? perform(alternateDesign(),reports) : shape ? perform(asShape()) : replay(saved);
+    scores[0]=other ? perform(otherDesign(),reports) : alt ? perform(alternateDesign(),reports) : shape ? perform(asShape()) : replay(saved);
     sounds[0]=saved?.design.sound ?? d.sound;
-    el("name-0").textContent="A · "+(classic ? "Classic" : other ? otherMap : alt ? alternate : shape ? "A–U–M model" : saved.title);
+    el("name-0").textContent="A · "+(other ? otherMap : alt ? alternate : shape ? "A–U–M model" : saved.title);
     el("name-1").textContent=d.axis ? "B · A–U–M model" : d.spectrum ? "B · Spectrum" : "B · Earlier Studio";
-    el("adopt").hidden=classic;
-    el("classic-export").hidden=!classic;
-    const note=classic ?
-      (app.body ? "Classic assigns focus to the target and ignores depth, pins and time edits. Studio predicts from each syllable. "+
-       (d.stops.length>3 ? "Classic uses the first, middle and last knots. " : "") :
-       "Both read the same text. Studio uses your chosen map. ")+
-      "Both use Studio’s voice here. To hear the original, import Classic JSON in Classic’s Library."+
-      (d.sound.seconds>24 ? " Classic caps the exported phrase at 24s." : "") :
+    const note=
       (shape || (d.axis && other)) ? "The continuous model shows the filled area and vanishes at zero. Spectrum varies the speed of the two axes. The readings can differ in timing. Spectrum ignores pins on isolated consonants." :
       (d.axis && alt) ? (app.body ? "Both versions aim at the same points. Changing the range can change the closest sounds." : "The same shapes travel through two body ranges. AUM rises in both.") :
       other ? "The spectrum keeps the same base position for each sound. Earlier Studio gives each syllable a center with shorter movements around it. Each map has its own reports." :
@@ -154,10 +143,6 @@ export function compare(app:Studio,initial="classic") {
   player.onready=update;
   player.onerror=message=>{toast(message);update();};
   selection.onchange=()=>{set(player.moment().t);update();};
-  button("classic-export").onclick=()=>{
-    const entry=classicProfile(d,app.view);
-    download(new Blob([JSON.stringify([entry],null,2)],{type:"application/json"}),"classic-comparison.json");
-  };
   button("adopt").onclick=()=>{
     if (selection.value==="alternate") app.edit(next=>Object.assign(next,alternateDesign()));
     else if (selection.value==="map") app.load(otherDesign(),{...app.view,lens:"orbit",angle:Math.PI/4});

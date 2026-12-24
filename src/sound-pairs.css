@@ -21,10 +21,9 @@ dialog.sound-pair[open] {
 .sound-pair .pair-heading,.pair-controls,.pair-footer,.pair-choices,.pair-sounds,.pair-script {
   display:flex; gap:8px; align-items:center; justify-content:space-between;
 }
-.sound-pair .pair-model { margin-left:auto; color:var(--quiet); font-size:13px; padding:6px 8px }
 .sound-pair h3 { text-transform:none; font:26px/1.2 var(--serif); color:var(--ink); letter-spacing:-.4px; margin:0 }
 .sound-pair button { padding:7px 11px; font-size:13px }
-.sound-pair .pair-close { font:23px/1 sans-serif; width:35px; height:35px; color:var(--quiet) }
+.sound-pair .pair-close { margin-left:auto; font:23px/1 sans-serif; width:35px; height:35px; color:var(--quiet) }
 .sound-pair .pair-choices { margin:14px 0; justify-content:start; gap:6px; flex-wrap:wrap }
 .sound-pair .pair-choices button { white-space:nowrap; flex:1 0 auto; padding:7px; background:transparent; color:var(--quiet) }
 .sound-pair .pair-choices [aria-pressed=true],.sound-cards [aria-pressed=true] {
@@ -75,7 +74,6 @@ dialog.sound-pair[open] {
 @media (max-width:600px) {
   dialog.sound-pair[open] { padding:12px; max-height:96dvh }
   .sound-pair h3 { font-size:20px; letter-spacing:-.5px }
-  .sound-pair .pair-model { font-size:12px; padding:6px 4px; max-width:34% }
   .sound-pair .pair-close { flex:none; width:31px; height:31px; padding:2px }
   .pair-columns { gap:6px }
   .pair-side { padding:7px }
@@ -98,7 +96,6 @@ dialog.sound-pair[open] {
 @media(max-width:360px) {
   .sound-pair .pair-heading { gap:4px }
   .sound-pair h3 { font-size:17px }
-  .sound-pair .pair-model { font-size:11px; padding:4px 2px }
   .pair-focus { font-size:10px }
   .pair-script { display:block; text-align:center }
   .pair-script span { display:block }

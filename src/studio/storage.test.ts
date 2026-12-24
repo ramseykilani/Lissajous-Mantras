@@ -127,11 +127,12 @@ describe("private library and replay",()=>{
   });
   it("does not overwrite Classic, a stale tab or an unreadable library",()=>{
     const storage=new Map([[libraryKey,JSON.stringify([classic])]]);
-    vi.stubGlobal("localStorage",{getItem:(k:string)=>storage.get(k) ?? null,setItem:(k:string,v:string)=>storage.set(k,v)});
+    const getItem=vi.fn((k:string)=>storage.get(k) ?? null);
+    vi.stubGlobal("localStorage",{getItem,setItem:(k:string,v:string)=>storage.set(k,v)});
     const a=new Library(),b=new Library();
     a.read(); b.read();
     a.change(next=>next.pieces.push(saved));
-    expect(a.classic()).toEqual([classic]);
+    expect(getItem).not.toHaveBeenCalledWith(libraryKey);
     expect(()=>b.change(next=>next.reports.push(report))).toThrow(/another tab/);
     expect(b.data.pieces).toHaveLength(1);
     expect(storage.get(libraryKey)).toBe(JSON.stringify([classic]));

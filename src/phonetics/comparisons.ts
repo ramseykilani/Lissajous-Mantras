@@ -46,7 +46,8 @@ function fullSweep(points:ParsedMantra["timed"]) {
     path.every((p,i)=>i===0 || p.v<=path[i-1].v);
 }
 
-export function explainPair([a, b]: Pair, studio = false, spectrum = false, ellipse = false) {
+export function explainPair([a, b]: Pair, map:"ellipse"|"spectrum"|"earlier" = "earlier") {
+  const ellipse=map==="ellipse", spectrum=map==="spectrum";
   const [first, second] = [a, b].map(word => parseMantra(word.model).timed.slice(1,-1));
   const left = first[first.length-1], right = second[second.length-1];
   const endings = [left.id, right.id];
@@ -61,15 +62,13 @@ export function explainPair([a, b]: Pair, studio = false, spectrum = false, elli
     if (ellipse) return intro+(same ? "These readings of m and ṃ give the same motion throughout." :
       "Both m and ṃ are realized as [m] here, so they reach the same wide oval.");
     if (spectrum) return intro+"The older spectrum places m and ṃ next to each other near the crown.";
-    return intro+(studio ? "This Studio map uses the whole syllable to place m and ṃ." :
-      "Classic assigns m a low position and ṃ a high one from their spellings.");
+    return intro+"This Studio map uses the whole syllable to place m and ṃ.";
   }
   if (left.id === right.id) {
     if (ellipse) return `Both finish on [${left.phone ?? left.iast}]. The same closing gesture gives the same oval and body prediction. Compare the sounds leading into it.`;
     if (spectrum) return `Both finish on ${left.iast}. The base map gives that sound the same position. The preceding sounds can change the path and phase.`;
     const shape = `Both finish on ${left.iast}, so the final orbits match. `;
-    return shape+(studio ? "Studio also uses the surrounding syllable, so the heights can differ." :
-      "Classic gives these endings the same height. The faint lines show where the words differ.");
+    return shape+"Studio also uses the surrounding syllable, so the heights can differ.";
   }
   if (endings.includes("na") && (endings.includes("ma") || endings.includes("anusvara"))) {
     const n=left.id==="na" ? a : b;

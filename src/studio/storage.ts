@@ -6,7 +6,7 @@ import type { ChartMode } from "./chart";
 import type { Resolution } from "./body";
 import { fitSeed } from "../math/synthesis";
 import { grips } from "../math/somatic";
-import { readProfiles, libraryKey, type Profile } from "../profiles";
+import type { Profile } from "../profiles";
 import { defaultDesign, EDGE, GAP, MAX_STOPS, type Design, type Observation, type Stop } from "./model";
 import { readSeed } from "./sounds";
 
@@ -186,8 +186,5 @@ export class Library {
     localStorage.setItem(studioKey,raw);
     this.revision=raw;
     this.data=checked;
-  }
-  classic() {
-    return readProfiles(localStorage.getItem(libraryKey) ?? "[]");
   }
 }

@@ -88,7 +88,6 @@
   h1 { gap:6px; font-size:19px }
   .seal { width:29px; height:29px }
   .mast { padding-block:6px 7px; gap:4px }
-  .tools .classic { font-size:12px; padding-inline:5px }
   .tools button:not(.icon) { padding:6px }
   .sources { max-width:none }
   .sources button { padding:6px 7px; font-size:13px; gap:6px }
@@ -159,7 +158,7 @@
 }
 @media (max-width:374px) {
   .mast { padding-inline:9px }
-  .tools .classic .glyph,#reset { display:none }
+  #reset { display:none }
   .tools .plain.icon { padding-inline:4px }
   .seal { width:23px; height:23px }
   h1 { font-size:17px }

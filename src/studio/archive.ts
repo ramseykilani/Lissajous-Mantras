@@ -1,12 +1,8 @@
-import examples from "../../examples/compare.json?raw";
-import { button, download, el, input } from "../dom";
-import type { Profile } from "../profiles";
-import { synthesizeMantraFromKnots } from "../math/somatic";
-import { parseMantra } from "../phonetics/parse";
+import { button, download, input } from "../dom";
 import { compare } from "./compare";
-import { classicScene, fromClassic, merge, type Notebook } from "./storage";
+import { merge, readNotebook, type Notebook } from "./storage";
 import type { Studio } from "./studio";
-import { capture, decodeBackup } from "./takes";
+import { capture } from "./takes";
 import { esc, icon, stamp, toast } from "./ui";
 
 export function save(app:Studio) {
@@ -31,9 +27,6 @@ export function save(app:Studio) {
   };
   button("to-library").onclick=()=>library(app);
 }
-
-const classicName=(p:Profile)=> (p.mode==="body"
-  ? synthesizeMantraFromKnots(p.knots,p.tuning,p.extended).parsed : parseMantra(p.text)).romanization;
 
 export function json(data:Notebook) {
   return new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
@@ -61,9 +54,6 @@ function confirmImport(app:Studio,book:Notebook) {
 
 export function library(app:Studio) {
   const {pieces,reports,runs=[]}=app.library.data;
-  let older:Profile[]=[];
-  let warning="";
-  try { older=app.library.classic(); } catch { warning="Classic storage is unavailable."; }
   let active=true;
   app.show("Library",`
     <div class="row"><h3>Compositions · ${pieces.length}</h3><button id="save-fresh" class="plain highlight">${icon("plus")} Save current</button></div>
@@ -71,7 +61,7 @@ export function library(app:Studio) {
     <div class="list" id="saves">
     ${pieces.map(p=>`<div class="entry">
       <div><strong>${esc(p.title)}</strong>
-      <small>${p.when ? stamp(p.when) : "Classic import"} · ${p.design.sound.seconds}s · ${p.design.source}</small>
+      <small>${p.when ? stamp(p.when) : "Imported"} · ${p.design.sound.seconds}s · ${p.design.source}</small>
       <em>${esc(p.phrase)}</em></div>
       <div class="inline">
         <button class="plain icon" title="Compare saved take" aria-label="Compare saved take">${icon("compare")}</button>
@@ -80,17 +70,8 @@ export function library(app:Studio) {
       </div>
     </div>`).join("")}
     </div>`:`<div class="callout"><strong>Keep a version you like</strong><p>Save a composition to revisit it here or compare it with a new one.</p></div>`}
-    <details id="old-library"><summary>Classic · ${older.length} ${icon("down")}</summary>
-      <small>${warning || "Read only. Opening a profile translates its controls to Studio and leaves the original in Classic."}</small>
-      <div class="list">${older.map((p,i)=>`<div class="entry">
-        <div><strong>${esc(classicName(p))}</strong><small>${p.mode} · ${p.duration}s · #${i+1}</small></div><button>Open</button>
-      </div>`).join("")}</div>
-      <button id="examples" class="full" data-icon="compare">Try three comparison examples</button>
-      <small>Two paths and one text in Classic format. Review the entries before adding them to Studio.</small>
-      <a class="classic" href="./classic/" target="_blank" rel="noopener">Open Classic ${icon("external")}</a>
-    </details>
     <h3>Local backup</h3>
-    <small>Import Studio or Classic JSON. Studio backups include saved targets and predictions. Personal reports and notes are optional.</small>
+    <small>Import a Studio JSON backup to restore saved targets and predictions. Personal reports and notes are optional.</small>
     ${location.pathname.startsWith("/mantras/") ? `<small>Moving from the <a class="citation" href="https://lissajous-mantras.kilani-ramsey.workers.dev/" target="_blank" rel="noopener">previous site</a>? Open its Library, choose Back up, then import the JSON here. Select “Include observations” there to bring your notes too.</small>` : ""}
     <label class="check"><input id="include-notes" type="checkbox" ${reports.length+runs.length?"":"disabled"}> Include observations, reports and notes (${reports.length+runs.length})</label>
     <div class="row">
@@ -99,10 +80,6 @@ export function library(app:Studio) {
       <button id="backup" data-icon="download" ${pieces.length?"":"disabled"}>Back up</button>
     </div>
   `,"library",()=>{active=false;});
-  button("examples").onclick=()=>{
-    try { confirmImport(app,decodeBackup(examples)); }
-    catch { toast("No room in the library for all three examples."); }
-  };
   button("save-fresh").onclick=()=>save(app);
   document.getElementById("saves")?.querySelectorAll(".entry").forEach((entry,i)=>{
     const [test,open,del]=entry.querySelectorAll("button");
@@ -122,11 +99,6 @@ export function library(app:Studio) {
       if (app.changeBook(data=>data.pieces.splice(i,1))) library(app);
     };
   });
-  el("old-library").querySelectorAll<HTMLButtonElement>(".entry button").forEach((b,i)=>b.onclick=()=>{
-    app.load(fromClassic(older[i]),classicScene(older[i]));
-    app.close();
-    toast("Opened a copy from Classic");
-  });
   const include=input("include-notes"), file=input("choose-backup");
   include.onchange=()=>{button("backup").disabled=!(pieces.length || include.checked);};
   button("backup").onclick=()=>download(json({version:2,pieces,reports:include.checked ? reports : [],...(include.checked ? {runs} : {})}),"studio-library.json");
@@ -137,7 +109,7 @@ export function library(app:Studio) {
     try {
       if (f.size>15*1024*1024) throw new Error("File too large");
       const raw=await f.text();
-      if (active) confirmImport(app,decodeBackup(raw));
+      if (active) confirmImport(app,readNotebook(raw));
     } catch {
       if (active) {
         file.value="";

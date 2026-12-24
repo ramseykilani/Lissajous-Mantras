@@ -7,25 +7,13 @@ const root=fileURLToPath(new URL("../",import.meta.url));
 const folder=join(root,"portable");
 await mkdir(folder,{recursive:true});
 
-/** One independent Vite build per document, with lazy GIF dependencies
- * inlined. The normal multi-page build stays split for HTTP delivery. */
+/** Inline every dependency, including the optional GIF encoder. */
 async function bundle(input,filename) {
   const result=await build({
     root,
     configFile:false,
     base:"./",
     publicDir:false,
-    // Classic normally puts the current text in the URL. Local file
-    // origins can reject changes to the query string. Keep edits local
-    // there, and leave the served Classic source unchanged.
-    plugins:[{
-      name:"portable-classic-history",
-      enforce:"pre",
-      transform(code,id) {
-        if (input!=="classic/index.html" || !id.endsWith("/src/main.ts")) return null;
-        return code.replace("function updateUrl() {",'function updateUrl() { if (location.protocol==="file:") return;');
-      },
-    }],
     logLevel:"warn",
     build:{
       target:"es2022",
@@ -48,9 +36,7 @@ async function bundle(input,filename) {
   const styles=css.map(o=>o.source).join("\n");
   const document=String(html.source)
     .replace(/<script type="module"[^>]*src="[^"]+"[^>]*><\/script>/,()=>`<script type="module">\n${script}\n</script>`)
-    .replace(/<link rel="stylesheet"[^>]+>/,()=>`<style>\n${styles}\n</style>`)
-    .replaceAll("./classic/","./Classic.html")
-    .replaceAll('href="../"','href="./Studio.html"');
+    .replace(/<link rel="stylesheet"[^>]+>/,()=>`<style>\n${styles}\n</style>`);
   if (!document.includes(script.slice(0,60)) || /<script[^>]*\ssrc="[^"]+"|<link rel="stylesheet"/i.test(document)
       || /(?:from|import)\s*[( ]\s*["']\.\//.test(script)) {
     throw new Error("External dependency left in "+input);
@@ -59,9 +45,6 @@ async function bundle(input,filename) {
   console.log(`${filename} · ${Math.round(Buffer.byteLength(document)/1024)} KiB`);
 }
 await bundle("index.html","Studio.html");
-await bundle("classic/index.html","Classic.html");
-for (const file of ["compare.json","START.txt"]) {
-  await copyFile(join(root,"examples",file),join(folder,file));
-}
+await copyFile(join(root,"examples","START.txt"),join(folder,"START.txt"));
 await copyFile(join(root,"PRONUNCIATION.md"),join(folder,"Pronunciation.md"));
 if (process.argv.includes("--verify-media")) await bundle("tests/studio.html","Verify.html");

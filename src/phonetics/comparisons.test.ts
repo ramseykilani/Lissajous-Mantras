@@ -45,12 +45,12 @@ describe("Om & Amen", () => {
     expect(target("shalom").active.id).toBe("ma");
     expect(explainPair(readPair("ai-nasal,aim")!)).toContain("Same vowel");
     expect(explainPair(readPair("aum,aim")!)).toContain("Both finish on m");
-    expect(explainPair(readPair("aum,aim")!,true)).toContain("heights can differ");
+    expect(explainPair(readPair("aum,aim")!,"earlier")).toContain("heights can differ");
     expect(explainPair(readPair("aum,amen")!)).toContain("between the vowels");
   });
 
   it("separates the Sanskrit spelling of a closing hum from the movement",()=>{
-    const compare=(pair:string)=>explainPair(readPair(pair)!,true,false,true);
+    const compare=(pair:string)=>explainPair(readPair(pair)!,"ellipse");
     for(const pair of ["aum,aim","ai-nasal,aum"]) {
       expect(compare(pair)).toContain("same [m] hum");
       expect(compare(pair)).toContain("different heights and timings");

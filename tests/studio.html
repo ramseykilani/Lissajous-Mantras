@@ -8,10 +8,9 @@
 <div id="images"></div>
 <script type="module">
   import { audioFile, still, animation } from "../src/studio/exports.ts";
-  import examples from "../examples/compare.json?raw";
-  import { decodeBackup, replay } from "../src/studio/takes.ts";
+  import { capture, replay } from "../src/studio/takes.ts";
   import { library } from "../src/studio/archive.ts";
-  import { blank, merge } from "../src/studio/storage.ts";
+  import { blank, merge, readNotebook } from "../src/studio/storage.ts";
   import { Player } from "../src/studio/player.ts";
   import { defaultDesign, patterns } from "../src/studio/model.ts";
   import { figure } from "../src/studio/figure.ts";
@@ -383,14 +382,18 @@
   }
   async function verify() {
     await verifyShape();
-    const sourceFile=new File([examples],"compare.json",{type:"application/json"});
-    const imported=decodeBackup(await sourceFile.text());
-    const backupFile=new File([JSON.stringify(imported)],"copy.json",{type:"application/json"});
-    const copied=decodeBackup(await backupFile.text());
+    const seed=blank();
+    seed.pieces=["ॐ","無","ऐं"].map((text,i)=>{
+      const design={...defaultDesign(),source:"text",text,axis:fullAxis};
+      return capture(design,perform(design),"Take "+(i+1),i+1);
+    });
+    const backupFile=new File([JSON.stringify(seed)],"studio-library.json",{type:"application/json"});
+    const imported=readNotebook(await backupFile.text());
+    const copied=readNotebook(JSON.stringify(imported));
     const entries=merge(imported,copied);
     check(entries.pieces.length===3 && entries.reports.length===0 &&
       entries.pieces.every(p=>replay(p).parsed.romanization===p.phrase),
-      "Classic and Studio JSON file decoding, deduplication and saved replay");
+      "Studio JSON file decoding, deduplication and saved replay");
     // Exercise real DOM event handlers with a disposable in-memory library.
     const host=document.createElement("div");
     host.hidden=true;
@@ -398,24 +401,24 @@
     try {
       const data=blank();
       library({
-        library:{data,classic:()=>JSON.parse(examples)},
+        library:{data},
         show:(_,markup)=>{host.innerHTML=markup;},
         changeBook:change=>{change(data);return true;},
       });
-      for (const file of [sourceFile,backupFile]) {
-        await chooseFile(host.querySelector("#choose-backup"),file);
-        check(!host.querySelector("#yes-import").disabled && host.textContent.includes("New compositions · 3"),
-          file.name+" input previews all three compositions");
-        host.querySelector("#no-import").click();
-        check(data.pieces.length===0,"Back leaves the shelf unchanged");
-      }
-      host.querySelector("#examples").click();
+      check(!host.querySelector("#old-library, #examples, a[href*='classic/']"),
+        "The library offers Studio compositions and backups only");
+      await chooseFile(host.querySelector("#choose-backup"),backupFile);
+      check(!host.querySelector("#yes-import").disabled && host.textContent.includes("New compositions · 3"),
+        "Studio backup previews all three compositions");
+      host.querySelector("#no-import").click();
+      check(data.pieces.length===0,"Back leaves the shelf unchanged");
+      await chooseFile(host.querySelector("#choose-backup"),backupFile);
       check(!host.querySelector("#yes-import").disabled && data.pieces.length===0 &&
-        host.textContent.includes("Classic 3"),"Library previews the three examples before any change");
+        host.textContent.includes("Take 3"),"The preview leaves saved compositions untouched");
       host.querySelector("#yes-import").click();
       check(data.pieces.length===3 && host.querySelectorAll("#saves .entry").length===3,
         "Import adds three compositions to the in-memory shelf");
-      host.querySelector("#examples").click();
+      await chooseFile(host.querySelector("#choose-backup"),backupFile);
       check(host.querySelector("#yes-import").disabled && data.reports.length===0,
         "A second import offers no duplicates");
     } finally {host.remove();}

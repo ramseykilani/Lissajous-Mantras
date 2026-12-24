@@ -1,6 +1,6 @@
 # Om & Amen
 
-[Hold Aiṃ and Aim in Classic](https://www.ramseykilani.ca/mantras/classic/?pair=ai-nasal,aim) or [switch the map in Studio](https://www.ramseykilani.ca/mantras/?pair=ai-nasal,aim). The words open at the centers of their final sounds. Change the left word to Aum to keep the final **m** the same and change only the vowel sequence.
+[Compare Aiṃ and Aim in Studio](https://www.ramseykilani.ca/mantras/?pair=ai-nasal,aim). The words open at the centers of their final sounds. Change the left word to Aum to keep the final **m** the same and change only the vowel sequence.
 
 ## When different readings share a movement
 
@@ -29,7 +29,7 @@ Studio uses a single ॐ Om entry for all standalone spellings. In this model th
 
 ## Previous models
 
-Classic and Spectrum keep their earlier maps and faint whole-word traces. Both editions now share the [selected pronunciations](PRONUNCIATION.md). These older values are useful for comparing assumptions. File paths below refer to the [working copy with those models](README.md#which-version-am-i-looking-at).
+Spectrum retains its earlier map and faint whole-word traces. The Classic values below describe the [archived instrument](https://github.com/ramseykilani/Lissajous-Mantras/tree/dd8e1b202f22bab25909a46a131b6325ca12769b/classic). See the [selected pronunciations](PRONUNCIATION.md) for the active readings.
 
 | Input | Sound sequence in the app | Classic at sound centers | Spectrum base map |
 | --- | --- | --- | --- |
@@ -55,9 +55,9 @@ The [pronunciation audit](PRONUNCIATION.md) pairs native spellings with selected
 
 | Pair | What to listen for |
 | --- | --- |
-| [Aum and Amen](https://www.ramseykilani.ca/mantras/classic/?pair=aum,amen) | In the [English ah-men pronunciation](https://dictionary.cambridge.org/pronunciation/english/amen), m comes between vowels. The ending is n. |
-| [Āmēn and Āmīn](https://www.ramseykilani.ca/mantras/classic/?pair=amen-he,amin) | Compare the second vowel in [Hebrew אָמֵן](https://rsc.byu.edu/sites/default/files/pub_content/pdf/Biblical_Hebrew_Words_You_Already_Know_and_Why_They_Are_Important.pdf#page=2) and [Arabic آمِين](https://ahmadiyya.uk/wp-content/uploads/talim/Taleem_Syllabus_Stage_2.pdf#page=9). |
-| [Shalom and Salām](https://www.ramseykilani.ca/mantras/classic/?pair=shalom,salam) | Both close with m. The preceding vowels differ in [Hebrew שלום](https://bam.sites.uiowa.edu/RTL/rtl-words-shalom) and [Arabic سلام](https://dictionary.cambridge.org/us/dictionary/english/salaam). |
-| [Aum and A–Un](https://www.ramseykilani.ca/mantras/classic/?pair=aum,a-un) | [Japanese 阿吽](https://www.mlit.go.jp/tagengo-db/en/R1-00525.html) pairs an open and a closing sound. The second part uses compressed [ɯᵝ] and one [back nasal convention](https://www.cambridge.org/core/journals/journal-of-the-international-phonetic-association/article/production-of-the-utterancefinal-moraic-nasal-in-japanese-a-realtime-mRI-study/560B70DE7334F30F54E18D0486785E66). |
+| [Aum and Amen](https://www.ramseykilani.ca/mantras/?pair=aum,amen) | In the [English ah-men pronunciation](https://dictionary.cambridge.org/pronunciation/english/amen), m comes between vowels. The ending is n. |
+| [Āmēn and Āmīn](https://www.ramseykilani.ca/mantras/?pair=amen-he,amin) | Compare the second vowel in [Hebrew אָמֵן](https://rsc.byu.edu/sites/default/files/pub_content/pdf/Biblical_Hebrew_Words_You_Already_Know_and_Why_They_Are_Important.pdf#page=2) and [Arabic آمِين](https://ahmadiyya.uk/wp-content/uploads/talim/Taleem_Syllabus_Stage_2.pdf#page=9). |
+| [Shalom and Salām](https://www.ramseykilani.ca/mantras/?pair=shalom,salam) | Both close with m. The preceding vowels differ in [Hebrew שלום](https://bam.sites.uiowa.edu/RTL/rtl-words-shalom) and [Arabic سلام](https://dictionary.cambridge.org/us/dictionary/english/salaam). |
+| [Aum and A–Un](https://www.ramseykilani.ca/mantras/?pair=aum,a-un) | [Japanese 阿吽](https://www.mlit.go.jp/tagengo-db/en/R1-00525.html) pairs an open and a closing sound. The second part uses compressed [ɯᵝ] and one [back nasal convention](https://www.cambridge.org/core/journals/journal-of-the-international-phonetic-association/article/production-of-the-utterancefinal-moraic-nasal-in-japanese-a-realtime-mRI-study/560B70DE7334F30F54E18D0486785E66). |
 
-**Match endings** aligns the last targets independently. The regular slider instead aligns the same fraction of each word. Switching **Studio map** to **Classic map** retains the readings and applies the selected model’s timing. **Use** applies a spelling to the editor. Closing the comparison leaves the original text intact.
+**Match endings** aligns the last targets independently. The regular slider instead aligns the same fraction of each word. Both sides follow the active Studio map. **Use** applies a spelling to the editor. Closing the comparison leaves the original text intact.

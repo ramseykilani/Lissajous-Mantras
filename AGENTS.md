@@ -9,7 +9,7 @@ The instrument works two ways as a non-dual external aid focused specifically on
 ## Identify the edition first
 
 - [Studio](STUDIO.md) is the current reference at [ramseykilani.ca/mantras](https://www.ramseykilani.ca/mantras/). Start with the [Studio entry point](src/studio/main.ts) and [continuous sweep](src/math/sweep.ts). See [how to reproduce the published build](README.md#reproduce-the-published-build) to check a specific release.
-- [Classic](SPEC.md), [Spectrum](SPECTRUM.md) and earlier Studio are comparisons. Keep them available. Their traces, coordinate conventions and lookup tables belong to those models.
+- [Spectrum](SPECTRUM.md) and earlier Studio remain comparison maps. [Classic](SPEC.md) is archived in Git. Keep it out of Studio’s links, comparisons, library and builds. Old Classic addresses lead to Studio.
 - For sounds, read the [pronunciation audit](PRONUNCIATION.md) and [comparison notes](SOUNDS.md). Use the chosen language and reading, then the acoustic-resonance Sanskrit inventory and explicit IPA refinements. English titles are lookup keys, never the pronunciation model.
 
 ## Preserve these distinctions

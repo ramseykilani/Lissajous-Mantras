@@ -91,7 +91,6 @@ input[type=checkbox] { margin:0; width:16px; height:16px; accent-color:var(--min
 .predictions { overflow:auto; max-height:240px }
 .table-row { display:grid; grid-template-columns:1fr 1fr 1fr .7fr; align-items:center; gap:7px; font:13px var(--mono); border-bottom:1px solid var(--line); padding:10px 4px }
 .table-row:first-child { position:sticky; top:0; background:#0e2225; font:12px "Segoe UI",sans-serif }
-#old-library a { justify-self:flex-start }
 .hum-buttons { padding:0; flex-wrap:wrap }
 .hum-buttons button { flex:auto }
 .recording { color:#ffbaa6; border-color:#c07d6e }

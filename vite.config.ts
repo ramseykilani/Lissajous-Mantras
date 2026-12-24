@@ -7,7 +7,7 @@ export default defineConfig({
   publicDir: "public",
   build: {
     rollupOptions: {
-      input: { studio: "index.html", classic: "classic/index.html" },
+      input: { studio: "index.html" },
     },
   },
 });

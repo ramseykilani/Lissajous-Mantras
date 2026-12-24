@@ -1,6 +1,6 @@
 # Lissajous Mantras
 
-[Open Studio](https://www.ramseykilani.ca/mantras/) · [Live Frequency view](https://www.ramseykilani.ca/mantras/?lens=fourier) · [Open Classic](https://www.ramseykilani.ca/mantras/classic/)
+[Open Studio](https://www.ramseykilani.ca/mantras/) · [Live Frequency view](https://www.ramseykilani.ca/mantras/?lens=fourier)
 
 **Working on the project?** Read the [agent guide](AGENTS.md) and [project intent](PROJECT_INTENT.md) first. The latter records what prompted the experiment and which earlier ideas changed after trying them.
 
@@ -30,18 +30,15 @@ Can the same rule predict where you feel another mantra? Can a felt path suggest
 
 ## Which version am I looking at?
 
-This repository contains the source for [Studio](https://www.ramseykilani.ca/mantras/) and [Classic](https://www.ramseykilani.ca/mantras/classic/). The [release check](#reproduce-the-published-build) ties the earlier published snapshot to website revision `9142217`. The website and this repository have separate histories.
+This repository publishes [Studio](https://www.ramseykilani.ca/mantras/). The [release check](#reproduce-the-published-build) ties the earlier published snapshot to website revision `9142217`. The website and this repository have separate histories.
 
 The [original README](https://github.com/ramseykilani/Lissajous-Mantras/blob/57062b2d02b183dc77577126e8a856b1da85bde9/README.md) and [original technical specification](https://github.com/ramseykilani/Lissajous-Mantras/blob/57062b2d02b183dc77577126e8a856b1da85bde9/SPEC.md) describe the earlier source at `57062b2`. Use those for its parser, preset tabs and renderer. The bidirectional Classic release came later.
 
 [Older Workers site](https://lissajous-mantras.kilani-ramsey.workers.dev/) · [Previous body range](https://25abcace-lissajous-mantras.kilani-ramsey.workers.dev/) · [Previous filled sweep](https://121efcad-lissajous-mantras.kilani-ramsey.workers.dev/) · [Previous outline release](https://6d351b6f-lissajous-mantras.kilani-ramsey.workers.dev/) · [Previous Spectrum](https://www.ramseykilani.ca/mantras/?map=spectrum) · [Earlier Studio](https://www.ramseykilani.ca/mantras/?map=legacy)
 
-| Edition | Development URL path | Entry points | Use it for |
-| --- | --- | --- | --- |
-| [Studio guide](STUDIO.md) | `/` | [HTML](index.html) · [TypeScript](src/studio/main.ts) | Move between mantra, math (filled oval, live complex Fourier frequency view, body line) and chantable Body → Mantra paths. |
-| [Classic model](SPEC.md) | `/classic/` | [HTML](classic/index.html) · [TypeScript](src/main.ts) | Revisit the previous one-to-three-knot instrument with its original controls, sound and library. |
+Studio starts at [index.html](index.html) and [src/studio/main.ts](src/studio/main.ts). It uses the [spoken readings](PRONUNCIATION.md) and includes [Om & Amen](SOUNDS.md).
 
-Classic keeps its original calculations, library and controls. Both editions use the [spoken readings](PRONUNCIATION.md) and include [Om & Amen](SOUNDS.md).
+[Classic is archived in Git](https://github.com/ramseykilani/Lissajous-Mantras/tree/dd8e1b202f22bab25909a46a131b6325ca12769b/classic). Existing bookmarks lead to Studio. The Classic library stays on its original browser and origin. Studio leaves that data untouched.
 
 This is a creative model for personal reflection. The map does not measure the body or predict therapeutic effects. Generated seeds are sound patterns and may have no Sanskrit meaning or traditional use.
 
@@ -52,7 +49,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL Vite prints for Studio or append `/classic/` for Classic. For standalone copies run `npm run portable` and keep the two HTML files in `portable/` together. See [START.txt](examples/START.txt) for tips. For microphone access and consistent browser storage, use the local server.
+Open the address Vite prints for Studio. For a single offline copy run `npm run portable` and open `portable/Studio.html`. See [START.txt](examples/START.txt). Use localhost or HTTPS for microphone access and consistent browser storage.
 
 ### Reproduce the published build
 
@@ -69,7 +66,7 @@ The [offline release check](scripts/verify-release.mjs) compares every file in `
 
 ### Publish under the personal site
 
-The [Vite build](vite.config.ts) uses relative URLs. Pushing source here does not deploy the website. For an authorized release, copy the contents of `dist/` into `mantras/` in the website repository. Ship both HTML entry points and the matching hashed assets together. The website’s Cloudflare Pages workflow publishes that folder.
+The [Vite build](vite.config.ts) uses relative URLs. Pushing source here does not deploy the website. For an authorized release, copy the contents of `dist/` into `mantras/` in the website repository. Ship the Studio entry point, its matching assets and `_redirects` together. The site build prefixes the old bookmark routes with `/mantras`. The website’s Cloudflare Pages workflow publishes that folder.
 
 Saved libraries are local to the browser and origin. To move an existing library, open the old Workers address in the same browser, choose **Library → Back up** and import that JSON on the new site.
 
@@ -91,21 +88,7 @@ Open **Pronunciation** beside the text to inspect the current reading, its sourc
 
 **Fourier** decomposes the normalized movement into frequencies, amplitudes and phases. The inverse reconstructs area and position. AUM takes two components with this encoding. **O and M only** recovers both coefficients from two timed shapes, given those two frequencies. Remove phase or keep fewer components to see the difference. This experiment needs no microphone.
 
-Open **Library → Classic → Try three comparison examples**. The same [two paths and one text](examples/compare.json) can be imported in Classic. **Compare → Classic JSON** saves your own input in the previous format.
-
 [Studio controls, model choices, data handling and limits](STUDIO.md)
-
-## Classic controls
-
-The following describes Classic’s default settings. The switch below the spine also lets you apply the [spectrum model](SPECTRUM.md) to the same input. In Spectrum mode, each point targets one sound, in order.
-
-- **Mantra → Body** accepts Devanagari, IAST and broad IPA. Try `ॐ नमः शिवाय`, `aum namaḥ śivāya` or `/ɐum nɐmɐh ɕiʋaːjɐ/`. Pick a preset from Mantras, Bīja, World or Om & Amen. Use a single script per entry and wrap ambiguous IPA in slashes or square brackets.
-- **Body → Mantra** starts with an editable heart example. Drag its number, tap the map to add points, or use the knot buttons and Height slider. Set each feeling and intensity in chanting order. Seed gives one syllable per knot. The three-syllable variation repeats the last sound more softly with longer hums. **View as text** copies the spelling to forward mode so you can compare the uncalibrated map. Return to Body → Mantra to keep editing your knots.
-- **Fine-tune the sound** changes phase, openness and aspiration continuously. Letters change at selection thresholds. “Too blunt” opens fine tuning and continuous resolution. Feedback belongs to the current profile and resets when the sound changes.
-- **Playback** loops one breath over 4–24 seconds. Pause and drag or keyboard-scrub the waveform to inspect a moment. Choose the aspect graph or hide the graph using the selector. The gold point on the orbit and the gold cursor on the spine follow the same time.
-- **0°** shows the Classic axis convention. The reference geometry for A–U–M is in Studio. **45°** is the default. Click the equations for live parameters. GIF exports the labeled figure at 400 × 400 and 20 fps, with the original 10-second cap.
-- **Drone** starts an optional Web Audio pacing guide. It uses filtered harmonics and breath noise. No microphone or external audio services are used.
-- **Save** adds a snapshot to the browser's local Library. Importing an exported JSON array adds entries to the library after validation. Files contain the chosen knots, tuning and feedback in plain text. Forward-mode text appears in the page URL for sharing. Inverse profiles stay out of the URL.
 
 ## Checks
 
@@ -115,7 +98,7 @@ npm run build
 npm run preview
 ```
 
-The build covers both entry points. With `npm run dev` running, open [`/tests/studio.html`](tests/studio.html) for silent library, playback and media checks and [`/tests/audio.html`](tests/audio.html) for the Classic drone. `npm run portable -- --verify-media` also emits a self-contained Studio test page.
+With `npm run dev` running, open [`/tests/studio.html`](tests/studio.html) for silent library, playback and media checks. `npm run portable -- --verify-media` also emits a self-contained Studio test page.
 
 For a documentation-only review, use the [live acceptance checks](PROJECT_INTENT.md#checks-that-carry-the-intent-into-code). They work without the Studio source or any saved personal observations.
 

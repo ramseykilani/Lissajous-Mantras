@@ -53,7 +53,13 @@ Traditional mantra practice engages every aspect of the mantra together: making/
 
 ### Replaying a saved mantra
 
-The owner wants the resonance model to apply to saved Studio compositions, including **Compare saved take**. Keep the saved sounds and evaluate their motion with the current rules. A change in the prediction after a model update is expected. Earlier Studio, Spectrum and Classic remain separate comparisons.
+The owner wants the resonance model to apply to saved Studio compositions, including **Compare saved take**. Keep the saved sounds and evaluate their motion with the current rules. A change in the prediction after a model update is expected. Earlier Studio and Spectrum remain separate comparison maps.
+
+### Retiring Classic
+
+> “We don't need to keep classic support.”
+
+The owner retired the standalone Classic edition after the Studio merge. The [last Classic entry point](https://github.com/ramseykilani/Lissajous-Mantras/tree/dd8e1b202f22bab25909a46a131b6325ca12769b/classic) remains in Git. Publish Studio alone, including in the offline package. Direct old Classic bookmarks to Studio. Leave the old browser library untouched. Sound pairs follow the selected Studio map. Keep Spectrum, Earlier Studio and comparisons between saved compositions available.
 
 ### Rising Om is the settled basis
 
@@ -78,7 +84,7 @@ The later 0–1 spectrum proposal asked whether one coordinate could relate soun
 | Earlier request | What to retain | What changed after review |
 | --- | --- | --- |
 | Bidirectional build spec | Devanagari, IAST and IPA, the articulatory inventory, ordered body points, pronunciation cues, playback, and both directions (Sound → Body and Body → Sound) | The original 45° trace, standalone sine wave and fixed anatomical assignments are historical proposals. Current Studio starts with the reported motion of Om. |
-| Go deeper while keeping the old tool | Keep Classic, Studio and earlier releases available for comparison. Retain Om, Aum, Aim, Aiṃ, Amen and the other sound comparisons. | An earlier rendering has no special authority. The three supplied screenshots are examples of what went wrong. Their extra loops, diagonal strokes and traced outlines should not guide the default image. |
+| Go deeper while keeping the old tool | Keep Studio, Spectrum and Earlier Studio available. Classic now lives in Git. Retain Om, Aum, Aim, Aiṃ, Amen and the other sound comparisons. | An earlier rendering has no special authority. The three supplied screenshots are examples of what went wrong. Their extra loops, diagonal strokes and traced outlines should not guide the default image. |
 | Normalized spectrum and basis engine | A shared 0–1 model, body range, 3 and 7 bands, continuous view, color, and reproducible forward and inverse calculations | The earlier phoneme bands conflict with the later AUM observation. Preserve Spectrum separately. Changing the number of displayed bands must not change a given movement. |
 | Geometry review | A tall opening, a circle, a wide closing and a reversible body prediction | The later clarification replaces visible terminal lines and per-letter timing with an area that vanishes at both ends. It applies to other phrases too. |
 | Frequency clarification | The model must work in the mind, with the guide muted and without a microphone. It must expose the information needed for inversion. | Hertz describes an optional vocal realization. The normalized coordinate and live synchronized complex Fourier representation are candidate mathematical maps. |
@@ -133,6 +139,7 @@ Each live example has a corresponding check in this repository. Use [the local t
 
 | Check | What should happen | Studio verification |
 | --- | --- | --- |
+| Retire Classic | Old Classic addresses open Studio. Library, Compare, the guide and sound pairs offer Studio controls. Studio backups still import and replay. | `tests/studio.html`, `src/studio/storage.test.ts`, production and portable builds |
 | Follow one pass | The drawing, point, cue and plot share one instant. Changing notation leaves the path intact. Texture stays fixed within the moving oval and its coverage matches a plain fill. | `tests/studio.html` and the [Studio walkthrough](STUDIO.md#find-your-way-around-studio) |
 | Follow color by height | At U the rising plot, body marker and textured wash meet at 0.500 and 586.6 THz. Heart samples 0.540 and 602.8 THz. Changing the guide preserves both readings. A partial reversal retraces the same hues. | `src/studio/light.test.ts`, `tests/studio.html`, [light ruler](STUDIO.md#visible-light) |
 | [Hide the letters](https://www.ramseykilani.ca/mantras/?view=sweep) | AUM, OM labels and no labels follow one path. No extra pause at the circle or a letter. Both endpoints have zero ink, including the outline, trace and guide dot. | `src/math/sweep.test.ts`, `tests/studio.html` |

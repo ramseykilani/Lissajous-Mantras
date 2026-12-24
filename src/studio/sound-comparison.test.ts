@@ -39,8 +39,9 @@ describe("Studio sound controls",()=>{
 
   it("switching the map only changes placement and preserves the Classic score",()=>{
     const pair=readPair("ai-nasal,aim")!;
-    expect(explainPair(pair,true)).toContain("Studio");
-    expect(explainPair(pair)).toContain("Classic");
+    expect(explainPair(pair,"earlier")).toContain("Studio");
+    expect(explainPair(pair,"spectrum")).toContain("spectrum");
+    expect(explainPair(pair,"ellipse")).toContain("same motion");
     const endpoints=pair.map(({model})=>{
       const original=parseMantra(model);
       const score=phrase(model);

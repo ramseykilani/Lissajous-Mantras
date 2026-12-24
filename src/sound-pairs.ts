@@ -70,9 +70,6 @@ function showComparison(initial:Pair, actions:Actions) {
   modal.className = "sound-pair";
   modal.setAttribute("aria-labelledby","pair-title");
   modal.innerHTML = `<div class="pair-heading"><h3 id="pair-title">Compare sounds</h3>
-      ${actions.studio ? `<select class="pair-model" aria-label="Body map">
-        <option value="studio">Studio map</option><option value="classic">Classic map</option>
-      </select>` : '<span class="pair-model">Classic map</span>'}
       <button aria-label="Close comparison" class="pair-close" autofocus>×</button></div>
     <div class="pair-choices">${shortcuts.map(([key,label]) =>
       `<button data-pair="${key}">${actions.ellipse?.() ? label.replace("Aum","Om") : label}</button>`).join("")}</div>
@@ -94,7 +91,7 @@ function showComparison(initial:Pair, actions:Actions) {
       <button class="pair-align">Match endings</button></div>
     <p class="pair-insight"></p>
     <details><summary>About the words and the map</summary>
-      <p>The filled area follows the continuous sweep. At zero area it disappears. Older maps show outlines and traces of the whole word. The lines below show estimated height from base (0%) to crown (100%). The gold dot tracks the height on each plot. Classic uses individual sounds and some neighboring sounds.${actions.studio ? " Studio follows your current map settings." : ""}</p>
+      <p>The filled area follows the continuous sweep. At zero area it disappears. Older maps show outlines and traces of the whole word. The lines below show estimated height from base (0%) to crown (100%). The gold dot tracks the height on each plot. Both words use your current map settings.</p>
       <p>Match endings pauses both words on their last sound. Select any letter to pause both at the same point in time.</p>
       <p>The IPA shows the chosen pronunciation. Sanskrit gestures supply the starting coordinates, with lip adjustments in the continuous model. The tones are guides. The predicted positions are hypotheses.</p>
       <div class="pair-notes"></div>
@@ -103,12 +100,6 @@ function showComparison(initial:Pair, actions:Actions) {
   const timeline = find<HTMLInputElement>("input");
   const play = find<HTMLButtonElement>(".pair-play");
   const match = find<HTMLButtonElement>(".pair-align");
-  const model = modal.querySelector<HTMLSelectElement>("select.pair-model");
-  let studio = actions.studio;
-  if (model) model.onchange=()=>{
-    studio = model.value==="studio" ? actions.studio : undefined;
-    loadPair();
-  };
   let pair = initial, t = .34;
   const {seconds,rest}=actions.pacing?.() ?? {seconds:8,rest:loop.rest};
   const sequence={...loop,rest};
@@ -150,7 +141,7 @@ function showComparison(initial:Pair, actions:Actions) {
     };
     function load() {
       const word = pair[i];
-      score = studio ? studio(word.model) : parseMantra(word.model);
+      score = actions.studio?.(word.model) ?? parseMantra(word.model);
       if (!actions.studio && actions.spectrum?.()) score={...score,spectrum:true};
       track = trackFor(score);
       select.value = word.id;
@@ -201,7 +192,7 @@ function showComparison(initial:Pair, actions:Actions) {
     sides.forEach(side => side.load());
     modal.querySelectorAll<HTMLButtonElement>("[data-pair]").forEach(button =>
       button.setAttribute("aria-pressed",String(button.dataset.pair === pair.map(w=>w.id).join(","))));
-    find(".pair-insight").textContent = explainPair(pair,!!studio,(!actions.studio || !!studio) && actions.spectrum?.(),!!studio && actions.ellipse?.());
+    find(".pair-insight").textContent = explainPair(pair,actions.ellipse?.() ? "ellipse" : actions.spectrum?.() ? "spectrum" : "earlier");
     find(".pair-notes").innerHTML = pair.map(w => `<p><strong>${w.name}</strong> · ${w.note}</p>`).join("");
     draw();
   }

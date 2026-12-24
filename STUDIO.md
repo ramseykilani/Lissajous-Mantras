@@ -16,7 +16,7 @@ Try **U**. The ink is a circle at 100% of its maximum area. The point is halfway
 
 Open **Details** to change the figure, landmarks or plot in place. The closest name is highlighted beside the figure. The number below it is the continuous predicted height. Try another guide at U and check that the point stays put. Switch to **Shape s** to see why the same oval moves down the shape scale as its body prediction rises. Close **Details** to keep following it with fewer controls.
 
-The sliders beside Play open **Letters**, **Color by height**, **Landscape**, **Sound & pacing**, **Chanting guide** and **Practice**. Turn off **Landscape** for plain paper. The outer corners button expands the view. The menu beside **Library** includes the body path editor, **Hum**, **Compare**, saving, export, help and Classic.
+The sliders beside Play open **Letters**, **Color by height**, **Landscape**, **Sound & pacing**, **Chanting guide** and **Practice**. Turn off **Landscape** for plain paper. The outer corners button expands the view. The menu beside **Library** includes the body path editor, **Hum**, **Compare**, saving, export and help.
 
 ### Visible light
 
@@ -54,28 +54,21 @@ Choose **Om & Amen** for [12 readings and their sources](SOUNDS.md). **Compare s
 
 ## Compare the two editions
 
-Use the [live Studio](https://www.ramseykilani.ca/mantras/) for the comparisons below. To run locally, check [which edition you have](README.md#which-version-am-i-looking-at). With the Studio source and dependencies present, run `npm run dev` and replace the live `/mantras/` base with Vite's local URL. The local entries are `/` and `/classic/`.
+Use the [live Studio](https://www.ramseykilani.ca/mantras/) for the comparisons below. To run locally, check [which edition you have](README.md#which-version-am-i-looking-at). With the Studio source and dependencies present, run `npm run dev` and replace the live `/mantras/` base with Vite's local URL. Open `/` for Studio.
 
 | Experiment | What to do | What to watch |
 | --- | --- | --- |
 | [Three Aums](https://www.ramseykilani.ca/mantras/?study=aum) | Select the middle knot and click **aum · Unpin**. | All three pins begin as ॐ. Their predicted centers agree even though the targets differ. Freeing the middle lets only that spelling change. |
 | [Surface to deep](https://www.ramseykilani.ca/mantras/?study=depth) | Choose **Depth → Draw** and trace a falling line left to right. | All heights start at 54%. Changing depth preserves height, timing, pins and grip. |
 | [Same text](https://www.ramseykilani.ca/mantras/?mantra=aum) | Select U, then choose **Compare**. | Both spans give U a circle. The full span puts it at 50% and the shorter span at 54%. |
-| [Classic](https://www.ramseykilani.ca/mantras/classic/) | Open the previous instrument in another tab. | Try its original sound, controls, three-knot synthesis and library. |
 
 **Compare** puts a reference on A and your current Studio composition on B. Scrub together or switch between **Hear A** and **Hear B**. Both sides use Studio's audio guide so you can compare the phrases with a common instrument. The selector also compares the two versions of Studio, compares the base and personal maps, or replays a saved take. Different durations line up by fraction of the phrase. The selected side sets the speed.
-
-**Classic** shares the pronunciation catalogue while retaining its earlier inverse generator and trajectory. In body mode Classic assigns the requested height to its vowel center. Studio predicts that height from the chosen sound. Classic takes up to three knots, using first, middle and last for longer paths. It ignores depth, pins, connection and timing edits. With an even count the middle is the later of the two central knots. The shared player can stretch both sides to Studio's duration.
-
-To hear the original instrument on your own input, choose **Compare → Classic JSON**, then **Open Classic → Library → Import JSON**. The file carries the active text or the reduced list of heights, feelings and intensities, with compatible tuning, resolution and axis. Duration is capped at Classic's 24 seconds. The file excludes the inactive draft and personal journal. Classic's text mode puts the spelling in the address bar.
-
-For a comparison without any files, use **Library → Classic → Try three comparison examples** in Studio. It previews two paths and one text. The [matching JSON](examples/compare.json) works in both libraries. The [Classic specification](SPEC.md) describes the original coefficients.
 
 ## Previous Spectrum and comparisons
 
 [Inspect A–U–M](https://www.ramseykilani.ca/mantras/?map=spectrum&view=spectrum). **Spectrum** opens a map of energy over the whole phrase. The spine selector and panel selector stay in sync. Select a band, move the slider or inspect the 60 sound states. **Fourier power** shows broad to fine spatial structure. [Spectrum model](SPECTRUM.md) explains the calculation and the assumptions.
 
-**Compare → Earlier Studio** keeps the prior model available. Old saves retain that model, and the personal reports for each model are separate. On Classic, use the switch below the spine. A Classic spectrum path imported in Studio becomes its fitted sound sequence so the reading survives the move.
+**Compare → Earlier Studio** in Spectrum keeps the prior model available. Old saves retain that model, and the personal reports for each model are separate.
 
 ## Compose a phrase
 
@@ -111,12 +104,12 @@ The dashed path joins targets. The colored curve follows predicted positions, in
 
 ## Saving and privacy
 
-- Studio saves to `lissajous.studio.v2` on this browser and origin. Classic uses `lissajous.library.v1`. Studio can read Classic profiles on the same origin and edits a copy. Different hosts, ports and browser profiles have separate storage. Classic imports use neutral depth and evenly spaced peaks. Extended short profiles repeat the last knot more softly. Old feedback has no reported coordinates and is omitted from training. To move from the old Workers site, open its Library in the same browser, back up with observations if desired and choose **Import JSON** on the new site.
+- Studio saves to `lissajous.studio.v2` on this browser and origin. Different hosts, ports and browser profiles have separate storage. To move from the older Workers site, open its Library in the same browser, back up with observations if desired and choose **Import JSON** on the new site.
 - Each save captures the active composition, displayed syllables, predicted locations, audio settings and view. **Compare saved take** keeps the saved sound choices. In current Studio the resonance model and timing rules apply to previously saved mantras too, so the movement can change after a model update. **Open** restores the editable design. The comparison editions retain their own rules for personalization. Save a new version to keep both.
 - **Export** creates a mono 24 kHz 16-bit WAV, a 1920 × 1920 PNG, a silent 480 × 480 animated GIF or one editable JSON composition. Studio’s shape CSV includes the projected optical frequency and wavelength wherever the area is nonzero. Spectrum adds a CSV of 256 positions and Fourier modes. The GIF keeps phrase duration at up to 15 fps and 180 frames. Listening volume and Solo affect live playback only. A single JSON export includes the targets and realized predictions. Reports and notes stay out.
 - **Library → Back up** can include reports, notes and saved check predictions via the checkbox. Browser storage and backup files are plain text. Import validates the batch and previews additions, skipping identical entries. Limits are 500 compositions, 1,500 reports and 15 MB per import, subject to browser quota. Back up before clearing data.
-- Audio analysis runs locally. The app has no upload service and stores no recording. Closing the listening panel or hiding the tab stops the microphone. Studio also reads `?study=`, `?mantra=`, `?mode=body`, `?view=graphs`, `?set=om` and `?pair=` links. **Open this spelling in Classic** includes the spelling in the URL.
-- For standalone copies, run `npm run portable`. Keep `Studio.html` and `Classic.html` together. Directly opened files may have limited storage, clipboard or microphone support. Use localhost or HTTPS for those features. The portable Classic build skips URL rewriting on local files.
+- Audio analysis runs locally. The app has no upload service and stores no recording. Closing the listening panel or hiding the tab stops the microphone. Studio also reads `?study=`, `?mantra=`, `?mode=body`, `?view=graphs`, `?set=om` and `?pair=` links.
+- For a standalone copy, run `npm run portable` and open `portable/Studio.html`. Directly opened files may have limited storage, clipboard or microphone support. Use localhost or HTTPS for those features.
 
 ## Implementation notes
 
@@ -138,4 +131,4 @@ The rest of this list covers shared modules and the earlier comparison models. T
 - Personal corrections average residuals with one prior vote for the base estimate, one vote per clear report and 0.35 per faint report. Nearby sounds with the same vowel can receive at most 0.16 of a report's weight each. Unfelt sounds increase a ranking penalty without moving the predicted location. Outcomes affect only the exact spelling and grip. Hit, Too blunt and Released contribute +0.6, −1 and +1 with a neutral prior. `src/studio/calibration.ts` stores and scores predictions separately from learning.
 - `src/studio/reference.ts` runs the original engine for comparison. `src/studio/takes.ts` separates saved performance from editable design. `src/studio/storage.ts` validates both formats and checks for changes made in other tabs.
 
-Run `npm test` and `npm run build`. With the dev server running, `/tests/studio.html` checks sample imports, replay, Web Audio timing, WAV decoding, contour recovery and image exports. `/tests/audio.html` checks Classic's audio graph. Both render in memory without speakers or microphone access.
+Run `npm test` and `npm run build`. With the dev server running, `/tests/studio.html` checks sample imports, replay, Web Audio timing, WAV decoding, contour recovery and image exports. These checks run in memory without speakers or microphone access.

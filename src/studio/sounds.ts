@@ -173,8 +173,9 @@ export function syllabify(score: ParsedMantra): Unit[] {
     }
     for(const part of reading.parts) {
       const last=first+part.phones.length-1;
-      const peak=score.timed.slice(first,last+1).findIndex(p=>vowels[p.id]);
-      push(last,first+Math.max(0,peak));
+      const isAum=part.ipa==="ɐum" && part.phones.length===3;
+      const peak=isAum ? 1 : score.timed.slice(first,last+1).findIndex(p=>vowels[p.id]);
+      push(last,first+Math.max(0,peak),isAum);
       const unit=units.at(-1)!;
       unit.syllable={...unit.syllable,iast:part.name,ipa:part.ipa,plain:"["+part.ipa+"]",cue:part.cue};
     }

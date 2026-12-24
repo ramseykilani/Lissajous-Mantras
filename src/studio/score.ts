@@ -112,15 +112,16 @@ function assign(step:Step, index:number, timed:TimedTarget[], depths:number[], t
   }
 }
 
-/** Only a standalone Om names the complete contemplative exercise.
- * Keep phonetic transcriptions and the opening vowel of phrases separate. */
+/** Every Sanskrit Om uses the same A–U–M sweep, whether standalone or
+ * opening a phrase. Explicit phonetic /om/ remains available for comparison. */
 export function readChant(text:string) {
   const word=text.trim();
   if(/^(?:ॐ|ओम्|ओं|ओँ|a[ –-]?u[ –-]?[mṃṁ]|oh?[mṃṁ])[.!।॥]*$/iu.test(word.normalize("NFC"))) return "ॐ";
   const title=namedRecitation(text);
   if(title) return title.label;
   if(/[\/\[\]]/.test(word)) return text;
-  return text.replaceAll("ॐ","ओं").replace(/(^|[\s.,|'-])oh?m(?=$|[\s.,|'-])/giu,"$1oṃ");
+  const om=/[\u0900-\u097f]/u.test(text) ? "ॐ" : "aum";
+  return text.replace(/(^|[\s.,|'-])(?:oh?m|o[ṃṁ])(?=$|[\s.,|'-])/giu,"$1"+om);
 }
 
 export function perform(design:Design, reports:Observation[]=[], predictor?:Predictor):Performance {

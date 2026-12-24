@@ -110,7 +110,7 @@ body.shape-mode.expanded {
     #stage,#stage:not(.bare-sweep) {grid-template-rows:minmax(0,1fr) auto;min-height:246px}
   }
   .bare-sweep .sights {grid-template-columns:minmax(0,1fr);width:100%;grid-template-rows:1fr}
-  .bare-sweep :is(.body-field,.caption,.sound-run) {display:none}
+  .bare-sweep :is(.body-field,.carrier-field,.caption,.sound-run) {display:none}
   .bare-sweep .canvas {grid-area:1/1}
 }
 body.shape-mode.with-details {

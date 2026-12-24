@@ -23,9 +23,9 @@ const cards=[...repertoire.flat(),...comparisons.map(x=>[x.name,x.model])];
 // Independent fixtures for each practice convention. A space here is a
 // syllable boundary in the reading, never a silent break in the motion.
 const readings:Record<string,string>={
-  aum:"ɐum",shiva:"oːm n̪ɐ mɐh ɕi ʋaː jɐ",ganapati:"oːŋ ɡɐŋ ɡɐ ɳɐ pɐ t̪ɐ jeː n̪ɐ mɐh",
-  mani:"oːm mɐ ɳi pɐd̪ meː ɦuːm",peme:"om ma ni pe me huŋ",
-  vasudeva:"oːm n̪ɐ moː bʱɐ ɡɐ ʋɐ t̪eː ʋaː su d̪eː ʋaː jɐ",soham:"soː ɦɐm",
+  aum:"ɐum",shiva:"ɐum n̪ɐ mɐh ɕi ʋaː jɐ",ganapati:"ɐum ɡɐŋ ɡɐ ɳɐ pɐ t̪ɐ jeː n̪ɐ mɐh",
+  mani:"ɐum mɐ ɳi pɐd̪ meː ɦuːm",peme:"om ma ni pe me huŋ",
+  vasudeva:"ɐum n̪ɐ moː bʱɐ ɡɐ ʋɐ t̪eː ʋaː su d̪eː ʋaː jɐ",soham:"soː ɦɐm",
   lam:"lɐm",vam:"ʋɐm",ram:"rɐm",yam:"jɐm",ham:"ɦɐm",
   "ai-nasal":"aɪ̯m",shrim:"ɕriːm",hrim:"ɦriːm",klim:"kliːm",krim:"kriːm",gam:"ɡɐm",hum:"ɦuːm",
   elohim:"e lo ˈhim",bismillah:"bis mil ˈlaːh","sat-nam":"sət̪ naːm",gate:"ɡɐ t̪eː ɡɐ t̪eː",
@@ -125,14 +125,14 @@ describe("Pronunciation across the entire catalogue",()=>{
     expect(marks("Abraxas")[1].target.ghosa).toBe(1);
     expect(marks("Ein Sof").at(-1)!.target.ghosa).toBe(0);
     expect(marks("Ma'at")[2].iast).toBe("ʔ");
-    expect(ids("Om Gam Ganapataye Namaha").split(" ").slice(0,6)).toEqual(["o","nga","ga","a","nga","ga"]);
+    expect(ids("Om Gam Ganapataye Namaha").split(" ").slice(0,6)).toEqual(["a","u","ma","ga","a","nga"]);
     expect(ids("gaṃ")).toBe("ga a anusvara");
-    expect(ids("Om Namah Shivaya")).toBe("o anusvara na a ma a visarga sha i va aa ya a");
+    expect(ids("Om Namah Shivaya")).toBe("a u ma na a ma a visarga sha i va aa ya a");
     expect(ids("Om Namo Bhagavate Vasudevaya")).toContain("bha a ga a va a ta e va aa sa u da e va aa ya a");
     // Flexible everyday Latin spellings parse cleanly without unknowns
     expect(ids("so ham")).toBe("sa o ha a anusvara");
     expect(ids("shreem")).toBe("sha ra ii anusvara");
-    expect(ids("om shanti")).toBe("o anusvara sha a na ta i");
+    expect(ids("om shanti")).toBe("a u ma sha a na ta i");
     expect(ids("hung")).toBe("ha u nga");
     expect(ids("swaha")).toBe("sa va a ha a");
     expect(ids("ee")).toBe("ii");

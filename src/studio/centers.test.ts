@@ -158,7 +158,7 @@ describe("Mu as a partial reversal",()=>{
         const t=i/256, [,mu,back]=comp.at(t,true), [,whole,b]=comp.at(t,false);
         max=Math.max(max,Math.abs(mu.focus-back.focus),Math.abs(mu.ellipse!.area-back.ellipse!.area),
           Math.abs(b.ellipse!.v-reverse.pose(t).ellipse!.v),Math.abs(b.ellipse!.area-reverse.pose(t).ellipse!.area));
-        if(i===128) expect(Math.abs(whole.ellipse!.v-b.ellipse!.v)).toBeGreaterThan(.2);
+        if(i===128) expect(Math.abs(whole.ellipse!.v-b.ellipse!.v)).toBeGreaterThan(.15);
       }
       expect(max).toBeLessThan(1e-12);
       expect(comp.at(1,true)[1].focus).toBeCloseTo(bodyAt(.4375,axis),12);

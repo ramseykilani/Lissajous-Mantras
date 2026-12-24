@@ -68,8 +68,18 @@ export function shapeName(v:number) {
   return v>.5 ? "Tall oval" : "Wide oval";
 }
 
-type Landmark = {id:string;v:number;t?:number};
-type Visit = {v:number;t:number;index?:number;glide?:string};
+/** Sanskrit ābhyantara prayatna (openness), anunāsika (nasal resonance) and
+ * ghoṣa (voicing) set the vocal-tract radius ρ ∈ [0.35, 1]. Open vowels
+ * (vivṛta) and sustained nasals (anunāsika) hold full radius 1.0, preserving
+ * standalone A–U–M identically; stops (spṛṣṭa) and approximants constrict
+ * smoothly in proportion to their closure. */
+export function prayatnaRadius(target: Pick<ArticulationTarget, "p" | "nasal" | "ghosa">) {
+  if (target.p >= 0.99 || target.nasal >= 0.5) return 1;
+  return Math.max(0.35, Math.min(1, 0.35 + 0.55 * unit(target.p) + 0.10 * unit(target.ghosa)));
+}
+
+type Landmark = {id:string;v:number;t?:number;r?:number};
+type Visit = {v:number;t:number;r?:number;index?:number;glide?:string};
 export function glideEnds(id:string) {
   if(id!=="ai" && id!=="au") return;
   return ["a",id==="ai" ? "i" : "u"];
@@ -81,11 +91,11 @@ export function glideEnds(id:string) {
  * Intermediate visits travel at constant angular speed between pins. */
 export function articulationPath(points:readonly Landmark[]):Visit[] {
   const path:Visit[]=[];
-  const vowel=(id:string)=>({v:verticality(getTarget(id)),t:NaN,glide:id});
+  const vowel=(id:string)=>({v:verticality(getTarget(id)),t:NaN,r:1,glide:id});
   for(const [index,p] of points.entries()) {
     const ends=glideEnds(p.id);
     if(ends) path.push(vowel(ends[0]));
-    path.push({v:p.v,t:p.t ?? NaN,index});
+    path.push({v:p.v,t:p.t ?? NaN,...(p.r!==undefined ? {r:p.r} : {}),index});
     if(ends) path.push(vowel(ends[1]));
   }
   if(!path.length || path.every(p=>Number.isFinite(p.t))) return path;
@@ -116,7 +126,7 @@ export function articulationPath(points:readonly Landmark[]):Visit[] {
 }
 
 export function trajectoryVisits(parsed:ParsedMantra) {
-  return articulationPath(parsed.timed.slice(1,-1).map(p=>({id:p.id,v:verticality(p.target),t:p.t})));
+  return articulationPath(parsed.timed.slice(1,-1).map(p=>({id:p.id,v:verticality(p.target),t:p.t,r:prayatnaRadius(p.target)})));
 }
 
 const longSweepVowels = new Set(["aa","ii","uu","rii","lii","e","o","ai","au"]);

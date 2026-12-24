@@ -87,6 +87,19 @@ The two full-sweep frequencies are 0 and 1 **turns per pass**, or bins 0 and 1/2
 
 Inspect the shape recovered from the inverse. For a partial path with radius multiplier `ρ`, area is `ρ² sin(πs)`. Recover `ρ` by taking the square root of that ratio. A partial reconstruction can exceed the allowed range or fall outside the modeled half-plane. The inspector labels that case instead of fabricating a shape.
 
+### Stationary-phase carrier-wave Fourier (primary chakras on the main screen)
+
+While the trajectory Fourier transform of `z(t)` decomposes rhythmic **turns per pass** (0 and +1 for standalone AUM), Studio also displays a **stationary-phase carrier-wave Fourier spectrum** right beside the seated body on the primary screen (`src/math/fourier.ts`, `carrierFourier`).
+
+```text
+f(h)   = f₀ + h·(f₁ − f₀)                   (f₀ = 32, f₁ = 288 cycles/pass, N = 1024)
+Φ(t)   = 2π ∫₀ᵗ f(h(τ)) dτ
+ψ(t)   = √area(t) · exp(i Φ(t))
+P(h)   = |FFT(ψ)[f₀ + 256·h]|²
+```
+
+Because each frequency bin `k = f₀ + 256·h` maps linearly to body height `h ∈ [0, 1]`, the FFT of `ψ(t)` acts as a direct **height-frequency analyzer**: by the stationary-phase principle, energy concentrates into sharp spectral peaks wherever the mantra dwells or turns around smoothly (`dh/dt = 0`, the peaks and troughs of the shifted half-sine wave). Standalone AUM yields a broad arch across the entire axis peaking near 50%, while multi-syllable mantras light up the primary body heights / chakras energized by the wave—colored continuously by height and independent of which body guide overlay is selected.
+
 ### Can two observations stand for OM?
 
 Try [O and M only](https://www.ramseykilani.ca/mantras/?labels=om&view=fourier). The shorter reading has a linguistic motivation. [Sanskrit vowel combination](https://learnsanskrit.org/guide/core/vowel-combinations/) can merge a and u into o. The [Māṇḍūkya Upaniṣad, 8–12](https://www.franpritchett.com/00indciv/04upan/txt_mandukya_upan.html) reads Om through A, U and M and associates them with waking, dreaming and deep sleep. Neither source specifies the geometry.
@@ -102,20 +115,22 @@ z(t) = C₀ + C₁ q(t)
 
 The result is exactly `C₀ = ½` and `C₁ = −½`. Any two distinct phases of this model suffice. Taking the two silent limits would fail because their phases in q coincide. Letters alone, two unlabelled heights, or two area values alone do not supply these data. The 256-sample transform independently checks which frequencies occur. The two-point fit is also checked between samples. Applying the same two-term assumption to the explicit phonetic sequence [om] fails. Its partial sweep starts near O.
 
-**OM** can label the full standalone sweep. The spelling **ओम्** or **/om/** asks for a trajectory starting near O. An Om inside a longer phrase starts on one rounded vowel. [Sound readings](SOUNDS.md) lists the landmarks.
+**OM** uses the same `A–U–M` sweep (`2.5% → 50% → 97.5%`) wherever Sanskrit `Om` (`ॐ` / `oṃ`) appears—both standalone and opening longer Sanskrit mantras (*oṃ namaḥ śivāya*, *oṃ maṇi padme hūṃ*, *oṃ gaṃ gaṇapataye namaḥ*, *oṃ namo bhagavate vāsudevāya*), flowing continuously into the next syllable with no gap between words. The literal spellings **ओम्**, **ओं** or **/om/** remain available to compare a trajectory starting near `o` (`25%`). [Sound readings](SOUNDS.md) lists the landmarks.
 
 ### The six-syllable test
 
 [Lotsawa House](https://www.lotsawahouse.org/tibetan-masters/mipham/six-syllable-avalokiteshvara) and [Khyentse Vision Project](https://www.khyentsevision.org/static/published-pdfs/D391_Six-Syllable_Mantra_Supplication_Sadhana.pdf#page=8) print the Sanskrit form and a Tibetan practice reading together. [Sanskrit phonetics](https://prakrit.info/vrddhi/grammar/chapter-1/) distinguishes the long rounded o [oː], the short a [ɐ] and the long ā [aː]. A nasal finish may affect the preceding vowel. Our bracketed cues describe one broad reading. Individual speakers and lineages vary.
 
-| Reading | Six syllables | Vowel heights on the full scale |
+| Reading | Six syllables | Syllable nucleus heights on the full scale |
 | --- | --- | --- |
-| [Sanskrit](https://www.ramseykilani.ca/mantras/?view=mani) | oṃ · ma · ṇi · pad · me · hūṃ | 25%, 2.5%, 85%, 2.5%, 70%, 50% |
+| [Sanskrit](https://www.ramseykilani.ca/mantras/?view=mani) | oṃ · ma · ṇi · pad · me · hūṃ | 50% (a→u→m), 2.5%, 85%, 2.5%, 70%, 50% |
 | [Tibetan practice](https://www.ramseykilani.ca/mantras/?view=mani&reading=tibetan) | om · ma · ni · pe · mé · hung | 25%, 2.5%, 85%, 70%, 70%, 50% |
 
-The source establishes the readings. **The percentages are predictions of our rule.** Notice how the front vowels `i` (85%, brow) and `e` (70%, throat) now rise high in the upper body instead of being trapped near the root as in the earlier `(1 − L + P)/2` formula. In Sanskrit, *ma* and *pad* drop back to short open `a` (2.5%) before rising to `e` (70%) in *me*, while Tibetan *pe* lifts directly to `e` (70%) and carries into *mé* (70%), finishing on velar `ṅ` (94%) instead of labial `m` (97.5%).
+The source establishes the readings. **The percentages are predictions of our rule.** Notice how Sanskrit `oṃ` opens through the exact same `a → u → m` sweep as standalone `Om` (compressed into the opening of the continuous wave), while Tibetan *om* starts on rounded `o` (25%). The front vowels `i` (85%, brow) and `e` (70%, throat) rise high in the upper body; in Sanskrit, *ma* and *pad* drop back to short open `a` (2.5%) before rising to `e` (70%) in *me*, while Tibetan *pe* lifts directly to `e` (70%) and carries into *mé* (70%), finishing on velar `ṅ` (94%) instead of labial `m` (97.5%).
 
 ## How other sounds enter the experiment
+
+**Guiding principle — Sanskrit’s own orthogonal math.** Rather than inventing arbitrary geometric rules, the project treats Sanskrit phonology (*Varṇamālā* / *Śikṣā*) as an already-structured orthogonal system: *sthāna* (place), *ābhyantara prayatna* (openness/closure `p`), *anunāsika* (nasal resonance), *ghoṣa* (voicing), *prāṇa* (aspiration), and *mātrā* (duration).
 
 An earlier iteration tried deriving every sound from `(1 − L + P)/2`, which trapped all vowels in the lower half (`2.5%–50%`, putting bright `i` at `12.5%`) and collapsed voiceless stops (`p`) onto closed nasals (`m`) at `97.5%`. In December 2026 we replaced that formula with an explicit **acoustic vocal-tract and Sanskrit chakra-bīja resonance map** anchored on rising AUM (`a = 2.5%`, `o = 25%`, `u = 50%`, `m/ṃ = 97.5%`).
 
@@ -151,19 +166,34 @@ s = clamp(s₀ + ⅛(R − R₀) + 0.04(g − g₀), 0.025, 0.975)
 
 Both the base resonance table and the `±⅛` lip-rounding weight (with `0.5` for lip compression) are explicit hypotheses to test in direct interoceptive practice. A closing hum written as `ṃ` coincides with `m` at `97.5%`. If any family feels consistently higher or lower in practice, those numbers can be adjusted cleanly in one table.
 
-### Natural phonetic pacing (and exact constant speed for AUM)
+### Sanskrit *prayatna* radius modulation
+
+Locking radius to `ρ = 1` everywhere caused brief consonant stops (`p`, `t`, `d`, `k`) and transitions between closed nasals and open vowels to flash full-area circles when crossing 50%. Using Sanskrit’s own orthogonal openness (*ābhyantara prayatna* `p`), nasal resonance (*anunāsika*), and voicing (*ghoṣa*):
+
+```text
+ρ = 1                                         if p ≥ 0.99 (vivṛta vowel) or nasal = 1 (anunāsika)
+ρ = clamp(0.35 + 0.55·p + 0.10·ghoṣa, 0.35, 1) otherwise
+```
+
+- Open vowels (`a, ā, i, u, e, o`) and sustained nasals (`m, ṃ, n, ṅ, ñ, ṇ`) keep full radius `ρ = 1` (leaving standalone AUM completely unchanged).
+- Voiced breath `h` (`0.78`), sibilants `ś/ṣ/s` (`0.68`), semivowels `y/r/l/v` (`0.615`), voiced stops (`0.45`), and unvoiced stops (`0.35`) constrict smoothly in proportion to oral closure without dropping to zero mid-word.
+- **How to challenge it:** If sustained stops or semivowels feel as full-bodied as open vowels, or if sustained low/high vowels (`ā`, `m`) need an area rule independent of `sin(πs)`, revise `prayatnaRadius` in `src/math/ellipse.ts`.
+
+### Smooth wave motion & natural phonetic pacing (exact constant speed for standalone AUM)
 
 Standalone **AUM** (`ॐ`, `AUM`, `Om`, `Ohm`, `a u m`) and its exact time-reverse (`m u a`) retain exact constant angular speed (`s = 1 − t`, `area = sin(πt)`, exact two-term Fourier `½ − ½ e^{2πit}`).
 
-All other unpinned phrases pace themselves by **phonetic duration weights** rather than angular jump distance `|Δs|`, so sustained vowels and closing hums carry the movement while quick stops pass briskly without grabbing half the pass:
+All other unpinned phrases flow continuously as one unbroken wave with no gaps between words:
 
-- Long vowels (`ā, ī, ū, ṝ, ḹ, e, o, ai, au`): weight `2.0`
-- Closing nasal hums (`m, ṃ, ṅ, n, ñ, ṇ` in coda): weight `1.5`
-- Short vowels (`a, i, u, ṛ, ḷ, ê, ô`): weight `1.15`
-- Onset nasals: `0.55` (`0.65` in short 2-phone words like `mu`)
-- Approximants / fricatives / final breath: `0.45–0.55`
-- Stops (`p, b, t, d, k, g, c, j`): `0.25` plain / `0.35` aspirated
-- Silent fade boundaries: `0.45`
+- **Smooth shifted half-sine turns:** Between turning points (where direction reverses, so velocity passes smoothly through zero), `s(t)` follows a quarter-wavelength-shifted half-sine `s_a + (s_b − s_a)·(1 − cos(πu))/2`. Through multi-knot monotonic runs (such as `a → u → m` at the start of a mantra, or `a → ḥ → ś → i`), Fritsch–Butland monotone cubic Hermite tangents pass through every landmark smoothly without pausing, sharpening corners, or overshooting. Because the curve is $C^1$-smooth, high-frequency corner noise disappears from the Fourier spectrum.
+- **Phonetic beat pacing:** Sustained vowels and closing hums carry the rhythm while quick stops pass briskly:
+  - Long vowels (`ā, ī, ū, ṝ, ḹ, e, o, ai, au`): weight `2.0`
+  - Closing nasal hums (`m, ṃ, ṅ, n, ñ, ṇ` in coda): weight `1.5`
+  - Short vowels (`a, i, u, ṛ, ḷ, ê, ô`): weight `1.15`
+  - Onset nasals: `0.55` (`0.65` in short 2-phone words like `mu`)
+  - Approximants / fricatives / final breath: `0.45–0.55`
+  - Stops (`p, b, t, d, k, g, c, j`): `0.25` plain / `0.35` aspirated
+  - Silent fade boundaries: `0.45`
 
 **A moving nucleus.** [Sanskrit ai and au](https://prakrit.info/vrddhi/grammar/chapter-1/) glide continuously inside one syllable from open `a` (2.5%) toward `i` (85%) or `u` (50%), passing the single labeled midpoint (`ai` 44%, `au` 25%) without adding an extra syllable. Because `aiṃ` rises through bright `i` (85%) under phonetic pacing, `aiṃ` and `aim` share the exact same `[m]` crown hum as `aum` while tracing a distinct vowel trajectory and harmonic spectrum.
 

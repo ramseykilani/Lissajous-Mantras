@@ -113,6 +113,84 @@ function transform(samples:readonly Complex[],inverse:boolean):Complex[] {
 export const fourier=(samples:readonly Complex[])=>transform(samples,false);
 export const inverseFourier=(coefficients:readonly Complex[])=>transform(coefficients,true);
 
+export type CarrierSpectrum = {
+  /** Normalized spectral power per height bin h ∈ [0, 1] (length = bins + 1). */
+  power: number[];
+  /** Corresponding normalized body heights h ∈ [0, 1]. */
+  heights: number[];
+  /** Top stationary-phase spectral peaks (height h ∈ [0, 1], relative power ∈ [0, 1]). */
+  peaks: { h: number; strength: number }[];
+  /** Total energy captured inside the carrier band [f0, f1]. */
+  bandEnergy: number;
+};
+
+/** Stationary-phase carrier-wave Fourier transform.
+ * Encodes body height h(t) ∈ [0, 1] as instantaneous carrier frequency
+ * f(h) = f0 + h·(f1 − f0) and area(t) as instantaneous power |A(t)|² = area(t):
+ *   ψ(t) = √area(t) · exp(i · 2π ∫₀ᵗ f(h(τ)) dτ)
+ * The FFT of ψ(t) over [f0, f1] directly decomposes the wave into the body
+ * heights / chakras where the wave dwells and turns around (dh/dt = 0). */
+export function carrierFourier(
+  sample: (t: number) => { focus: number; area: number },
+  count = 1024,
+  f0 = 32,
+  bins = 256,
+): CarrierSpectrum {
+  const f1 = f0 + bins;
+  if (f1 >= count / 2) throw new RangeError("Carrier band must lie below Nyquist.");
+  const dt = 1 / count;
+  const psi: Complex[] = new Array(count);
+  let phase = 0;
+  let prevFreq = f0 + Math.max(0, Math.min(1, sample(0).focus)) * bins;
+  for (let j = 0; j < count; j++) {
+    const t = j * dt;
+    const { focus, area } = sample(t);
+    const h = Math.max(0, Math.min(1, focus));
+    const freq = f0 + h * bins;
+    if (j > 0) phase += tau * 0.5 * (prevFreq + freq) * dt;
+    prevFreq = freq;
+    const amp = Math.sqrt(Math.max(0, area));
+    psi[j] = { re: amp * Math.cos(phase), im: amp * Math.sin(phase) };
+  }
+  const spec = fourier(psi);
+  const raw: number[] = new Array(bins + 1);
+  const heights: number[] = new Array(bins + 1);
+  let maxPower = 0;
+  let bandEnergy = 0;
+  for (let i = 0; i <= bins; i++) {
+    const c = spec[f0 + i];
+    const p = c.re * c.re + c.im * c.im;
+    raw[i] = p;
+    heights[i] = i / bins;
+    bandEnergy += p;
+    if (p > maxPower) maxPower = p;
+  }
+  const power = raw.map(p => (maxPower > 0 ? p / maxPower : 0));
+
+  // Identify prominent local maxima separated by at least 8% of the body axis.
+  const minSep = Math.round(bins * 0.08);
+  const candidates: { idx: number; h: number; strength: number }[] = [];
+  for (let i = 1; i < bins; i++) {
+    if (power[i] >= power[i - 1] && power[i] >= power[i + 1] && power[i] > 0.18) {
+      candidates.push({ idx: i, h: heights[i], strength: power[i] });
+    }
+  }
+  // Include boundary maxima if strong (e.g. Root 0% or Crown 100%)
+  if (power[0] > power[1] && power[0] > 0.18) candidates.push({ idx: 0, h: 0, strength: power[0] });
+  if (power[bins] > power[bins - 1] && power[bins] > 0.18) candidates.push({ idx: bins, h: 1, strength: power[bins] });
+  candidates.sort((a, b) => b.strength - a.strength);
+  const peaks: { h: number; strength: number }[] = [];
+  const picked: number[] = [];
+  for (const c of candidates) {
+    if (picked.every(idx => Math.abs(idx - c.idx) >= minSep)) {
+      picked.push(c.idx);
+      peaks.push({ h: c.h, strength: c.strength });
+      if (peaks.length >= 4) break;
+    }
+  }
+  return { power, heights, peaks, bandEnergy };
+}
+
 export function analyzeField(sample:(t:number)=>{v:number;area:number},count=256) {
   const samples=Array.from({length:count},(_,i)=>encode(sample(i/count)));
   const spectrum=fourier(samples);

@@ -88,8 +88,8 @@ describe("A–U–M as one continuous sweep",()=>{
     const ids=(value:string)=>shape(value).parsed.timed.slice(1,-1).map(p=>p.id);
     for(const text of ["AUM","Om","ohm","ॐ","a u m","ओम्","ओं","oṃ"]) expect(ids(text)).toEqual(["a","u","ma"]);
     expect(ids("/om/")).toEqual(["o","ma"]);
-    expect(ids("Om namaḥ").slice(0,2)).toEqual(["o","anusvara"]);
-    expect(ids("ॐ नमः").slice(0,2)).toEqual(["o","anusvara"]);
+    expect(ids("Om namaḥ").slice(0,3)).toEqual(["a","u","ma"]);
+    expect(ids("ॐ नमः").slice(0,3)).toEqual(["a","u","ma"]);
     expect(ids("aum namaḥ").slice(0,3)).toEqual(["a","u","ma"]);
     expect(ids("som")).toEqual(["sa","o","ma"]);
   });
@@ -101,10 +101,11 @@ describe("Geometry as a testable body hypothesis",()=>{
     for(const point of score.parsed.timed.slice(1,-1)) {
       const f=score.pose(point.t),raw=getTarget(point.id);
       expect(f.focus).toBeCloseTo(verticality(raw),12);
-      const model=ellipseAt(verticality(raw));
+      const radius=raw.p>=.99 || raw.nasal>=.5 ? 1 : Math.max(.35,Math.min(1,.35+.55*raw.p+.10*raw.ghosa));
+      const model=ellipseAt(verticality(raw),radius);
       expect(f.ellipse!.v).toBeCloseTo(model.v,11);
       expect(f.ellipse!.area).toBeCloseTo(model.area,11);
-      expect(f.ax**2+f.ay**2).toBeCloseTo(1,12);
+      expect(f.ax**2+f.ay**2).toBeCloseTo(radius*radius,12);
       expect(point.focus).toBeCloseTo(f.focus,12);
     }
     expect(score.parsed.timed.length).toBe(62);

@@ -34,19 +34,19 @@ describe("A single scale and different spoken readings",()=>{
     expect(perform({...draft("u"),axis:{vertical:.16,horizontal:.92}}).pose(.5).focus).toBeCloseTo(.54);
   });
 
-  it("uses a rounded o, retroflex ṇ, two short a sounds and a long ū in the Sanskrit title",()=>{
-    const sequence=["o","anusvara","ma","a","nna","i","pa","a","da","ma","e","ha","uu","anusvara"];
-    for(const text of ["Om Mani Padme Hum","Oṃ maṇi padme hūṃ","ॐ मणि पद्मे हूं","ॐ मणि पद्मे हूँ",sanskritMani]) {
+  it("uses the unified A–U–M opening, retroflex ṇ, two short a sounds and a long ū in the Sanskrit title",()=>{
+    const sequence=["a","u","ma","ma","a","nna","i","pa","a","da","ma","e","ha","uu","anusvara"];
+    for(const text of ["Om Mani Padme Hum","Oṃ maṇi padme hūṃ","ॐ मणि पद्मे हूं","ॐ मणि पद्मे हूँ","ओं मणि पद्मे हूं",sanskritMani]) {
       const q=score(text);
       expect(q.parsed.unknown).toEqual([]);
       expect(q.parsed.label).toBe(sanskritMani);
       expect(ids(text)).toEqual(sequence);
       expect(q.steps.map(s=>s.syllable.iast)).toEqual(["oṃ","ma","ṇi","pad","me","hūṃ"]);
       expect(q.steps[3].syllable.ids).toEqual(["pa","a","da"]);
-      expect(heights(text)).toEqual([.25,.025,.85,.025,.7,.5]);
+      expect(heights(text)).toEqual([.5,.025,.85,.025,.7,.5]);
     }
     expect(ids("ॐ")).toEqual(["a","u","ma"]);
-    expect(ids("ॐ नमः शिवाय").slice(0,2)).toEqual(["o","anusvara"]);
+    expect(ids("ॐ नमः शिवाय").slice(0,3)).toEqual(["a","u","ma"]);
     expect(ids("om namaḥ śivāya")).toEqual(ids("ओं नमः शिवाय"));
   });
 

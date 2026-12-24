@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeField, decode, encode, fourier, inverseFourier, synthesize, turningPair } from "./fourier";
+import { analyzeField, carrierFourier, decode, encode, fourier, inverseFourier, synthesize, turningPair } from "./fourier";
 import { aspectCoordinate, ellipseAt, fullSweep, passageTimes, sweepThrough } from "./sweep";
 import { defaultDesign } from "../studio/model";
 import { perform, remix } from "../studio/score";
@@ -46,11 +46,14 @@ describe("The trace and its annotations",()=>{
       const probe=sweepThrough([{t:ta,v:a},{t:tb,v:b}]);
       largestError=Math.max(largestError,probe(0).area,probe(1).area,
         Math.abs(probe(ta).v-a),Math.abs(probe(tb).v-b));
-      const start=probe(0).v;
-      const slope=probe(1).v-start;
+      const start=probe(0).v, end=probe(1).v;
+      const dir=Math.sign(end-start);
+      let prev=start;
       for(let j=1;j<64;j++) {
         const t=j/64,frame=probe(t);
-        largestError=Math.max(largestError,Math.abs(frame.v-(start+slope*t)));
+        // Strictly monotone between the two landmarks, never overshooting
+        if(dir!==0) expect((frame.v-prev)*dir).toBeGreaterThanOrEqual(-1e-12);
+        prev=frame.v;
         smallest=Math.min(smallest,frame.area);
       }
     }
@@ -90,10 +93,17 @@ describe("The trace and its annotations",()=>{
     const times=passageTimes(values);
     expect(times[1]).toBe(times[2]);
     const path=sweepThrough(values.map((v,i)=>({v,t:times[i]})));
-    let d=0;
-    for(let j=1;j<=1000;j++) d=Math.max(d,Math.abs(path(j/1000).v-path((j-1)/1000).v));
-    expect(d).toBeCloseTo(1.95/1000,12);
+    // Smooth zero-slope turnaround at the peak (.5) with no overshoot
     expect(path(.5).v).toBeCloseTo(.025,12);
+    expect(Math.abs(path(.5+1e-5).v-path(.5-1e-5).v)/2e-5).toBeLessThan(1e-3);
+    for(let j=1;j<=500;j++) expect(path(j/1000).v).toBeLessThanOrEqual(path((j-1)/1000).v+1e-12);
+    for(let j=501;j<=1000;j++) expect(path(j/1000).v).toBeGreaterThanOrEqual(path((j-1)/1000).v-1e-12);
+    // Exact shifted half-sine between two turning points (zero slope at both ends)
+    const turn=sweepThrough([{t:.1,v:.025},{t:.4,v:.75},{t:.7,v:.025},{t:.9,v:.75}]);
+    for(const u of [.1,.25,.5,.75,.9]) {
+      const t=.4+u*.3;
+      expect(turn(t).v).toBeCloseTo(.75+(.025-.75)*(.5-.5*Math.cos(Math.PI*u)),12);
+    }
     const repeated=study("a ā u ū m ṃ");
     const stops=remix(repeated);
     const reentered=perform({...base,source:"body",stops,axis:descending});
@@ -160,5 +170,27 @@ describe("A Fourier representation in normalized time",()=>{
     }
     expect(()=>fourier([])).toThrow();
     expect(()=>inverseFourier([{re:1,im:0}])).toThrow();
+  });
+
+  it("extracts primary body-height peaks via the stationary-phase carrier-wave FFT",()=>{
+    // A steady vowel at 50% (u) or 85% (i) concentrates its carrier-wave FFT peak at that exact height
+    for (const [text,expected] of [["u",.5],["i",.85]] as const) {
+      const s=perform({...base,source:"text",text,axis:{vertical:0,horizontal:1}});
+      const c=carrierFourier(t=>{const p=s.pose(t);return {focus:p.focus,area:p.ellipse!.area};});
+      expect(c.peaks.length).toBeGreaterThan(0);
+      expect(Math.abs(c.peaks[0].h-expected)).toBeLessThan(.02);
+    }
+    // Standalone rising AUM forms a smooth arch peaking near 50%
+    const aum=perform({...base,source:"text",text:"ॐ",axis:{vertical:0,horizontal:1}});
+    const aumSpec=carrierFourier(t=>{const p=aum.pose(t);return {focus:p.focus,area:p.ellipse!.area};});
+    expect(Math.abs(aumSpec.peaks[0].h-.5)).toBeLessThan(.06);
+    expect(aumSpec.bandEnergy).toBeGreaterThan(.5);
+    // Multi-syllable mantras surface distinct primary height peaks across the body axis
+    for (const mantra of ["Om Namah Shivaya","Om Mani Padme Hum"]) {
+      const m=perform({...base,source:"text",text:mantra,axis:{vertical:0,horizontal:1}});
+      const spec=carrierFourier(t=>{const p=m.pose(t);return {focus:p.focus,area:p.ellipse!.area};});
+      expect(spec.peaks.length).toBeGreaterThanOrEqual(2);
+      expect(spec.bandEnergy).toBeGreaterThan(.1);
+    }
   });
 });

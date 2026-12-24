@@ -20,9 +20,10 @@ export function muPaths(design:Studio["design"],label=compressed.label) {
   const fraction=(height(match)-height(m.t))/(height(a.t)-height(m.t));
   return {aum,mu,fraction,endpoint,
     at(t:number,segment:boolean) {
-      const forward=segment ? part(match,m.t,t) : t;
-      const backward=segment ? part(m.t,match,t) : 1-t;
-      return [aum.pose(forward),mu.pose(segment ? part(start.t,end.t,t) : t),aum.pose(backward)];
+      const muPose=mu.pose(segment ? part(start.t,end.t,t) : t);
+      const backward=segment ? 1-muPose.ellipse!.v : 1-t;
+      const forward=segment ? match+m.t-backward : t;
+      return [aum.pose(forward),muPose,aum.pose(backward)];
     }};
 }
 

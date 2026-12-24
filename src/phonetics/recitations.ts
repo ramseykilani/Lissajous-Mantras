@@ -25,7 +25,8 @@ function part(name:string,ipa:string,cue:string,ending?:"anusvara"|"visarga"):Re
   return {name,ipa,cue,phones,spelling:spell(phones.map(p=>p.id))};
 }
 
-const initialOm=part("oṃ","oːm","Begin on one long rounded o. Close the lips into a hum.","anusvara");
+const initialOm=part("oṃ","ɐum","Open the jaw, round the lips through u and close into m in one movement.");
+const nasalOm=part("oṃ","oːm","Begin on one long rounded o. Close the lips into a hum.","anusvara");
 const shortNa=part("na","n̪ɐ","Touch the teeth with the tongue and release into a short a.");
 const finalMah=part("maḥ","mɐh","Release m into a short a and let a soft breath follow.","visarga");
 const longVa=part("vā","ʋaː","Bring the lower lip near the upper teeth. Open into long ā.");
@@ -36,7 +37,7 @@ const seed=(id:string,label:string,syllable:ReadingPart,ref:SourceKey,aliases:st
   id,label,reading:syllable.name,language:"Sanskrit",parts:[syllable],note,aliases,sources:[ref,"sanskrit","nasal"]
 });
 
-export const sanskritMani="ओं मणि पद्मे हूं";
+export const sanskritMani="ॐ मणि पद्मे हूं";
 export const tibetanMani="ཨོཾ་མ་ཎི་པདྨེ་ཧཱུྂ།";
 export const japaneseMu="無";
 export const aum:Recitation={
@@ -54,7 +55,7 @@ export const sanskrit:Recitation={
     part("pad","pɐd̪","Use the same short a after p, then touch the teeth for d."),
     part("me","meː","Release m into a steady e."),hum,
   ],
-  note:"The o of oṃ is long and rounded. Ma and pad share a short central a. Keep the d before me. "+nasalNote,
+  note:"Oṃ follows the same A–U–M sweep as standalone Om, flowing directly into ma. Ma and pad share a short central a. Keep the d before me. "+nasalNote,
   sources:["mani","tibet","sanskrit","nasal"]
 };
 export const tibetan:Recitation={
@@ -72,27 +73,27 @@ export const tibetan:Recitation={
 };
 
 export const mantras:Recitation[]=[aum,{
-  id:"shiva",label:"ओं नमः शिवाय",reading:"oṃ namaḥ śivāya",language:"Sanskrit",
+  id:"shiva",label:"ॐ नमः शिवाय",reading:"oṃ namaḥ śivāya",language:"Sanskrit",
   parts:[initialOm,shortNa,finalMah,part("śi","ɕi","Lift the front of the tongue for ś and release into i."),longVa,ya],
-  note:"A careful, word-by-word reading keeps a light breath before ś. Connected recitations can merge that breath into the following hiss. The ā in vā is long.",
-  sources:["shiva","sanskrit","sandhi"],aliases:["om namah shivaya","om namaha shivaya","om namah sivaya","om namaḥ śivāya"]
+  note:"Oṃ follows the same A–U–M sweep as standalone Om and flows directly into namaḥ. A careful reading keeps a light breath before ś. The ā in vā is long.",
+  sources:["shiva","sanskrit","sandhi"],aliases:["om namah shivaya","om namaha shivaya","om namah sivaya","om namaḥ śivāya","ओं नमः शिवाय"]
 },{
-  id:"ganapati",label:"ओं गं गणपतये नमः",reading:"oṃ gaṃ gaṇapataye namaḥ",language:"Sanskrit",
-  parts:[part("oṃ","oːŋ","Round o and lift the back of the tongue toward g."),
+  id:"ganapati",label:"ॐ गं गणपतये नमः",reading:"oṃ gaṃ gaṇapataye namaḥ",language:"Sanskrit",
+  parts:[initialOm,
     part("gaṃ","ɡɐŋ","Let the short a turn into ng before the next g."),
     part("ga","ɡɐ","Release g into a short a."),part("ṇa","ɳɐ","Curl back for ṇ then release."),
     part("pa","pɐ","Release the lips into a short a."),part("ta","t̪ɐ","Touch the teeth lightly for t."),
     part("ye","jeː","Glide into a long steady e."),shortNa,finalMah],
-  note:"In this connected reading both nasal marks before g become [ŋ]. The standalone gaṃ uses a closing hum. Keep the retroflex ṇ in gaṇa.",
-  sources:["ganapati","sandhi","sanskrit"],aliases:["om gam ganapataye namah","om gam ganapataye namaha","om gam ganapataye namaḥ","om gaṃ gaṇapataye namaḥ"]
+  note:"Oṃ follows the unified Sanskrit A–U–M sweep, while gaṃ before g assimilates to [ŋ]. Keep the retroflex ṇ in gaṇa.",
+  sources:["ganapati","sandhi","sanskrit"],aliases:["om gam ganapataye namah","om gam ganapataye namaha","om gam ganapataye namaḥ","om gaṃ gaṇapataye namaḥ","ओं गं गणपतये नमः"]
 },sanskrit,tibetan,{
-  id:"vasudeva",label:"ओं नमो भगवते वासुदेवाय",reading:"oṃ namo bhagavate vāsudevāya",language:"Sanskrit",
+  id:"vasudeva",label:"ॐ नमो भगवते वासुदेवाय",reading:"oṃ namo bhagavate vāsudevāya",language:"Sanskrit",
   parts:[initialOm,shortNa,part("mo","moː","Round the lips on the long o."),
     part("bha","bʱɐ","Release b with a breath of voiced air."),part("ga","ɡɐ","Keep the a short."),
     part("va","ʋɐ","Glide from lower lip and upper teeth to short a."),part("te","t̪eː","Use a dental t and long e."),longVa,
     part("su","su","Move from s into a short rounded u."),part("de","d̪eː","Set d at the teeth, then sustain e."),longVa,ya],
-  note:"Use a single breathy bh. The v here is the Sanskrit lip-to-teeth approximant [ʋ]. Both vā syllables in vāsudevāya use long ā.",
-  sources:["vasu","sanskrit"],aliases:["om namo bhagavate vasudevaya","om namo bhagavate vāsudevāya"]
+  note:"Oṃ follows the unified Sanskrit A–U–M sweep. Use a single breathy bh. The v here is the Sanskrit lip-to-teeth approximant [ʋ]. Both vā syllables in vāsudevāya use long ā.",
+  sources:["vasu","sanskrit"],aliases:["om namo bhagavate vasudevaya","om namo bhagavate vāsudevāya","ओं नमो भगवते वासुदेवाय"]
 },{
   id:"soham",label:"सो हं",reading:"so haṃ",language:"Sanskrit",
   parts:[part("so","soː","Release s into a steady rounded o."),part("haṃ","ɦɐm","Breathe out softly through h into short a, then close into a hum.","anusvara")],
@@ -215,7 +216,7 @@ export const parallels:Recitation[]=[aum,{
   note:"A literal o followed by m. Typing Om in Studio also names the complete A–U–M exercise.",
   sources:["sanskrit","mandukya"]
 },{
-  id:"om-nasal",label:"ओं",reading:"oṃ",language:"Sanskrit",parts:[initialOm],
+  id:"om-nasal",label:"ओं",reading:"oṃ",language:"Sanskrit",parts:[nasalOm],
   note:nasalNote,sources:["nasal","sanskrit"],aliases:["oṁ","ओँ"]
 },aiNasal,{
   id:"aim",label:"ऐम्",reading:"aim",language:"Sanskrit comparison",

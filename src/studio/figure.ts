@@ -1,6 +1,7 @@
 import { paper } from "../render/ellipse";
 import { paintArea, pigment } from "./ink";
 import { TAU } from "../math/curve";
+import { analyzeField, encode } from "../math/fourier";
 import { color, project, type View } from "./geometry";
 import type { Performance, Pose } from "./score";
 
@@ -128,9 +129,223 @@ function background(score:Performance, view:View, canvas:Surface, radius:number)
 type Back = ReturnType<typeof background> & {score:Performance; key:string};
 const cache = new WeakMap<Context,Back>();
 
+type FourierView = {
+  samples: {re:number; im:number}[];
+  epicycles: {frequency:number; amplitude:number; phase:number}[];
+  bars: {frequency:number; amplitude:number; phase:number}[];
+  significant: number;
+  exactPair: boolean;
+  maxAmp: number;
+};
+const fourierCache = new WeakMap<Performance,FourierView>();
+
+function getFourier(score:Performance):FourierView {
+  let cached=fourierCache.get(score);
+  if (cached) return cached;
+  const data=analyzeField(t=>score.pose(t).ellipse!,256);
+  const epicycles=data.ranked.filter(p=>p.amplitude>1e-4).slice(0,16);
+  const bars=data.ranked.filter(p=>p.amplitude>1e-3).slice(0,9).sort((a,b)=>a.frequency-b.frequency);
+  const exactPair=data.significant===2 &&
+    Math.hypot(data.spectrum[0].re-.5,data.spectrum[0].im)<1e-12 &&
+    Math.hypot(data.spectrum[1].re+.5,data.spectrum[1].im)<1e-12;
+  const maxAmp=Math.max(.5,...bars.map(b=>b.amplitude));
+  cached={samples:data.samples,epicycles,bars,significant:data.significant,exactPair,maxAmp};
+  fourierCache.set(score,cached);
+  return cached;
+}
+
+/** Synchronized live Frequency view: filled oval on the left, rotating complex
+ * Fourier epicycles z(t) = area·exp(iπ(½−s)) on the right, and harmonic bars
+ * across the bottom. At zero area the oval vanishes and vectors cancel at 0. */
+function drawLiveFourier(ctx:Context,w:number,h:number,score:Performance,f:Pose,solid:boolean,fixedInk=false) {
+  const shape=f.ellipse!;
+  const data=getFourier(score);
+  ctx.save();
+  ctx.clearRect(0,0,w,h);
+  if (solid) {
+    ctx.fillStyle=paper;
+    ctx.fillRect(0,0,w,h);
+  }
+  const compact=w<340 || h<280;
+  const short=h<210;
+  const topH=Math.max(48,short ? h-55 : Math.round(h*.65));
+  const splitX=Math.round(w*.44);
+  const botY=topH+4;
+
+  // Subtle panel dividers
+  ctx.strokeStyle="rgba(101,82,64,.11)";
+  ctx.lineWidth=1;
+  line(ctx,splitX,12,splitX,topH-8);
+  line(ctx,12,botY,w-12,botY);
+
+  // Panel captions
+  ctx.fillStyle="#62574c";
+  ctx.font=`${compact ? 9 : 10}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+  ctx.textBaseline="top";
+  ctx.textAlign="left";
+  ctx.fillText("SHAPE",12,10);
+  ctx.fillText("COMPLEX PHASE z(t)",splitX+12,10);
+
+  // 1. Left panel: live filled oval (strictly zero ink when area === 0)
+  if (shape.area>0 && shape.ax>0 && shape.ay>0) {
+    const ovalR=Math.max(0,Math.min((splitX-22)*.44,(topH-(short ? 20 : 34))*.44));
+    ctx.save();
+    ctx.translate(splitX*.5,topH*(short ? .59 : .53));
+    ctx.beginPath();
+    ctx.ellipse(0,0,ovalR*shape.ax,ovalR*shape.ay,0,0,TAU);
+    ctx.fillStyle=pigment(ctx,ovalR*2,f.focus,fixedInk);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 2. Right panel: complex phase plane + tip-to-tail rotating Fourier vectors
+  const rx0=splitX+10, rx1=w-12, rw=rx1-rx0;
+  const ry0=short ? 22 : 26, ry1=topH-(short ? 4 : 12), rh=ry1-ry0;
+  const ox=rx0+rw*.24, oy=ry0+rh*.5;
+  const planeR=Math.max(12,Math.min((rx1-ox)*.86,rh*.43));
+
+  // Reference axes and half-plane arcs (Re >= 0 holds all modeled shapes)
+  ctx.strokeStyle="rgba(101,82,64,.25)";
+  ctx.lineWidth=1;
+  line(ctx,rx0+4,oy,rx1-2,oy);
+  line(ctx,ox,ry0+2,ox,ry1-2);
+  ctx.beginPath();
+  ctx.arc(ox,oy,planeR,-Math.PI/2,Math.PI/2);
+  ctx.stroke();
+  ctx.save();
+  ctx.setLineDash([2,4]);
+  ctx.beginPath();
+  ctx.arc(ox,oy,planeR*.5,-Math.PI/2,Math.PI/2);
+  ctx.stroke();
+  ctx.restore();
+
+  if (!compact) {
+    ctx.fillStyle="#62574c";
+    ctx.font="9px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign="left";
+    ctx.textBaseline="bottom";
+    ctx.fillText("wide",ox+5,oy-planeR+4);
+    ctx.textBaseline="top";
+    ctx.fillText("tall",ox+5,oy+planeR-4);
+    ctx.textBaseline="middle";
+    ctx.textAlign="right";
+    ctx.fillText("circle",rx1,oy-8);
+  }
+
+  // Complete complex trajectory z(τ)
+  ctx.beginPath();
+  data.samples.forEach((p,i)=>{
+    const x=ox+p.re*planeR, y=oy-p.im*planeR;
+    if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.closePath();
+  ctx.strokeStyle="rgba(49,89,83,.58)";
+  ctx.lineWidth=1.4;
+  ctx.stroke();
+
+  // Tip-to-tail rotating Fourier epicycles at instant f.t
+  let px=0, py=0;
+  for (let i=0;i<data.epicycles.length;i++) {
+    const {frequency,amplitude,phase}=data.epicycles[i];
+    const angle=TAU*frequency*f.t+phase;
+    const nx=px+amplitude*Math.cos(angle), ny=py+amplitude*Math.sin(angle);
+    const sx=ox+px*planeR, sy=oy-py*planeR;
+    const ex=ox+nx*planeR, ey=oy-ny*planeR;
+    const rad=amplitude*planeR;
+    if (frequency!==0 && rad>=2) {
+      ctx.beginPath();
+      ctx.arc(sx,sy,rad,0,TAU);
+      ctx.strokeStyle=i<=1 ? "rgba(175,64,41,.20)" : "rgba(49,89,83,.12)";
+      ctx.lineWidth=1;
+      ctx.stroke();
+    }
+    ctx.strokeStyle=frequency===0 ? "#315953" : i===1 ? "#af4029" : "rgba(175,64,41,.55)";
+    ctx.lineWidth=i<=1 ? 1.8 : 1.1;
+    line(ctx,sx,sy,ex,ey);
+    if (i<=2) disc(ctx,ex,ey,2,frequency===0 ? "#315953" : "#af4029");
+    px=nx; py=ny;
+  }
+
+  // Exact live point z(t)
+  const z=encode(shape);
+  const zx=ox+z.re*planeR, zy=oy-z.im*planeR;
+  if (shape.area>0) {
+    disc(ctx,zx,zy,6.5,"rgba(175,64,41,.28)");
+    disc(ctx,zx,zy,3.5,"#af4029");
+  } else {
+    ctx.beginPath();
+    ctx.arc(ox,oy,4,0,TAU);
+    ctx.strokeStyle="rgba(175,64,41,.65)";
+    ctx.lineWidth=1.2;
+    ctx.stroke();
+  }
+
+  // 3. Bottom strip: harmonic spectrum bars (turns per pass)
+  ctx.fillStyle="#62574c";
+  ctx.font=`${compact ? 9 : 10}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+  ctx.textBaseline="top";
+  ctx.textAlign="left";
+  ctx.fillText(
+    data.exactPair ? (compact ? "2 EXACT TERMS" : "HARMONICS · 2 EXACT TERMS") : `HARMONICS · ${data.significant} ACTIVE`,
+    12,botY+7
+  );
+  ctx.textAlign="right";
+  ctx.fillStyle=data.exactPair ? "rgba(49,89,83,.88)" : "#62574c";
+  ctx.fillText(data.exactPair ? "z(t) = ½ − ½ e^(2πit)" : "turns / pass",w-12,botY+7);
+
+  const bars=data.bars;
+  const barTop=botY+(short ? 22 : compact ? 24 : 28);
+  const barBottom=h-(short ? 14 : compact ? 18 : 22);
+  const barH=Math.max(12,barBottom-barTop);
+  const left=18, right=w-18;
+  const count=Math.max(1,bars.length);
+  const step=(right-left)/count;
+  const barW=Math.min(34,Math.max(8,step*.52));
+
+  // Baseline
+  ctx.strokeStyle="rgba(101,82,64,.14)";
+  ctx.lineWidth=1;
+  line(ctx,left,barBottom,right,barBottom);
+
+  bars.forEach((b,idx)=>{
+    const cx=left+(idx+.5)*step;
+    const bh=Math.max(2,(b.amplitude/data.maxAmp)*barH);
+    const by=barBottom-bh;
+    const fill=b.frequency===0 ? "#315953" : b.frequency===1 ? "#af4029" : "rgba(49,89,83,.62)";
+    ctx.fillStyle=fill;
+    ctx.globalAlpha=.86;
+    ctx.fillRect(cx-barW/2,by,barW,bh);
+    ctx.globalAlpha=1;
+
+    // Live spinning phase indicator right above each bar
+    const pr=compact ? 3.5 : 4.5;
+    const pyPhase=Math.max(barTop-4,by-pr-3);
+    const ang=TAU*b.frequency*f.t+b.phase;
+    ctx.beginPath();
+    ctx.arc(cx,pyPhase,pr,0,TAU);
+    ctx.strokeStyle="rgba(101,82,64,.28)";
+    ctx.lineWidth=1;
+    ctx.stroke();
+    ctx.strokeStyle=fill;
+    ctx.lineWidth=1.3;
+    line(ctx,cx,pyPhase,cx+Math.cos(ang)*pr,pyPhase-Math.sin(ang)*pr);
+
+    // Frequency label (turns / pass)
+    ctx.fillStyle="#332d27";
+    ctx.font=`${compact ? 9 : 10}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+    ctx.textAlign="center";
+    ctx.textBaseline="top";
+    const freqLabel=b.frequency>0 ? "+"+b.frequency : String(b.frequency);
+    ctx.fillText(freqLabel,cx,barBottom+4);
+  });
+
+  ctx.restore();
+}
+
 export function figure(canvas:Surface,score:Performance,f:Pose,view:View,solid=false) {
   const {ctx,w,h,dpr}=canvas;
   if (w<4 || h<4) return;
+  if (f.ellipse && view.lens==="fourier") return drawLiveFourier(ctx,w,h,score,f,solid,view.fixedInk);
   if (f.ellipse && (view.lens==="orbit" || !f.ellipse.area)) return paintArea(ctx,w,h,f.ellipse,f.focus,view.fixedInk,solid);
   const r=Math.min(w,h)*.448;
   const scale=drawingScale(score,view,r);

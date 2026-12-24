@@ -26,15 +26,48 @@ The proposed normalized frequency description runs between 0 and 1. The owner as
 
 AUM opens from no area through something extremely tall and thin, becomes a circle, grows wide and thin, then vanishes. Both apparent lines are limits. The area disappears at the limit. The movement passes continuously through the labels. A quiet interval between complete repetitions gives the person time to follow along.
 
+## Clarified purpose: an external practice & hypothesis map
+
+> “So since the universe is non-dual the way I'm thinking of this is as an external tool to help you with your interoceptive practice. That if my hypothesis is right that this is an accurate map to how things work, but that what I need to do with my interoceptive practice and with other people's interoceptive practice is figure out is this the actual map and what does the actual map look like.”
+
+> “For now this is just a tool to test my hypothesis on other sounds and then I can go practice the other sound and see does what the map is telling me map to what I am feeling. And then if it does then great I can continue to use that map to enhance my practice in the same way that I can look at other maps and help those enhance my practice.”
+
+The instrument works in **two ways**:
+
+1. **An external aid to interoceptive practice.** If the mathematical map is accurate, seeing what the math looks like helps guide and deepen practice alongside the other traditional aspects of a mantra.
+2. **A hypothesis engine for extrapolating to all other sounds.** Interoceptive practice on Om gave the owner a new map of it: the oval → circle → oval. The tool should express that map in multiple mathematical forms—the oval-to-circle-to-oval, a line moving up and down the body, frequency/Fourier views, and any other faithful mathematical forms—and extend it to **all other sounds a person can make**, so practitioners can take those predictions into their body and check whether experience matches the map.
+
+### All aspects of a mantra point to the same thing — and this tool's specific scope
+
+Traditional mantra practice engages every aspect of the mantra together: making/imagining the sound, feeling how it moves through the body, holding the native script or symbol, knowing the words/meaning in your own language, and sitting with the traditional deity image when doing a deity practice. All of these are parallel maps pointing toward the same ineffable experience, and the mathematical/frequency form is the owner’s attempt at the closest objective map currently available.
+
+> “I want this to be a tool specifically to take you from the mantra to the math and then the math to the mantra and the feel in the body. I was describing those other aspects of the mantra visualization practice just so you could understand what I meant by all of those things are different maps. We don't need to include all of the maps in this tool.”
+
+**Scope boundary:** Keep this tool focused specifically on **Mantra ↔ Math ↔ Feel in the body** (sound/script, mathematical forms, and bodily movement). Do **not** expand the app to include English translations or deity imagery—those remain parallel external practice maps outside this tool.
+
+### No in-app phenomenon reporting
+
+> “I don't want people to report the phenomena inside the tool. They'll report it by talking to me and then we will go and change the code or something.”
+
+**Superseding earlier in-app logging proposals:** People should **not** be asked to log or score interoceptive reports inside the website. Testing happens in actual practice—mentally or aloud—and feedback comes through direct conversation with the owner, who then iterates on the model and code. Current Studio removes in-app reporting buttons and flows (*Test without hints*, *Test this path*, *My observations*, post-practice *Record this path*); older comparison editions (`?map=spectrum` and `?map=legacy`) keep their historical behavior untouched.
+
+### Replaying a saved mantra
+
+The owner wants the resonance model to apply to saved Studio compositions, including **Compare saved take**. Keep the saved sounds and evaluate their motion with the current rules. A change in the prediction after a model update is expected. Earlier Studio, Spectrum and Classic remain separate comparisons.
+
+### Rising Om is the settled basis
+
+> “I agree that I don't think we should be trying contrary observations for direction. … Because ancient texts already tell us how Om should feel. And I'm pretty sure that aligns with what I remember feeling. That one does seem correct to me and we can use that as the basis for the rest of the project.”
+
+**Settled foundation:** Rising Om (moving upward along the body through A → U → M as the filled oval opens tall, passes through a circle, widens, and vanishes) aligns with both ancient textual accounts and the owner’s own interoceptive experience. Treat rising Om as the **fixed basis** for the rest of the project rather than spending complexity testing contrary directions for Om. The open empirical question is how to extend that Om map faithfully to **other sounds**, and what mathematical forms best capture what is actually felt in the body.
+
 ## What would count as learning something?
 
-A **target** is where someone wants attention to go. A **prediction** is where the rule says a chosen reading will go. A **report** is what the person actually noticed. Keep all three, including a report of no sensation. A skipped question is a different result again.
+Keep the distinction between what a practitioner **aims** to explore (a target or mantra), what the **mathematical rule predicts**, and what the practitioner **actually feels in practice**.
 
-1. **Mantra → Body.** Choose the spoken reading and rule before revealing their predicted path. Try the phrase mentally or aloud. Record the felt movement, then compare it with the prediction and a simple midpoint guess. Try a second phrase that did not set the rule.
-2. **Body → Mantra.** Start with an ordered path. Show the nearest pronounceable candidates, ties and residual differences. Try one suggestion and take a fresh report. A solver matching its own targets only establishes numerical consistency.
-3. **Challenge the map.** Keep the pronunciation and report fixed when comparing two mathematical rules. Keep the rule fixed when comparing two pronunciations. If a change improves the fit, check a fresh observation before treating that improvement as transferable.
-
-The aim is a reproducible first-person experiment. One person may hear, imagine or feel something different on the next pass. The system should make those differences visible without diagnosing anyone or promising a release.
+1. **Mantra → Body (primary loop).** Enter or select another sound or mantra, inspect what the mathematical map predicts (filled oval, rising/falling body line, and live synchronized complex Fourier/frequency view), then practice it in the body—mentally or aloud—and check whether experience matches the map.
+2. **Body → Mantra (inverse loop).** Start with a felt movement or ordered body path, see what chantable vowels, syllables, or sustained hums the rule predicts would evoke it, then practice that sound in the body to test whether it actually brings attention there.
+3. **Iterate the map through conversation and practice.** When practice reveals a mismatch—or clarifies what the real map looks like for other sounds—discuss what was felt and update the equations and code explicitly, documenting each modeling assumption in [HYPOTHESIS.md](HYPOTHESIS.md).
 
 ## How the earlier requests fit together
 
@@ -44,13 +77,13 @@ The later 0–1 spectrum proposal asked whether one coordinate could relate soun
 
 | Earlier request | What to retain | What changed after review |
 | --- | --- | --- |
-| Bidirectional build spec | Devanagari, IAST and IPA, the articulatory inventory, ordered body points, pronunciation cues, playback, saved comparisons, and both directions of the experiment | The original 45° trace, standalone sine wave and fixed anatomical assignments are historical proposals. Current Studio starts with the reported motion. |
+| Bidirectional build spec | Devanagari, IAST and IPA, the articulatory inventory, ordered body points, pronunciation cues, playback, and both directions (Sound → Body and Body → Sound) | The original 45° trace, standalone sine wave and fixed anatomical assignments are historical proposals. Current Studio starts with the reported motion of Om. |
 | Go deeper while keeping the old tool | Keep Classic, Studio and earlier releases available for comparison. Retain Om, Aum, Aim, Aiṃ, Amen and the other sound comparisons. | An earlier rendering has no special authority. The three supplied screenshots are examples of what went wrong. Their extra loops, diagonal strokes and traced outlines should not guide the default image. |
 | Normalized spectrum and basis engine | A shared 0–1 model, body range, 3 and 7 bands, continuous view, color, and reproducible forward and inverse calculations | The earlier phoneme bands conflict with the later AUM observation. Preserve Spectrum separately. Changing the number of displayed bands must not change a given movement. |
 | Geometry review | A tall opening, a circle, a wide closing and a reversible body prediction | The later clarification replaces visible terminal lines and per-letter timing with an area that vanishes at both ends. It applies to other phrases too. |
-| Frequency clarification | The model must work in the mind, with the guide muted and without a microphone. It must expose the information needed for inversion. | Hertz describes an optional vocal realization. The normalized coordinate and complex Fourier representation are candidate mathematical maps. |
-| Introspective testing | Compare reports with the same rule in both directions. | The first prediction rises for AUM. Keep downward reports, mismatches, equal alternatives and absence of sensation. |
-| Ease of use | A clear first view without a required tutorial. Keep deeper inspection optional. | A new layer of controls is useful only if it helps the person see, try or test something. |
+| Frequency clarification | The model must work in the mind, with the guide muted and without a microphone. It must expose the information needed for inversion. | Hertz describes an optional vocal realization. The normalized coordinate and live synchronized complex Fourier representation are candidate mathematical maps. |
+| In-app introspective logging | Clear predictions you can take directly into mental or voiced interoceptive practice, and rising Om as the fixed basis | **Superseded (Dec 23, 2026):** Removed from current Studio. Practitioners share what they feel directly with the owner to guide code and model updates. Do not spend complexity testing contrary directions for Om. |
+| Ease of use | A clear first view without a required tutorial. Keep deeper inspection optional. | A new layer of controls is useful only if it helps the person move between mantra, math and bodily feel. |
 
 ## OM, direction and different ways of marking the same movement
 
@@ -60,15 +93,15 @@ The original request for **one flat fill** was about preserving the area. A shad
 
 The owner asked whether the two Fourier components themselves could be O and M. Treat this as a question to test. In the current encoding the fixed and rotating terms both contribute throughout. O and M can instead identify two timed observations of the sum. They recover the whole curve if we already know the two frequencies and retain magnitude and phase. Record those assumptions so a later representation can challenge them.
 
-**Current decision.** AUM rises. The earlier downward and belly-to-head defaults are superseded. This is the working hypothesis, and the mathematics cannot settle it alone. Keep reports that disagree. Use the entire normalized body scale by default. A narrower projection of 16–92% accidentally kept every phrase between the sacral and brow regions. A shorter range remains an explicit experiment. Do not stretch each word to fill the available range.
+**Settled basis.** Rising AUM is the fixed anchor for the project, grounded in both ancient texts and the owner’s interoceptive experience. The earlier downward and belly-to-head defaults are superseded. Use the entire normalized body scale by default. A narrower projection of 16–92% accidentally kept every phrase between the sacral and brow regions. A shorter range remains an explicit experiment. Do not stretch each word to fill the available range.
 
-**Treat a reading as data.** A standalone AUM exercise and the O of a longer recitation serve different purposes. The O in *oṃ* is distinct from the short a in *maṇi*. Offer both the Sanskrit *oṃ maṇi padme hūṃ* and the Tibetan practice reading *om mani pemé hung*. Derive shapes from the sounded sequence through the Sanskrit inventory. Preserve native spelling, IPA cues and any limits of a proxy. Do the same for Japanese 無 and short मु. English spelling may identify the title, but never supplies the pronunciation model.
+**Treat a reading as data.** A standalone AUM exercise and the O of a longer recitation serve different purposes. The O in *oṃ* is distinct from the short a in *maṇi*. Offer both the Sanskrit *oṃ maṇi padme hūṃ* and the Tibetan practice reading *om mani pemé hung*. Derive shapes from the sounded sequence through the acoustic-resonance and Sanskrit chakra-bīja inventory. Preserve native spelling, IPA cues and any limits of a proxy. Do the same for Japanese 無 and short मु, chakra bījas (*laṃ, vaṃ, raṃ, yaṃ, haṃ*), and *so haṃ*. Everyday phonetic Latin spelling (such as `sh`, `aa`, `ee`, `oo`, final `ng`, `w`) is supported alongside Devanagari, IAST, and IPA.
 
-**Keep pronunciation testable.** The owner asked for lip rounding in the math and an audit of every existing reading. Preserve the source language, the selected recitation and its translation into base gestures. Follow the actual pronunciation when spelling and recitation differ. The [catalogue](PRONUNCIATION.md) links the evidence. The relative rounding weight and the treatment of compression are implementation hypotheses. Allow a recorded observation to favor the simpler baseline. Neither result establishes which pronunciation is correct.
+**Keep pronunciation testable.** The owner asked for lip rounding in the math and an audit of every existing reading. Preserve the source language, the selected recitation and its translation into base gestures. Follow the actual pronunciation when spelling and recitation differ. The [catalogue](PRONUNCIATION.md) links the evidence. The acoustic lip-rounding direction (rounding lowers body height / unrounding raises height) and the compression midpoint are implementation hypotheses to test in practice.
 
 **The rest belongs between repetitions.** Give the listener one second by default at the end of the whole selection. Changing the rest must leave the continuous path, spectrum, letter times and ratings inside a pass unchanged.
 
-**Keep time and sound separate.** In the chanting guide a timestamp marks an instant on the animation. It does not prescribe the natural duration of a syllable. A non-syllabic glide stays with its vowel. Lexical stress, tone and vowel length belong to the selected reading even when this version of the height rule ignores them.
+**Natural phonetic pacing beyond standalone Om.** Standalone AUM (and its exact time-reverse M–U–A) preserves exact constant angular speed (`s = 1 − t`, `area = sin(πt)`). Other phrases use phonetic beat pacing so sustained long vowels and closing hums carry the rhythm while quick stops pass briskly. A non-syllabic glide stays with its vowel. Lexical stress and tone belong to the selected reading without altering body height.
 
 The owner also asked about seven chakras, three Daoist fields, other traditions, and what lies outside the outer markers. Keep the guides separate from the movement. Compare their named regions side by side, preserve the unbinned view and explain where the drawing ends. Avoid inferring unseen centers from an artifact of binning. The suggestion that Zen Mu nearly reverses Om deserves a direct comparison with a time-reversed sweep, including a clear account of where the approximation stops.
 
@@ -80,7 +113,7 @@ The owner asked for a quieter visual experience, rejected the teal palette, grad
 
 > “I feel like these could all be one view because even when you're meditating you do want to see all these things at the same time.”
 
-The owner liked the ink landscape and seated drawing. Meditate, Body map and Explore split one movement across three screens. Show the shape, predicted body height, pronunciation cue and timeline together in Studio and during practice. Details can reveal additional controls in place. Keep the name beside the person, with one moving marker. A landmark name can change without the point snapping to that landmark. Numbered targets belong to the body editor. A test without hints must still withhold predictions until the person has made a report.
+The owner liked the ink landscape and seated drawing. Meditate, Body map and Explore split one movement across three screens. Show the shape, predicted body height, pronunciation cue and timeline together in Studio and during practice. Details can reveal additional controls in place. Keep the name beside the person, with one moving marker. A landmark name can change without the point snapping to that landmark. Numbered targets belong to the body editor.
 
 The owner also asked for variation within the solid color and ruled out a glossy gradient. Keep the fibers and pools of ink still as the ellipse changes shape. The texture conveys no additional quantity. Keep the interior filled and both zero-area endpoints clear. The landscape remains optional.
 
@@ -103,14 +136,13 @@ Each live example has a corresponding check in this repository. Use [the local t
 | Follow one pass | The drawing, point, cue and plot share one instant. Changing notation leaves the path intact. Texture stays fixed within the moving oval and its coverage matches a plain fill. | `tests/studio.html` and the [Studio walkthrough](STUDIO.md#find-your-way-around-studio) |
 | Follow color by height | At U the rising plot, body marker and textured wash meet at 0.500 and 586.6 THz. Heart samples 0.540 and 602.8 THz. Changing the guide preserves both readings. A partial reversal retraces the same hues. | `src/studio/light.test.ts`, `tests/studio.html`, [light ruler](STUDIO.md#visible-light) |
 | [Hide the letters](https://www.ramseykilani.ca/mantras/?view=sweep) | AUM, OM labels and no labels follow one path. No extra pause at the circle or a letter. Both endpoints have zero ink, including the outline, trace and guide dot. | `src/math/sweep.test.ts`, `tests/studio.html` |
-| [Reconstruct the movement](https://www.ramseykilani.ca/mantras/?labels=om&view=fourier) | Two timed complex samples recover the full sweep given its two frequencies. Removing phase changes it. Literal ओम् is a counterexample to a universal two-term rule. | `src/math/sweep.test.ts`, `src/studio/centers.test.ts` |
-| [Switch the body guide](https://www.ramseykilani.ca/mantras/?view=maps) | An overlay changes labels and groupings only. On the full rising scale A, U and M land at 2.5%, 50% and 97.5%. The outer limits remain silent. | `src/studio/centers.test.ts`, `src/studio/ellipse.test.ts`, `tests/studio.html` |
-| [Compare Sanskrit and Tibetan](https://www.ramseykilani.ca/mantras/?view=mani) | Both readings begin with o. The Sanskrit a in ma recurs in pad. The Tibetan practice reading uses pe. Pasting a guide’s IPA preserves its syllables and motion. | `src/studio/recitations.test.ts`, `src/studio/pronunciation.test.ts` |
-| [Compare Aum and Aiṃ](https://www.ramseykilani.ca/mantras/?pair=aum,ai-nasal) | The selected closing hum is the same. Different vowel landmarks give the same full movement at constant angular speed. A consistent felt difference would challenge this rule. | `src/phonetics/comparisons.test.ts`, `src/studio/pronunciation.test.ts` |
-| [Vary the lips on Mu](https://www.ramseykilani.ca/mantras/?view=mu) | The compressed, unrounded and rounded vowels predict different fractions of the reversed AUM span. None takes the whole return trip. | `src/studio/pronunciation.test.ts`, `tests/studio.html` |
-| [Try the inverse](https://www.ramseykilani.ca/mantras/?mode=body) | A suggestion can miss the target or tie another suggestion. Its spelling must reproduce its predicted positions. Keep a fresh felt report separate. | `src/studio/ellipse.test.ts`, `src/studio/pronunciation.test.ts` |
-| [Test without hints](https://www.ramseykilani.ca/mantras/?view=test) | Hide predictions until comparison. One drawing counts as one observation. Keep drawings, individual marks and old rule versions distinguishable. | `src/studio/trace.test.ts`, `src/studio/pronunciation.test.ts` |
-| [Repeat a selection](https://www.ramseykilani.ca/mantras/) | The optional rest separates whole passes, including solo repetitions. It leaves the path and timing within a pass unchanged. | `src/studio/audio.test.ts`, `tests/studio.html` |
+| [Live Frequency & Fourier view](https://www.ramseykilani.ca/mantras/?lens=fourier) | The filled oval, rotating complex phase vectors and harmonic spectrum move in real time together. Two timed complex samples recover the full AUM sweep given its two frequencies. Removing phase changes it. | `src/math/sweep.test.ts`, `src/studio/centers.test.ts`, `tests/studio.html` |
+| [Switch the body guide](https://www.ramseykilani.ca/mantras/?view=maps) | An overlay changes labels and groupings only. On the full rising scale A, U and M land at 2.5%, 50% and 97.5%, vowels rise from `a` (2.5%) to `i` (85%), and chakra bījas ascend `la → va → ra → ya → ha`. The outer limits remain silent. | `src/studio/centers.test.ts`, `src/studio/ellipse.test.ts` |
+| [Compare Sanskrit and Tibetan](https://www.ramseykilani.ca/mantras/?view=mani) | Both readings begin with o. The Sanskrit a in ma recurs in pad. `i` rises to 85% and `e` to 70%. The Tibetan practice reading uses pe. Pasting a guide’s IPA preserves its syllables and motion. | `src/studio/recitations.test.ts`, `src/studio/pronunciation.test.ts` |
+| [Compare Aum and Aiṃ](https://www.ramseykilani.ca/mantras/?pair=aum,ai-nasal) | Both close with the same `[m]` crown hum (97.5%), while `aiṃ` glides through high `i` (85%) with phonetic pacing that differs from AUM. | `src/phonetics/comparisons.test.ts`, `src/studio/pronunciation.test.ts` |
+| [Vary the lips on Mu](https://www.ramseykilani.ca/mantras/?view=mu) | Rounding lowers height and unrounding raises height. Rounded `[mu]` reaches the 50% circle, compressed `[mɯᵝ]` reaches 56.25%, and unrounded `[mɯ]` reaches 62.5%. None takes the whole return trip. | `src/studio/pronunciation.test.ts`, `tests/studio.html` |
+| [Try the inverse](https://www.ramseykilani.ca/mantras/?mode=body) | Suggestions across 0–100% are chantable vowels, syllables or sustained hums (never unpronounceable bare stops). Every spelling reproduces its predicted positions. A suggestion can miss or tie another suggestion. | `src/studio/ellipse.test.ts`, `src/studio/pronunciation.test.ts` |
+| [Repeat a selection](https://www.ramseykilani.ca/mantras/) | The optional rest separates whole passes, including solo repetitions. It leaves the path and timing within a pass unchanged. Optional pitch glide rises with AUM and stays invariant to body range settings. | `src/studio/audio.test.ts`, `src/math/sweep.test.ts`, `tests/studio.html` |
 
 The [equations and experiment design](HYPOTHESIS.md) document the replaceable choices. Examples include the 2.5% inset, constant angular speed, equal vowel openness, lip weight, radius convention, complex encoding, finite sampling, interpolation and body limits. None was directly measured.
 

@@ -130,6 +130,9 @@
         "Visible tonal variation within the opaque vermilion wash in "+lens);
       check(bounds(1).mass===0 && bounds(0).mass===0,"No trace survives either limit in "+lens);
     }
+    view.lens="fourier";
+    check(bounds(.5).mass>1000,"Live Frequency lens renders oval, complex phase and harmonics");
+    view.lens="orbit";
     const heights=Array.from({length:601},(_,i)=>score.pose(i/600).ellipse.v);
     check(heights.every((p,i)=>i===0 || Math.abs(heights[i-1]-p-1/600)<1e-11),
       "Uniform motion over 600 intervals, including all three letters");
@@ -143,6 +146,22 @@
     }
     const dye=y=>lightAt(y).color.slice(1).match(/../g).map(x=>parseInt(x,16));
     const closeRGB=(a,b,tolerance)=>a.every((n,i)=>Math.abs(n-b[i])<=tolerance);
+    // Sample only the oval in the left panel. The phase diagram and harmonic
+    // bars in Frequency can remain visible when the oval is silent.
+    view.lens="fourier";
+    const ovalSample=t=>{
+      bounds(t,rise);
+      return ctx.getImageData(w*.22-16,h*.345-16,32,32).data;
+    };
+    check([.2,.5,.8].every(t=>closeRGB(mean(ovalSample(t)),dye(t),28)),
+      "Frequency uses the same height colors as Area");
+    view.fixedInk=true;
+    const [red,green,blue]=mean(ovalSample(.5));
+    check(red>green+40 && red>blue+30,"Frequency honors the fixed vermilion wash");
+    check([0,1].every(t=>ovalSample(t).every(value=>value===0)),
+      "Frequency leaves the oval empty at both silent limits");
+    view.fixedInk=false;
+    view.lens="orbit";
     check([.2,.31,.5,.62,.8].every(t=>{
       bounds(t,rise);
       return closeRGB(mean(ctx.getImageData(w/2-32,h/2-32,64,64).data),dye(t),28);
@@ -346,9 +365,9 @@
       return bounds(word.parsed.timed[2].t,word);
     });
     const [rounded,compressed,relaxed]=vowels;
-    check(Math.abs(rounded.height-rounded.width)<3 && compressed.height>compressed.width &&
-      relaxed.height/relaxed.width>compressed.height/compressed.width && vowels.every(p=>p.center && p.across===1 && p.down===1),
-      "Three lip settings give a circle and two successively taller filled ovals at the vowel in Mu");
+    check(Math.abs(rounded.height-rounded.width)<3 && compressed.width>compressed.height &&
+      relaxed.width/relaxed.height>compressed.width/compressed.height && vowels.every(p=>p.center && p.across===1 && p.down===1),
+      "Three lip settings give a circle and two successively wider filled ovals at the vowel in Mu");
     const guide=document.createElement("div");
     for(const r of catalogue) {
       const word=read(r.label);
@@ -356,7 +375,7 @@
       const rows=Array.from(guide.querySelectorAll("tbody tr"));
       const cues=word.parsed.timed.slice(1,-1);
       if(rows.length!==cues.length || rows.some((row,i)=>row.cells[0].textContent!==cues[i].phone ||
-          Math.abs(Number(row.cells[3].textContent)+cues[i].focus-1)>1e-12) ||
+          Math.abs(Number(row.cells[3].textContent)+cues[i].focus-1)>1e-4) ||
           guide.querySelectorAll("a.citation[href^='https://']").length!==r.sources.length)
         throw new Error("Pronunciation guide mismatch for "+r.id);
     }

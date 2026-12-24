@@ -1,7 +1,6 @@
 import { button, download, el, input, pressed } from "../dom";
 import { echoSample, summarizeEcho, type EchoSample } from "./echo";
 import { audioFile, filename } from "./exports";
-import { observe } from "./observe";
 import { describeSound, passageLabel, sweepTrack } from "./strip";
 import { Spine } from "./body";
 import { showLight } from "./light";
@@ -131,8 +130,8 @@ function session(app:Studio,settings:Session) {
     </div>
     <div id="outcome" class="stack" hidden>
       <p id="result"></p><button id="use-echo" hidden>Compose from my pitch</button>
-      <h3>${score.parsed.axis ? "What did you feel?" : "Log how a syllable felt"}</h3>
-      <div class="step-picks" id="felt">${score.parsed.axis ? "<button>Record this path</button>" : score.steps.map(({syllable:s},i)=>`<button>${i+1} · ${esc(s.iast)}</button>`).join("")}</div>
+      ${score.parsed.axis ? "" : `<h3>Log how a syllable felt</h3>
+      <div class="step-picks" id="felt">${score.steps.map(({syllable:s},i)=>`<button>${i+1} · ${esc(s.iast)}</button>`).join("")}</div>`}
     </div>
     <div class="row session-actions"><button id="session-back">Settings</button>
       <button class="accent" id="session-pause" disabled>Preparing…</button>
@@ -289,7 +288,7 @@ function session(app:Studio,settings:Session) {
       animate();
     }
   };
-  el("felt").querySelectorAll("button").forEach((b,i)=>b.onclick=()=>app.design.axis ? observe(app) : reflect(app,i));
+  if (!score.parsed.axis) el("felt").querySelectorAll("button").forEach((b,i)=>b.onclick=()=>reflect(app,i));
   player.load(score,sound,seq);
   player.onerror=message=>{toast(message);begin();};
   player.onready=begin;

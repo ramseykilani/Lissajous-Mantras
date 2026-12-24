@@ -117,6 +117,7 @@
   #stage.details .sights {width:var(--detail-width)}
   #stage.details .view-bar {grid-area:1/1;display:flex;justify-content:center;align-self:center;min-height:36px;padding:0}
   .view-bar #lenses {margin:0}
+  #lenses button {flex:0 0 auto;padding-inline:9px}
   .view-bar .inline:empty {display:none}
   #lenses button,.score-tabs button,#graph-mode button {font-size:13px}
   .details .caption,.details #body-now {min-height:29px;font-size:19px;flex-direction:row;gap:8px}
@@ -221,6 +222,10 @@
 @container instrument (width < 680px) {
   .shape-mode:not(.editing-path) {
     .sights {grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,.83fr) auto auto auto minmax(0,1fr) auto auto auto}
+    /* Leave space for the two plots and their harmonic bars on a phone. */
+    #stage:has([data-lens=fourier][aria-pressed=true]) .sights {
+      grid-template-rows:auto minmax(156px,1fr) auto auto auto minmax(134px,.9fr) auto auto auto;
+    }
     #spine {grid-area:6/1;max-width:480px;justify-self:center}
     #body-now {grid-area:7/1}
     #body-action {grid-area:9/1;font-size:12px}

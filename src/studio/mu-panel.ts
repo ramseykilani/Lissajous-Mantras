@@ -72,8 +72,8 @@ export function compareMu(app:Studio) {
     <p id="mu-note"></p>
     <div class="row mu-actions"><button class="accent" id="mu-open">Try this reading</button><button id="mu-reverse">Open M → U → A</button></div>
     <details><summary>How rounding changes the prediction ${icon("down")}</summary>
-      <p>Japanese speakers vary. This experiment gives unrounded [ɯ] a value of 0, compressed [ɯᵝ] a trial value of ½ and rounded [u] a value of 1. Compression is a different gesture. The midpoint is an assumption you can test.</p>
-      <p>We start with the Sanskrit u at s = 0.5. Removing the rounding raises s by 0.125, which lowers the predicted position on the body. None of these vowels reaches O at s = 0.75 or completes the reverse sweep.</p>
+      <p>Japanese speakers vary. This experiment gives unrounded [ɯ] a value of 0, compressed [ɯᵝ] a trial value of ½ and rounded [u] a value of 1. Compression is a different gesture. The midpoint is an assumption you can test in practice.</p>
+      <p>Rounding lengthens the vocal tract and lowers resonance; unrounding shortens it and raises resonance. Starting from Sanskrit rounded [u] at the 50% circle (s = 0.5), relaxing the lips lowers s by 0.125 and raises the predicted height to 62.5%, while light compression sits halfway at 56.25%. Rounded [u] reaches farthest back toward A.</p>
       <p>Matching the shared span aligns only the common positions between m and the selected vowel. The chart omits both fades to silence.</p>
       <p>${source("zen")} · ${source("vowel")}</p>
     </details>
@@ -104,8 +104,8 @@ export function compareMu(app:Studio) {
     el("mu-units").textContent=body ? "Base 0% · Crown 100%" : "Wide 0 · Tall 1";
     el("mu-scale").textContent=segment ? "Between landmarks" : "One pass";
     el("mu-note").textContent=segment ?
-      "Gold and the dotted line coincide on the shared span when both travel it in the same time." :
-      "Gold follows Mu. The dotted line reverses Aum. "+(s===.5 ? "Mu reaches the circle and fades." : "Mu crosses the circle into a tall oval, then fades.");
+      "The brown Mu line and the dotted reverse line coincide when they cover the shared span in the same time." :
+      "The brown line follows Mu. The dotted line reverses Aum. "+(s===.5 ? "Mu reaches the circle and fades." : "Mu stays above the circle as a wide oval, then fades.");
     clock.inspect(time);
   };
   button("mu-position").onclick=()=>{body=false;refresh();};

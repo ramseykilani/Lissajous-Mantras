@@ -12,15 +12,15 @@ Studio starts with the [A–U–M hypothesis](HYPOTHESIS.md). Letters mark posit
 | The same sweep with OM labels | o · m | Same path, two marked moments | 25% → 97.5% |
 | ओम् or `/om/` | o · m | Tall oval, wide oval | 25% → 97.5% |
 | ओं or `oṃ` | o · ṃ | Tall oval, wide oval | 25% → 97.5% |
-| ऐं or `aiṃ` | ai · ṃ | Tall oval, wide oval | 6.25% → 97.5% |
-| ऐम् or `aim` | ai · m | Tall oval, wide oval | 6.25% → 97.5% |
-| World Mu · 無 [mɯᵝ] | m · compressed u | Wide oval through the circle into a tall oval | 97.5% → 43.75% |
-| Unrounded [mɯ] | m · unrounded u | Extends farther past the circle | 97.5% → 37.5% |
+| ऐं or `aiṃ` | ai · ṃ | Tall oval gliding through wide oval | 44% (glides 2.5% → 85%) → 97.5% |
+| ऐम् or `aim` | ai · m | Tall oval gliding through wide oval | 44% (glides 2.5% → 85%) → 97.5% |
+| World Mu · 無 [mɯᵝ] | m · compressed u | Wide oval stepping down above the circle | 97.5% → 56.25% |
+| Unrounded [mɯ] | m · unrounded u | Stays higher above the circle | 97.5% → 62.5% |
 | Rounded मु [mu] | m · u | Wide oval to circle | 97.5% → 50% |
 
-The figures show the positions of landmarks, excluding the silent limits. **OM** labels O at a quarter of the full sweep. In the literal reading ओम् the voice starts near O and the modeled trajectory covers a shorter interval. [Match Mu and reversed Aum](https://www.ramseykilani.ca/mantras/?view=mu) to inspect their overlap. The [working hypothesis](HYPOTHESIS.md) explains the phonetic approximation.
+The figures show the positions of landmarks, excluding the silent limits. **OM** labels O at a quarter of the full sweep. In the literal reading ओम् the voice starts near O and the modeled trajectory covers a shorter interval. [Match Mu and reversed Aum](https://www.ramseykilani.ca/mantras/?view=mu) to inspect their overlap. The [working hypothesis](HYPOTHESIS.md) explains the acoustic resonance and lip-rounding model.
 
-The table gives **marker positions**. The Sanskrit diphthong ai also moves from an open a at 2.5% toward i at 12.5%. Its single intermediate marker is at 6.25%. A closing m follows. With a fixed angular speed [the full Aim and Aiṃ sweeps coincide with AUM](https://www.ramseykilani.ca/mantras/?pair=aum,ai-nasal). That is a test of what this model loses when it reduces different gestures to the same movement.
+The table gives **marker positions**. The Sanskrit diphthong `ai` glides from open `a` at 2.5% up to bright `i` at 85%, with its single intermediate marker at 44%, followed by the closing `[m]` hum at 97.5%. Because standalone AUM preserves constant speed while other phrases use phonetic beat pacing, [Aum and Aiṃ](https://www.ramseykilani.ca/mantras/?pair=aum,ai-nasal) share the same closing `[m]` hum at the crown while tracing distinct vowel heights and timings.
 
 The [complete pronunciation audit](PRONUNCIATION.md) covers all four tabs. Compare the [English Amen variants](https://www.ramseykilani.ca/mantras/?mantra=Amen&set=om) or the [Mu lip gestures](https://www.ramseykilani.ca/mantras/?mantra=Mu&set=world).
 

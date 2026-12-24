@@ -56,8 +56,8 @@ describe("An unprompted drawing and its prediction",()=>{
     expect(a).not.toHaveProperty("reverse");
     expect(a.middle).toBeCloseTo(.25,12);
     expect(traceStats({...run,axis:flipAxis(run.axis)}).current).toBeCloseTo(.5,12);
-    const extra=perform({...design,text:"a ā i o u ū m"});
-    expect(traceStats({...newRun(extra),trace:stroke}).current).toBeLessThan(1e-12);
+    const omVariant=perform({...design,text:"Om"});
+    expect(traceStats({...newRun(omVariant),trace:stroke}).current).toBeLessThan(1e-12);
     const stops=traceStops(run);
     expect(stops).toHaveLength(2);
     expect(stops[0].y).toBe(1);

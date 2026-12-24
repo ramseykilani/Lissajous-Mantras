@@ -71,6 +71,8 @@ export function parseMantra(input: string): ParsedMantra {
         timed[i]!.target.ghosa = neighbor.target.ghosa;
         timed[i]!.target.rounding=neighbor.target.rounding;
         timed[i]!.target.referenceRounding=neighbor.target.referenceRounding;
+        timed[i]!.target.baseS=neighbor.target.baseS;
+        timed[i]!.target.baseGhosa=neighbor.target.baseGhosa;
         timed[i]!.target.p = 0;
         timed[i]!.target.E = 0;
       }

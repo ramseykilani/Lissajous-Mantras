@@ -32,17 +32,26 @@ export const audibleLimit = margin;
 export const isAxis = (a:BodyAxis) => !!a && [a.vertical,a.horizontal].every(n=>Number.isFinite(n)&&n>=0&&n<=1)
   && Math.abs(a.vertical-a.horizontal)>=minimumSpan-1e-10;
 
-// Rounding is relative to the gesture already encoded by a Sanskrit place.
-// A full contrast moves one of the four equal place intervals. The sign and
-// size are a testable modeling choice. A, U and M keep the original anchors.
-type Gesture = Pick<ArticulationTarget,"s"|"p"|"rounding"|"referenceRounding">;
+// Acoustic lip-rounding contrast: protruding/rounding the lips lengthens
+// the vocal tract and lowers resonance (higher s, lower body height);
+// unrounding/spreading shortens it and raises resonance (lower s, higher height).
+// A full rounding contrast shifts s by ±0.125 (±12.5% body height); lip
+// compression (R = 0.5) sits halfway (±6.25%). A, O, U and M stay anchored.
+type Gesture = Pick<ArticulationTarget,"s"|"p"|"rounding"|"referenceRounding"|"baseS"|"ghosa"|"baseGhosa">;
 export const roundingWeight = 1/4;
 export function lipAdjustment({referenceRounding=0,rounding=referenceRounding}:Gesture) {
   return roundingWeight * (unit(rounding) - unit(referenceRounding));
 }
 export function verticality(gesture:Gesture) {
-  const value = (1 - unit(gesture.s) + unit(gesture.p) - lipAdjustment(gesture)) / 2;
-  return Math.max(audibleLimit, Math.min(1-audibleLimit,value));
+  const lipShift = lipAdjustment(gesture) / 2;
+  const voiceShift = gesture.baseGhosa !== undefined && gesture.ghosa !== undefined
+    ? 0.04 * (unit(gesture.ghosa) - unit(gesture.baseGhosa))
+    : 0;
+  const base = gesture.baseS !== undefined
+    ? gesture.baseS
+    : (1 - unit(gesture.s) + unit(gesture.p)) / 2;
+  const value = base + lipShift + voiceShift;
+  return Math.max(audibleLimit, Math.min(1-audibleLimit, value));
 }
 
 export function bodyAt(v:number, axis:BodyAxis) {
@@ -110,17 +119,55 @@ export function trajectoryVisits(parsed:ParsedMantra) {
   return articulationPath(parsed.timed.slice(1,-1).map(p=>({id:p.id,v:verticality(p.target),t:p.t})));
 }
 
-/** A stop placed by the user has its own clock, fitted later in the score. */
+const longSweepVowels = new Set(["aa","ii","uu","rii","lii","e","o","ai","au"]);
+function isPureAumSweep(points:ParsedMantra["timed"]) {
+  if (points.length !== 5) return false;
+  const ids = points.slice(1,-1).map(p=>p.id).join(" ");
+  return (ids === "a u ma" || ids === "ma u a") &&
+    points.every(p=>p.target.rounding===p.target.referenceRounding);
+}
+
+/** Natural chanted/imagined duration weights for landmarks beyond standalone AUM.
+ * Sustained vowels and closing hums carry the rhythm; brief stops stay quick. */
+function sweepBeats(points:ParsedMantra["timed"], i:number) {
+  const pt = points[i];
+  if (pt.id === "silence") return 0.45;
+  const t = pt.target;
+  if (t.p === 1) return longSweepVowels.has(pt.id) ? 2.0 : 1.15;
+  if (t.nasal) {
+    const next = points[i+1];
+    const followedByVowel = next && next.id !== "silence" && next.target.p === 1;
+    return followedByVowel ? (points.length === 4 ? 0.65 : 0.55) : 1.5;
+  }
+  if (t.p === 0) return t.prana > 0.5 ? 0.35 : 0.25;
+  const next = points[i+1];
+  const isFinal = !next || next.id === "silence";
+  return isFinal || t.prana > 0.5 ? 0.55 : 0.45;
+}
+
+/** A stop placed by the user has its own clock, fitted later in the score.
+ * Standalone AUM (and its exact time-reverse M-U-A) preserves constant-speed
+ * fullSweep timing; all other phrases follow natural phonetic beat pacing. */
 export function setEllipseTiming(parsed:ParsedMantra,axis:BodyAxis,pinned=false) {
   if (!isAxis(axis)) throw new RangeError("Invalid body axis");
   parsed.axis=axis;
   const points=parsed.timed;
   if(pinned) points.forEach((p,i)=>p.t=i/(points.length-1));
-  else {
+  else if(isPureAumSweep(points)) {
     const motion=articulationPath(points.slice(1,-1).map(p=>({id:p.id,v:verticality(p.target)})));
     points[0].t=0;
     for(const p of motion) if(p.index!==undefined) points[p.index+1].t=p.t;
     points.at(-1)!.t=1;
+  } else {
+    const weights = points.map((_,i)=>sweepBeats(points,i));
+    let total = 0;
+    points[0].t = 0;
+    for(let i=1;i<points.length;i++) {
+      total += (weights[i-1] + weights[i]) / 2;
+      points[i].t = total;
+    }
+    for(let i=1;i<points.length;i++) points[i].t /= total;
+    points.at(-1)!.t = 1;
   }
 }
 

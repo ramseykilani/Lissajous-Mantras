@@ -93,16 +93,29 @@ export const mantras:Recitation[]=[aum,{
     part("su","su","Move from s into a short rounded u."),part("de","d̪eː","Set d at the teeth, then sustain e."),longVa,ya],
   note:"Use a single breathy bh. The v here is the Sanskrit lip-to-teeth approximant [ʋ]. Both vā syllables in vāsudevāya use long ā.",
   sources:["vasu","sanskrit"],aliases:["om namo bhagavate vasudevaya","om namo bhagavate vāsudevāya"]
+},{
+  id:"soham",label:"सो हं",reading:"so haṃ",language:"Sanskrit",
+  parts:[part("so","soː","Release s into a steady rounded o."),part("haṃ","ɦɐm","Breathe out softly through h into short a, then close into a hum.","anusvara")],
+  note:"The classic breath mantra. This reading closes ṃ with a hum. Other recitations may nasalize the vowel.",
+  sources:["hamsa","sanskrit","nasal"],aliases:["so ham","soham","so'ham","so hum","सो हम्","सोऽहम्"]
 }];
 
+const aiNasal=seed("ai-nasal","ऐं",part("aiṃ","aɪ̯m","Glide toward i within one vowel, then hum.","anusvara"),"gopala",["aiṁ"],"Sanskrit ai is a diphthong. "+nasalNote);
+const humBija=seed("hum","हूं",hum,"kali",["हूँ","hūṁ","hoom"]);
+
 export const bija:Recitation[]=[aum,
-  seed("ai-nasal","ऐं",part("aiṃ","aɪ̯m","Glide toward i within one vowel, then hum.","anusvara"),"gopala",["aiṁ"],"Sanskrit ai is a diphthong. "+nasalNote),
+  seed("lam","लं",part("laṃ","lɐm","Touch the tongue tip behind the teeth for l, open into short a and close into a hum.","anusvara"),"shatcakra",["laṁ"]),
+  seed("vam","वं",part("vaṃ","ʋɐm","Bring the lower lip near the upper teeth for v, open into short a and close into a hum.","anusvara"),"shatcakra",["vaṁ"]),
+  seed("ram","रं",part("raṃ","rɐm","Tap the tongue tip back for r, open into short a and close into a hum.","anusvara"),"shatcakra",["raṁ"]),
+  seed("yam","यं",part("yaṃ","jɐm","Glide gently from y into short a and close into a hum.","anusvara"),"shatcakra",["yaṁ"]),
+  seed("ham","हं",part("haṃ","ɦɐm","Breathe softly through h into short a and close into a hum.","anusvara"),"shatcakra",["haṁ"]),
+  aiNasal,
   seed("shrim","श्रीं",part("śrīṃ","ɕriːm","Move directly from ś to r, then sustain ī before the hum.","anusvara"),"gopala",["shreem","shrim","srim"]),
   seed("hrim","ह्रीं",part("hrīṃ","ɦriːm","Let a voiced breath lead into r and long ī.","anusvara"),"gopala",["hreem","hrim"]),
   seed("klim","क्लीं",part("klīṃ","kliːm","Release k straight into l. Let ī lead into the hum.","anusvara"),"gopala",["kleem","klim"]),
   seed("krim","क्रीं",part("krīṃ","kriːm","Move from k into r without inserting a vowel. Sustain ī.","anusvara"),"kali",["kreem","krim"]),
   seed("gam","गं",part("gaṃ","ɡɐm","Release hard g into short a and close into a hum.","anusvara"),"ganapati",[]),
-  seed("hum","हूं",hum,"kali",["हूँ","hūṁ","hoom"])
+  humBija
 ];
 
 export const mu:Recitation={
@@ -204,12 +217,12 @@ export const parallels:Recitation[]=[aum,{
 },{
   id:"om-nasal",label:"ओं",reading:"oṃ",language:"Sanskrit",parts:[initialOm],
   note:nasalNote,sources:["nasal","sanskrit"],aliases:["oṁ","ओँ"]
-},bija[1],{
+},aiNasal,{
   id:"aim",label:"ऐम्",reading:"aim",language:"Sanskrit comparison",
   parts:[part("aim","aɪ̯m","Let ai move toward i. Close the lips for an explicit m.")],
   note:"A comparison spelling with a final m. With a closing hum selected for aiṃ, both endings coincide.",
   sources:["sanskrit","nasal"]
-},bija[7],englishAmen,{
+},humBija,englishAmen,{
   id:"amen-he",label:"אָמֵן",reading:"āmēn",language:"Modern Hebrew",
   parts:[part("a","a","Open on a short a."),part("men","ˈmen","Begin with m and stress a steady e. End with n.")],
   note:"The macrons belong to the transliteration. This modern reading uses a and e without imposing historical vowel lengths.",

@@ -19,7 +19,7 @@ describe("syllabic features", () => {
         const parsed = parseMantra(text);
         // Closing a final ṃ with [m] loses the written distinction in IPA.
         // Keep the exact sign in Devanagari and IAST.
-        const expected=["हूं","गं"].includes(s.word) && text.startsWith("/") ? [...s.ids.slice(0,-1),"ma"] : s.ids;
+        const expected=["हूं","गं","लं","वं","रं","यं","हं"].includes(s.word) && text.startsWith("/") ? [...s.ids.slice(0,-1),"ma"] : s.ids;
         expect(parsed.timed.slice(1,-1).map(p=>p.id),text).toEqual(expected);
         expect(parsed.unknown,text).toEqual([]);
       }

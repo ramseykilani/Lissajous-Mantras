@@ -11,6 +11,10 @@ export type ArticulationTarget = {
    * place category. Both are modeled coordinates, independent of closure. */
   rounding?: number;
   referenceRounding?: number;
+  /** Base shape coordinate s₀ ∈ [0.025, 0.975] for the continuous oval map (height = 1 − s₀ on rising axis). */
+  baseS?: number;
+  /** Default voicing of the base phoneme so IPA voicing refinements can adjust resonance cleanly. */
+  baseGhosa?: number;
   /** Energy/Envelope: 0 (Silence) to 1 (Sound) */
   E: number;
   /** Phase offset φ in x = A_x sin(ωt+φ). */

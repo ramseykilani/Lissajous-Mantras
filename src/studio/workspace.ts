@@ -17,7 +17,7 @@ export function workspace(app:Studio) {
   const menu=el("studio-menu"), options=el("play-options");
   const locations=new Map<Node,Comment>();
   let current=false, editing=false, previousSource:boolean|undefined;
-  let inspect=query.has("plot") || query.has("centers") || ["body","explore"].includes(query.get("view") ?? "");
+  let inspect=query.get("lens")==="fourier" || query.has("plot") || query.has("centers") || ["body","explore"].includes(query.get("view") ?? "");
   const bare=query.get("view")==="sweep";
 
   function move(node:Element,host:Element,before:ChildNode|null=null) {
@@ -34,7 +34,7 @@ export function workspace(app:Studio) {
     move(button("library"),trigger.parentElement!,trigger);
     place(el("utterance"),el("active-phone"));
     place(el("compose-actions"),button("hum"),button("compare"));
-    place(el("record-actions"),button("save"),button("export"),button("my-map"));
+    place(el("record-actions"),button("save"),button("export"));
     place(el("more-actions"),button("help"),document.querySelector(".mast .classic")!);
     place(el("notation"),el("readings"));
     place(document.querySelector(".body-heading")!,button("compare-maps"));
@@ -45,17 +45,14 @@ export function workspace(app:Studio) {
     choose.title="Choose or edit a mantra";
     for (const [id,name,glyph] of [
       ["export","Export","download"],["help","How it works","help"],
-      ["my-map","My observations","journal"],["guide","Chanting guide","guide"],
+      ["guide","Chanting guide","guide"],
       ["practice","Practice","practice"]
     ]) {
       const b=button(id);
-      if(id==="my-map") b.insertAdjacentHTML("afterbegin",icon(glyph));
-      else {
-        const old=document.createDocumentFragment();
-        old.append(...b.childNodes);
-        originals.set(b,old);
-        b.innerHTML=icon(glyph)+name;
-      }
+      const old=document.createDocumentFragment();
+      old.append(...b.childNodes);
+      originals.set(b,old);
+      b.innerHTML=icon(glyph)+name;
     }
   }
   const originals=new Map<Element,DocumentFragment>();
@@ -67,7 +64,6 @@ export function workspace(app:Studio) {
     locations.clear();
     for (const [node,original] of originals) node.replaceChildren(original);
     originals.clear();
-    button("my-map").firstElementChild?.remove();
     stage.classList.remove("details","bare-sweep");
     body.classList.remove("with-details");
     previousSource=undefined;

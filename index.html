@@ -91,8 +91,8 @@
               <label class="fader">Height<input id="y" type="range" min="0" max="1" step=".001"><span id="y-value"></span></label>
               <label class="fader">Intensity<input id="weight" type="range" min=".1" max="1" step=".01"><span id="weight-value"></span></label>
               <details id="point-options">
-                <summary>Depth &amp; timing <span data-icon="down"></span></summary>
-                <label class="fader" title="Surface to deep">Depth<input id="depth" type="range" min="0" max="1" step=".01"><span id="depth-value"></span></label>
+                <summary><span id="point-options-title">Depth &amp; timing</span> <span data-icon="down"></span></summary>
+                <label class="fader legacy-only" title="Surface to deep">Depth<input id="depth" type="range" min="0" max="1" step=".01"><span id="depth-value"></span></label>
                 <label class="fader">Timing<input id="at" type="range" min=".06" max=".94" step=".001"><span id="at-value"></span></label>
               </details>
             </div>
@@ -111,7 +111,7 @@
         </section>
         <section id="text-edit">
           <textarea id="mantra" rows="1" maxlength="600" spellcheck="false" placeholder="ॐ" dir="auto" aria-label="Mantra, title, Devanagari, IAST or IPA"></textarea>
-          <small id="writing-hint">Type a title, Devanagari, IAST or /IPA/</small>
+          <small id="writing-hint">Type a mantra, Devanagari, IAST, phonetic spelling or /IPA/</small>
           <p id="warning" role="status"></p>
           <button id="pronunciation" class="plain" aria-haspopup="dialog" hidden>
             <span id="spoken-language"></span><span>Pronunciation <span data-icon="right"></span></span>
@@ -124,7 +124,6 @@
             <span id="mani-summary"></span>
             <button id="mani-compare" class="plain highlight" aria-haspopup="dialog">Compare all six syllables ⇄</button>
           </div>
-          <button class="full shape-only" id="blind-check" data-icon="pin">Test without hints</button>
           <button id="remix" class="full" data-icon="path">Edit as a body path</button>
           <div id="preset-tabs" aria-label="Preset categories" role="group">
             <button aria-pressed="true">Mantras</button><button title="Seed sounds">Bīja</button><button>World</button><button>Om &amp; Amen</button>
@@ -157,6 +156,7 @@
             <h3 id="shape-title">Sound shape</h3>
             <div class="group light-group" id="lenses" aria-label="Figure view">
               <button title="Filled area at this moment" data-lens="orbit">Area</button>
+              <button class="shape-only" title="Live oval, complex phase and harmonic frequencies" data-lens="fourier">Frequency</button>
               <button title="All the sounds woven together" data-lens="weave" aria-pressed="true">Weave</button>
               <button title="Time in three dimensions" data-lens="space">3D</button>
             </div>
@@ -206,8 +206,8 @@
           <div class="focus-label" id="body-now" title="Predicted height from the base to the crown"></div>
           <div class="map-footer">
             <button id="spectrum-score" class="plain" aria-haspopup="dialog"></button>
-            <button id="reflect" data-icon="pin">Log sensation</button>
-            <button id="my-map" class="plain"><span id="map-label">Personal map</span><span data-icon="right"></span></button>
+            <button id="reflect" class="legacy-only" data-icon="pin">Log sensation</button>
+            <button id="my-map" class="plain legacy-only"><span id="map-label">Personal map</span><span data-icon="right"></span></button>
           </div>
         </section>
       </div>
@@ -230,7 +230,7 @@
         </div>
         <div class="row analysis-only">
           <div class="group light-group" id="graph-mode">
-            <button aria-pressed="true">Path</button><button title="Depth over time">Depth</button><button>Wave</button><button>Pitch</button>
+            <button aria-pressed="true">Path</button><button class="legacy-only" title="Depth over time">Depth</button><button>Wave</button><button>Pitch</button>
           </div>
           <button id="legend" class="plain" title="Compare target with predicted positions" aria-label="Inspect targets and predictions"><span>Target</span><span>Prediction</span><b id="gap"></b></button>
           <div class="inline">

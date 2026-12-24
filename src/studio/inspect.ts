@@ -259,22 +259,22 @@ export function soundPanel(app:Studio) {
 export function help(app:Studio) {
   app.show("How Studio works",`
     <h3>Why this exists</h3>
-    <p>Can one rule predict where you feel a new mantra? Can it suggest a sound for a sensation you already feel? A–U–M is the starting observation. A mismatch, a reversal or no sensation is useful evidence.</p>
+    <p>This tool connects mantra, mathematics and bodily sensation in both directions. Watching the math can support interoceptive practice, and extending the Om map to other sounds lets you test in your own body where the predictions hold and where they need revision.</p>
     ${app.design.axis ? `
     <h3>Moving through Studio</h3>
     <p>Follow the ink, the moving point on the back and the pronunciation cue together. They show one instant. Area compares the shape to a full circle. Height follows the point from the base to the crown. For AUM the height rises as the shape position s falls.</p>
     <p>Select the THz reading to explore visible light. The wash follows the exact height between landmarks. Change the map to compare names at the same height. Turn off <strong>Color by height</strong> for a steady vermilion wash.</p>
     <p>Drag across the plot or select a letter to pause there. <strong>Details</strong> opens the controls for the figure, body landmarks and graphs without interrupting the pass.</p>
-    <p>Select the title to change the mantra or edit a path. The sliders beside Play open the letter, landscape, sound and practice controls. The menu beside Library includes comparisons, observations and exports.</p>
+    <p>Select the title to change the mantra or edit a path. The sliders beside Play open the letter, landscape, sound and practice controls. The menu beside Library includes comparisons, saving and exports.</p>
     <h3>One continuous movement</h3>
     <p>Letters are landmarks on a path you can follow in your mind or aloud. In AUM a tall, narrow shape opens through a circle, grows wide and disappears. Its area represents the feeling. Both ends are the same absence.</p>
-    <p>Area shows this instant, Trail adds the rest of the path and 3D lays it out in time. The 0–1 position s controls the shape. Voice pitch in Hz is optional.</p>
-    <p>AUM and OM mark the same movement with three or two letters. Choose None to take away the labels. Type /om/ to model a sustained O followed by M. The World tab includes a comparison with Mu.</p>
-    <p>Our working prediction for AUM rises from root to crown. Range lets you try a shorter span. Compare maps places seven chakras, three Daoist dantian and four Hevajra wheels on the same drawing. Test without hints lets you draw your experience before seeing the prediction.</p>
+    <p><strong>Area</strong> shows this instant, <strong>Frequency</strong> shows the filled oval alongside its live rotating complex phase and harmonic frequencies, <strong>Trail</strong> layers the whole pass and <strong>3D</strong> lays it out in time. The 0–1 position s controls the shape. Voice pitch in Hz is optional.</p>
+    <p>AUM and OM mark the same movement with three or two letters. Choose None to take away the labels. Type /om/ to model a sustained O followed by M, or type everyday spellings such as <em>so ham</em>, <em>om shanti</em>, <em>shreem</em> or chakra bījas (<em>lam, vam, ram, yam, ham</em>).</p>
+    <p>Rising AUM is our working anchor. Range lets you try a shorter span. Compare maps places seven chakras, three Daoist dantian and four Hevajra wheels on the same drawing.</p>
     <p>Fourier shows how frequencies, amplitudes and phases reconstruct the movement. For AUM, try O and M only to recover both components from two moments on their sum. Turning off phase shows what gets lost.</p>
     <button id="help-spectrum">See the rule and change the range</button>
     <h3>Body → Mantra</h3>
-    <p>Place points in order. The closest sound minimizes the gap in height. Feeling helps decide ties. Intensity weights the fit and depth is a separate annotation. Pin a sound to hold it in place. Your notes have no effect on the math unless you choose to set a new range.</p>` : `
+    <p>Place points in order along the body. Studio suggests chantable vowels, syllables and sustained hums that minimize the height gap. Feeling helps decide ties, intensity weights the fit, and you can pin any sound to hold it in place.</p>` : `
     <h3>Mantra → Body</h3>
     <p>A bright line traces the current sound. The faint lines trace the entire phrase. Each sound button holds one instant. Arrow keys move to the next or previous sound.</p>
     <p>The spectrum puts each sound on a shared scale from root to crown. Its body positions and reflection prompts are hypotheses. Classic and the earlier Studio map use different assumptions. Only you can say where you feel a sound.</p>
@@ -286,11 +286,11 @@ export function help(app:Studio) {
     <h3>Compare</h3>
     <p><strong>Om &amp; Amen</strong> compares two words. <strong>Match endings</strong> pauses each on its final sound. Choose <strong>Compare</strong> to compare your composition with Classic, a saved version or another map.</p>
     <h3>Graphs &amp; math</h3>
-    <p>The dashed line joins your points. The colored curve follows the prediction. Δ is the average gap in percentage points at your chosen times. Draw a new Path or draw on Depth to keep height and timing unchanged. The ƒx button shows the equations.</p>
-    <p><a href="?view=sweep">Sweep without letters</a> · <a href="?view=hypothesis">The hypothesis</a> · <a href="?view=fourier">Fourier</a> · <a href="?view=maps">Compare maps</a> · <a href="?view=mu">Mu and Aum</a> · <a href="?view=mani">Two readings of Oṃ maṇi padme hūṃ</a>. These links open fresh drafts.</p>
+    <p>The dashed line joins your points. The colored curve follows the prediction. Δ is the average gap in percentage points at your chosen times. ${app.design.axis ? "Draw sketches a new body path directly on the graph." : "Draw a new Path or draw on Depth to keep height and timing unchanged. The ƒx button shows the equations."}</p>
+    <p><a href="?view=sweep">Sweep without letters</a> · <a href="?lens=fourier">Live frequency view</a> · <a href="?view=hypothesis">The hypothesis</a> · <a href="?view=fourier">Fourier</a> · <a href="?view=maps">Compare maps</a> · <a href="?view=mu">Mu and Aum</a> · <a href="?view=mani">Two readings of Oṃ maṇi padme hūṃ</a>. These links open fresh drafts.</p>
     <p><a href="https://25abcace-lissajous-mantras.kilani-ramsey.workers.dev/" target="_blank" rel="noopener">Previous body range</a> · <a href="https://121efcad-lissajous-mantras.kilani-ramsey.workers.dev/" target="_blank" rel="noopener">Previous filled sweep</a> · <a href="https://6d351b6f-lissajous-mantras.kilani-ramsey.workers.dev/" target="_blank" rel="noopener">Previous outline release</a> · <a href="?map=spectrum">Previous Spectrum</a> · <a href="?map=legacy">Earlier Studio</a></p>
     <h3>Listening and privacy</h3>
-    <p>The optional sound is a synthetic pitch guide. Saved observations stay in this browser unless you export a backup. Studio and Classic have separate libraries. Only microphone features ask for recording access.</p>
+    <p>The optional sound is a synthetic pitch guide. Saved compositions stay in this browser unless you export a backup. Studio and Classic have separate libraries. Only microphone features ask for recording access.</p>
     <small>Generated words may have no traditional meaning. This model cannot diagnose a condition, measure tension or guarantee relief.</small>
     <small>Color data from <a href="https://doi.org/10.25039/CIE.DS.xvudnb9b" target="_blank" rel="noopener">CIE 2019, Colour-matching functions of CIE 1931 standard colorimetric observer</a>, International Commission on Illumination (CIE), Vienna, AT. Unmodified data under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Screen colors use interpolation, exposure adjustment and clipping.</small>
     <small>Space plays or pauses. Ctrl/Cmd + Z undoes an edit. Escape closes a panel or expanded view.</small>

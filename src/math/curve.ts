@@ -67,7 +67,7 @@ export function buildTrajectory(parsed: ParsedMantra) {
     const u = (t-times[lo]) / (times[hi]-times[lo]);
     const blend = axis ? u : ramp(u);
     const style = axis ? u : ramp((u-.2)/.6);
-    const mix = (key: keyof Omit<ArticulationTarget,"rounding"|"referenceRounding">, f = blend) => a[key] + f * (b[key]-a[key]);
+    const mix = (key: "s" | "p" | "E" | "beats" | "phi" | "delta", f = blend) => a[key] + f * (b[key]-a[key]);
     const { E, ghosa, prana, nasal } = envelope(left,right,blend,style);
     const s = mix("s"), p = mix("p");
     const active = left.id === "silence" || (u >= .5 && right.id !== "silence") ? right : left;

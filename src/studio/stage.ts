@@ -296,6 +296,9 @@ export function stage(app:Studio) {
     pressed(button("show-height"),!app.graphs && heightPlot);
     pressed(button("show-graphs"),app.graphs);
     const axis=design.axis;
+    if (!axis && view.lens==="fourier") view.lens="weave";
+    if (axis && view.graph==="depth") view.graph="path";
+    const activeGraph=view.graph;
     document.body.classList.toggle("shape-mode",!!axis);
     el("shape-title").textContent=axis ? "Continuous map" : "Sound shape";
     button("show-sounds").textContent=axis ? "Shape s" : "Sounds";
@@ -311,18 +314,20 @@ export function stage(app:Studio) {
       "Coherence "+Math.round(100*decompose(score.parsed).coherence)+"%  ›" : "Explore the new spectrum ›";
     el("visual-note").textContent=axis ? {
       orbit:"",
+      fourier:"Filled oval, rotating complex phase and harmonic frequencies moving together.",
       weave:"The filled area shows this moment. The traces show the path.",
       space:"The same ovals, spaced through time. Drag to rotate.",
     }[view.lens] : {
       weave:"The bright line follows the sound. Faint lines show the whole phrase.",
       orbit:"Each sound has a shape. The gold dot traces it.",
       space:"Time runs through the figure from back to front.",
+      fourier:"",
     }[view.lens];
     el("body-action").textContent=body ? (score.steps.length<7 ? "Drag a number or tap to add a point." : "Drag a number to move a point.") : "";
     el("body-action").hidden=!body;
     strip.refresh();
     levels.forEach((b,i)=>pressed(b,level===resolutions[i]));
-    modes.forEach((b,i)=>pressed(b,mode===graphs[i]));
+    modes.forEach((b,i)=>pressed(b,activeGraph===graphs[i]));
     lenses.forEach(b=>{
       pressed(b,view.lens===b.dataset.lens);
       if (b.dataset.lens==="orbit") {
@@ -338,9 +343,9 @@ export function stage(app:Studio) {
     button("axis").textContent=view.angle?"45°":"0°";
     canvas.classList.toggle("rotate",view.lens==="space");
     el("rotate-tip").hidden=view.lens!=="space";
-    el("legend").hidden=!body || !editableLane(mode);
-    if (body && editableLane(mode)) {
-      const key=mode==="path" ? "y" : "depth";
+    el("legend").hidden=!body || !editableLane(activeGraph);
+    if (body && editableLane(activeGraph)) {
+      const key=activeGraph==="path" ? "y" : "depth";
       const gap=score.steps.reduce((sum,s)=>sum+Math.abs(s.target![key]-s.estimate[key]),0)/score.steps.length;
       el("gap").textContent="Δ "+(gap*100).toFixed(1);
       button("legend").title="Average "+(key==="y" ? "height":"depth")+" gap in percentage points. Inspect all knots.";
@@ -353,14 +358,16 @@ export function stage(app:Studio) {
     el("dev").textContent=score.parsed.label;
     el("iast").textContent=pair ? "om" : score.parsed.romanization;
     el("ipa").textContent=pair ? "Two landmarks" : "/"+score.parsed.ipa+"/";
-    const reports=app.reports.length;
-    const reflect=button("reflect");
-    if(reflect.lastChild?.nodeType===Node.TEXT_NODE) reflect.lastChild.textContent=axis ? "Test this path" : "Log sensation";
-    el("map-label").textContent=axis ? "My observations" : (design.personal ? "Personal map" : "Base map")+(reports ? " · "+reports : "");
+    if (!axis) {
+      const reports=app.reports.length;
+      const reflect=button("reflect");
+      if(reflect.lastChild?.nodeType===Node.TEXT_NODE) reflect.lastChild.textContent="Log sensation";
+      el("map-label").textContent=(design.personal ? "Personal map" : "Base map")+(reports ? " · "+reports : "");
+    }
     const audioLabel=axis ? "Sound & pacing" : app.graphs ? noteName(design.sound.root)+" · "+design.sound.seconds+"s" : "Sound settings";
     button("audio-settings").innerHTML=icon("adjust")+"<span>"+audioLabel+"</span>";
     activeIndex=-1;
-    chart.update(score,body||app.solo ? app.selected : -1,mode,app.hideLetters ? false : pair ? "om" : true);
+    chart.update(score,body||app.solo ? app.selected : -1,activeGraph,app.hideLetters ? false : pair ? "om" : true);
     spine.update(score,app.selected,level,axis ? app.centers : undefined,view.fixedInk);
     pages.sync();
   }

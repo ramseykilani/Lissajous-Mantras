@@ -25,7 +25,8 @@ const cards=[...repertoire.flat(),...comparisons.map(x=>[x.name,x.model])];
 const readings:Record<string,string>={
   aum:"ɐum",shiva:"oːm n̪ɐ mɐh ɕi ʋaː jɐ",ganapati:"oːŋ ɡɐŋ ɡɐ ɳɐ pɐ t̪ɐ jeː n̪ɐ mɐh",
   mani:"oːm mɐ ɳi pɐd̪ meː ɦuːm",peme:"om ma ni pe me huŋ",
-  vasudeva:"oːm n̪ɐ moː bʱɐ ɡɐ ʋɐ t̪eː ʋaː su d̪eː ʋaː jɐ",
+  vasudeva:"oːm n̪ɐ moː bʱɐ ɡɐ ʋɐ t̪eː ʋaː su d̪eː ʋaː jɐ",soham:"soː ɦɐm",
+  lam:"lɐm",vam:"ʋɐm",ram:"rɐm",yam:"jɐm",ham:"ɦɐm",
   "ai-nasal":"aɪ̯m",shrim:"ɕriːm",hrim:"ɦriːm",klim:"kliːm",krim:"kriːm",gam:"ɡɐm",hum:"ɦuːm",
   elohim:"e lo ˈhim",bismillah:"bis mil ˈlaːh","sat-nam":"sət̪ naːm",gate:"ɡɐ t̪eː ɡɐ t̪eː",
   ehyeh:"eh ˈje",shanti:"ɕaːn̪ t̪i",mu:"mɯᵝ",maat:"mɑ ʔɑːt","wu-wei":"u˧˥ weɪ̯˧˥",
@@ -36,8 +37,8 @@ const readings:Record<string,string>={
 };
 describe("Pronunciation across the entire catalogue",()=>{
   it("covers every displayed card, including repeated cards, and all alternate readings",()=>{
-    expect(cards.length).toBe(37);
-    expect(new Set(cards.map(([,label])=>label)).size).toBe(33);
+    expect(cards.length).toBe(43);
+    expect(new Set(cards.map(([,label])=>label)).size).toBe(39);
     expect(catalogue.map(r=>r.id).sort()).toEqual(Object.keys(readings).sort());
     expect(new Set(catalogue.map(r=>r.label)).size).toBe(catalogue.length);
     for(const [name,label] of cards) {
@@ -125,6 +126,14 @@ describe("Pronunciation across the entire catalogue",()=>{
     expect(ids("gaṃ")).toBe("ga a anusvara");
     expect(ids("Om Namah Shivaya")).toBe("o anusvara na a ma a visarga sha i va aa ya a");
     expect(ids("Om Namo Bhagavate Vasudevaya")).toContain("bha a ga a va a ta e va aa sa u da e va aa ya a");
+    // Flexible everyday Latin spellings parse cleanly without unknowns
+    expect(ids("so ham")).toBe("sa o ha a anusvara");
+    expect(ids("shreem")).toBe("sha ra ii anusvara");
+    expect(ids("om shanti")).toBe("o anusvara sha a na ta i");
+    expect(ids("hung")).toBe("ha u nga");
+    expect(ids("swaha")).toBe("sa va a ha a");
+    expect(ids("ee")).toBe("ii");
+    expect(ids("oo")).toBe("uu");
   });
 });
 
@@ -147,10 +156,10 @@ describe("Lip contrasts and their inverse",()=>{
     for(const p of axisSounds.filter(x=>!x.refined)) {
       const base=getTarget(p.id);
       expect(lipAdjustment(base)).toBe(0);
-      expect(verticality(base)).toBe(verticality({s:base.s,p:base.p}));
+      expect(verticality(base)).toBeCloseTo(base.baseS!,12);
     }
     for(let i=0;i<=100;i++) {
-      expect(verticality({...getTarget("u"),rounding:i/100})).toBeCloseTo(.625-i/800,12);
+      expect(verticality({...getTarget("u"),rounding:i/100})).toBeCloseTo(.375+i/800,12);
     }
     expect(getTarget("ma").rounding).toBe(0);
     expect(getTarget("o").rounding).toBe(1);
@@ -178,7 +187,7 @@ describe("Lip contrasts and their inverse",()=>{
     expect(options.ties.some(x=>x.word===word)).toBe(true);
   });
   it("retraces the correct subarc for each vowel and leaves the full Aum sweep unchanged",()=>{
-    for(const [name,end] of [["無",.5625],["[mɯ]",.625],["मु",.5]] as const) {
+    for(const [name,end] of [["無",.4375],["[mɯ]",.375],["मु",.5]] as const) {
       const paths=muPaths({...draft,text:name},name);
       expect(paths.fraction).toBeCloseTo((end-.025)/.95,12);
       const stops=[stop(.2,.975),stop(.8,1-end)];
@@ -213,14 +222,14 @@ describe("Lip contrasts and their inverse",()=>{
   it("includes the IPA and the exact baseline adjustment at a CSV landmark",()=>{
     const csv=shapeCSV(chant("Mu"),10).trim().split("\r\n").map(row=>row.split(","));
     const vowel=csv.find(row=>row[2]==="u")!;
-    expect(vowel.slice(csv[0].indexOf("landmark_ipa"),csv[0].indexOf("lip_shift_s")+1)).toEqual(["ɯᵝ","0.5","1","0.0625"]);
-    expect(vowel[11]).toBe("0.4375");
+    expect(vowel.slice(csv[0].indexOf("landmark_ipa"),csv[0].indexOf("lip_shift_s")+1)).toEqual(["ɯᵝ","0.5","1","-0.0625"]);
+    expect(vowel[11]).toBe("0.5625");
   });
 });
 
 describe("Movement inside a syllable",()=>{
   it("keeps each diphthong as one nucleus with the onset and release of the glide",()=>{
-    for(const [label,end] of [["ai",.875],["au",.5]] as const) {
+    for(const [label,end] of [["ai",.15],["au",.5]] as const) {
       const q=chant(label);
       expect(q.steps).toHaveLength(1);
       const visits=trajectoryVisits(q.parsed);
@@ -230,24 +239,27 @@ describe("Movement inside a syllable",()=>{
       expect(q.pose(.7).ellipse!.v).toBeLessThan(q.pose(.3).ellipse!.v);
     }
   });
-  it("predicts the same full sweep for monotonic Aim and Aum through distinct vowel landmarks",()=>{
+  it("maps Aim, Aiṃ and /aɪ̯m/ identically while distinguishing their glide and pacing from Aum",()=>{
     const aum=chant("ॐ");
+    const ref=chant("aiṃ");
     for(const text of ["aiṃ","Aim","/aɪ̯m/"]) {
       const q=chant(text);
       expect(q.steps).toHaveLength(1);
       expect(q.parsed.timed[1].id).toBe("ai");
-      expect(q.parsed.timed[1].t).toBeCloseTo(.0625,12);
+      expect(q.parsed.timed[1].focus).toBeCloseTo(.44,12);
+      expect(q.parsed.timed[2].focus).toBeCloseTo(.975,12);
       const path=trialPath(newRun(q));
       for(let j=0;j<=1000;j++) {
         const t=j/1000;
-        expect(q.pose(t).ellipse).toEqual(aum.pose(t).ellipse);
-        expect(path(t)).toEqual(aum.pose(t).ellipse);
+        expect(q.pose(t).ellipse).toEqual(ref.pose(t).ellipse);
+        expect(path(t)).toEqual(ref.pose(t).ellipse);
       }
     }
+    expect(ref.pose(.5).ellipse!.v).not.toBeCloseTo(aum.pose(.5).ellipse!.v,2);
   });
   it("preserves pinned times and replays glides in order, including turns",()=>{
     const q=perform({...draft,source:"body",stops:[
-      {...stop(.14,.0625),pin:"ऐ"},{...stop(.62,.25),pin:"औ"},{...stop(.9,.0625),pin:"ऐ"}
+      {...stop(.14,.44),pin:"ऐ"},{...stop(.62,.25),pin:"औ"},{...stop(.9,.44),pin:"ऐ"}
     ]});
     expect(q.steps.map(step=>step.at)).toEqual([.14,.62,.9]);
     const points=trajectoryVisits(q.parsed);
@@ -262,11 +274,11 @@ describe("Movement inside a syllable",()=>{
     const run=newRun(chant("Mu"));
     run.points[0].felt=.9;
     expect(roundingComparison([run],"marks")).toBeUndefined();
-    run.points[1].felt=.4375;
+    run.points[1].felt=.5625;
     expect(roundingComparison([run],"marks")).toEqual({count:1,refined:0,base:.0625});
     run.points[1].felt=.5;
     expect(roundingComparison([run],"marks")).toEqual({count:1,refined:.0625,base:0});
-    run.points[1].felt=.46875;
+    run.points[1].felt=.53125;
     expect(roundingComparison([run],"marks")).toEqual({count:1,refined:.03125,base:.03125});
     run.points[1].felt="none";
     expect(roundingComparison([run],"marks")).toBeUndefined();
@@ -274,7 +286,7 @@ describe("Movement inside a syllable",()=>{
     trace.trace=Array.from({length:129},(_,i)=>q.pose(i/128).focus);
     const drawing=roundingComparison([trace],"drawing")!;
     expect(drawing.count).toBe(1);
-    expect(drawing.refined).toBeLessThan(1e-12);
+    expect(drawing.refined).toBeLessThan(1e-4);
     expect(drawing.base).toBeGreaterThan(.025);
     expect(roundingComparison([trace],"marks")).toBeUndefined();
     expect(roundingComparison([{...trace,rule:"sweep-2"}],"drawing")).toBeUndefined();

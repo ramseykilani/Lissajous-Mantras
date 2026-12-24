@@ -1,20 +1,19 @@
 # The continuous movement behind A–U–M
 
-[Watch without letters](https://www.ramseykilani.ca/mantras/?view=sweep) · [Explore the mathematics](https://www.ramseykilani.ca/mantras/?view=fourier) · [Change the body range](https://www.ramseykilani.ca/mantras/?view=hypothesis) · [Test without hints](https://www.ramseykilani.ca/mantras/?view=test)
+[Watch without letters](https://www.ramseykilani.ca/mantras/?view=sweep) · [Live Frequency view](https://www.ramseykilani.ca/mantras/?lens=fourier) · [Explore Fourier reconstruction](https://www.ramseykilani.ca/mantras/?view=fourier) · [Change the body range](https://www.ramseykilani.ca/mantras/?view=hypothesis)
 
 ## What this project is for
 
-The starting point is a first-person experience during meditation. It can happen entirely in the mind, with no audible voice. The question is how precisely we can describe something that may be ineffable, and whether the description can predict anything about the next experience.
+The starting point is a first-person interoceptive experience of Om during meditation—one that can happen silently in the mind or aloud—which yielded a new map of Om: a tall narrow oval opening through a circle into a wide narrow oval and vanishing. Because the universe is non-dual, this instrument serves as an external tool focused specifically on **Mantra ↔ Math ↔ Feel in the body** in two ways:
 
-Read the [owner’s account and decisions](PROJECT_INTENT.md) for the intended experience. The formulas here are a versioned proposal. When an equation and a new report disagree, record the discrepancy. Preserve the original prediction so that a revised rule can be tested against it.
+1. **Practice aid.** If the mathematical map is accurate, seeing what the math looks like helps guide and deepen interoceptive practice. (Traditional mantra practice also uses other parallel maps—such as English meaning or deity imagery—that sit outside this tool.)
+2. **Hypothesis explorer across all sounds.** Expanding the Om map into multiple synchronized mathematical forms (the oval-to-circle-to-oval, a line moving up and down the body, live rotating complex phase and Fourier frequency views) and extending it to **all other sounds** lets practitioners take those predictions into their body to see whether what the map shows matches what they actually feel.
 
-Think of the letters as **pearls on a string**. A, U and M help you find your way along the string. The movement exists between them, and you can follow it with all three letters removed. The same distinction applies to a written mantra and an image of a deity. In the account that inspired this project, either can point toward an experience that exceeds the representation. A voice, a graph, this animation and even a proposed underlying frequency pattern are also maps.
+Read the [owner’s account and decisions](PROJECT_INTENT.md) for the intended experience. The formulas here are a versioned proposal. Think of the letters as **pearls on a string**: A, U and M help you find your way along the string, while the movement exists between them and continues with all letters removed. Every aspect—sound, script, bodily feel, voice, graph, animation, and mathematical frequency—is a map pointing toward the same ineffable thing. The mathematical/frequency map is our attempt at the most objective, reproducible map we can currently make.
 
-We want the most objective map we can make. That means stating the rule in advance, reproducing the same motion from the same inputs, preserving reports of what actually happened and being willing to find that the map fails. A reconstruction can be exact while the proposed correspondence with the body is wrong.
-
-- **Forward question.** If one rule describes A–U–M, does it also predict where you feel a different mantra?
-- **Inverse question.** If you start with a felt movement, can the same rule suggest a sound that brings you back there?
-- **Transfer question.** Does a prediction survive a change of pitch, a different spelling, silence in the room, or a shift from sounding the mantra to imagining it?
+- **Forward question.** Taking rising A–U–M as our settled basis, does this mathematical rule accurately predict how other sounds and mantras feel in the body?
+- **Inverse question.** If you start with a felt movement in the body, can the same rule suggest chantable vowels, syllables or hums that bring you back there?
+- **Practice check.** Does the map match what is actually felt during mental or voiced interoceptive practice—and if it disagrees, how should we revise the equations?
 
 ![A continuous sequence of filled ellipses. Area rises and falls while the shape coordinate falls and the proposed body height rises.](examples/aum-geometry.svg)
 
@@ -22,7 +21,7 @@ We want the most objective map we can make. That means stating the rule in advan
 
 Something appears very tall and narrow, opens through a circle, becomes very wide and thin and disappears. **The filled area represents the feeling.** At either limit there is no area. Both limits are the same silence. A vertical line and a horizontal line describe two ways of approaching that silence. Neither remains on the screen.
 
-Each pass is continuous, including at the letters. Both limits have zero area. After a complete pass the player leaves a second of silence by default, adjustable in **Sound settings**. Setting it to zero joins adjacent passes immediately. The gap lies outside the normalized time, Fourier transform and observation window. A selected syllable has the same rule when repeated alone.
+Each pass is continuous, including at the letters. Both limits have zero area. After a complete pass the player leaves a second of silence by default, adjustable in **Sound settings**. Setting it to zero joins adjacent passes immediately. The gap lies outside the normalized time and Fourier transform window. A selected syllable has the same rule when repeated alone.
 
 ## What “frequency” means here
 
@@ -77,7 +76,7 @@ z(t) = sin(πt) exp(iπ(t − ½))
 
 One component stays fixed. The second turns once. At the beginning they cancel, at the midpoint they align and at the end they cancel again. These two points, including their phases, synthesize the whole movement without any letters. Setting both phases to zero puts the largest area where silence used to be. The two components follow from this choice of encoding. They were not measured during meditation.
 
-The [Fourier view](https://www.ramseykilani.ca/mantras/?view=fourier) applies the same encoding to any phrase. It samples `z(j/N)` for `N = 256` and `j = 0 … N−1`. The closing instant repeats the first and is counted once.
+The live **Frequency** lens renders the filled oval, the rotating tip-to-tail complex Fourier epicycles, and the harmonic amplitude bars simultaneously in real time alongside the rising body line. The [Fourier panel](https://www.ramseykilani.ca/mantras/?view=fourier) lets you drop components, remove phase, inspect the inverse shape and export all 256 coefficients. Both sample `z(j/N)` for `N = 256` and `j = 0 … N−1`, counting the closing instant once.
 
 ```text
 C[k] = (1/N) Σⱼ z[j] exp(−2πijk/N)
@@ -101,7 +100,7 @@ C₀ = zO − C₁ q(tO)
 z(t) = C₀ + C₁ q(t)
 ```
 
-The result is exactly `C₀ = ½` and `C₁ = −½`. Any two distinct phases of this model suffice. Taking the two silent limits would fail because their phases in q coincide. Letters alone, two unlabelled heights, or two area values alone do not supply these data. The 256-sample transform independently checks which frequencies occur. The two-point fit is also checked between samples. Applying the same two-term assumption to literal ओम् fails. Its partial sweep starts near O. The spoken glide in Aim now predicts a full sweep, as explained below.
+The result is exactly `C₀ = ½` and `C₁ = −½`. Any two distinct phases of this model suffice. Taking the two silent limits would fail because their phases in q coincide. Letters alone, two unlabelled heights, or two area values alone do not supply these data. The 256-sample transform independently checks which frequencies occur. The two-point fit is also checked between samples. Applying the same two-term assumption to literal ओम् fails. Its partial sweep starts near O.
 
 **OM** can label the full standalone sweep. The spelling **ओम्** or **/om/** asks for a trajectory starting near O. An Om inside a longer phrase starts on one rounded vowel. [Sound readings](SOUNDS.md) lists the landmarks.
 
@@ -111,41 +110,64 @@ The result is exactly `C₀ = ½` and `C₁ = −½`. Any two distinct phases of
 
 | Reading | Six syllables | Vowel heights on the full scale |
 | --- | --- | --- |
-| [Sanskrit](https://www.ramseykilani.ca/mantras/?view=mani) | oṃ · ma · ṇi · pad · me · hūṃ | 25%, 2.5%, 12.5%, 2.5%, 6.25%, 50% |
-| [Tibetan practice](https://www.ramseykilani.ca/mantras/?view=mani&reading=tibetan) | om · ma · ni · pe · mé · hung | 25%, 2.5%, 12.5%, 6.25%, 6.25%, 50% |
+| [Sanskrit](https://www.ramseykilani.ca/mantras/?view=mani) | oṃ · ma · ṇi · pad · me · hūṃ | 25%, 2.5%, 85%, 2.5%, 70%, 50% |
+| [Tibetan practice](https://www.ramseykilani.ca/mantras/?view=mani&reading=tibetan) | om · ma · ni · pe · mé · hung | 25%, 2.5%, 85%, 70%, 70%, 50% |
 
-The source establishes the readings. **The percentages are predictions of our rule.** In Sanskrit, *ma* and *pad* have the same short a. The paths around those vowels differ because m and ṇ differ from p and d. In the second reading, *pe* has an e and no d. The [phonetic proxies](PRONUNCIATION.md) also use n and final ṅ [ŋ] for this reading. These choices are approximate. The current rule includes a lip correction, but duration, tone and the degree of nasalization remain outside the height formula. Such a mismatch is worth recording.
+The source establishes the readings. **The percentages are predictions of our rule.** Notice how the front vowels `i` (85%, brow) and `e` (70%, throat) now rise high in the upper body instead of being trapped near the root as in the earlier `(1 − L + P)/2` formula. In Sanskrit, *ma* and *pad* drop back to short open `a` (2.5%) before rising to `e` (70%) in *me*, while Tibetan *pe* lifts directly to `e` (70%) and carries into *mé* (70%), finishing on velar `ṅ` (94%) instead of labial `m` (97.5%).
 
 ## How other sounds enter the experiment
 
-The articulation table (`src/phonetics/registry.ts`) supplies a place value `L` from throat (0) to lips (1) and an openness value `P` from closed (0) to open (1). These are simplified categories. The table assigns every vowel the same openness. Treating its categories as evenly spaced numbers is an assumption.
+An earlier iteration tried deriving every sound from `(1 − L + P)/2`, which trapped all vowels in the lower half (`2.5%–50%`, putting bright `i` at `12.5%`) and collapsed voiceless stops (`p`) onto closed nasals (`m`) at `97.5%`. In December 2026 we replaced that formula with an explicit **acoustic vocal-tract and Sanskrit chakra-bīja resonance map** anchored on rising AUM (`a = 2.5%`, `o = 25%`, `u = 50%`, `m/ṃ = 97.5%`).
 
-A naming detail matters when reading the code. In the Studio implementation, `target.s` is the articulatory place **L**. The function `verticality(target)` produces the shape coordinate **s**. On the default body axis height is **1 − s**. In the [older Spectrum experiment](SPECTRUM.md), s indexed a different ordering. Substituting any of these quantities for another can reverse a prediction or change a pronunciation’s path.
+Each sound in `src/phonetics/registry.ts` receives a base rising height `h₀ ∈ [0.025, 0.975]` (so `s₀ = 1 − h₀`), organized by acoustic and traditional families:
 
-Three reference gestures fix the affine rule for the Sanskrit inventory. An ideal open throat gives 1, open rounded lips give ½ and closed lips give 0. Keep each marker just inside the silent limits.
+| Family | Sounds (rising height `h₀`) | Modeling rationale |
+| --- | --- | --- |
+| **Vowels (Root → Brow)** | `a/ā` 2.5%, `ô` 18%, `o/au` 25%, `ṛ/ṝ` 38%, `ai` 44% (glides `a→i`), `u/ū` 50%, `ḷ/ḹ` 56%, `ê` 62%, `e` 70%, `i/ī` 85% | Follows vocal-tract openness and acoustic frontness (F2 resonance), spanning Root through Heart (`u`) and Throat (`e`) to Brow (`i`) while preserving the exact AUM anchors. |
+| **Nasals (Brow → Crown hum)** | `ṇ` 88%, `ñ` 89.5%, `n` 91%, `ṅ` 94%, `m/ṃ` 97.5% | Cranial/nasal cavity resonance clusters in the upper head, culminating in the closed labial hum `[m]` at 97.5%. |
+| **Chakra bīja semivowels & breath** | `l` 16%, `v` 22%, `ḷ/ṛ` 32%, `r` 34%, `y` 56%, `h` 68%, `ḥ` 72% | Aligns directly with the classical Ṣaṭcakra bīja ascent (`laṃ → vaṃ → raṃ → yaṃ → haṃ`) from lower torso through navel, heart, and throat. |
+| **Fricatives & sibilants** | `ġ` 58%, `k͟h` 62%, `f` 64%, `z` 72%, `ṣ` 74%, `s` 76%, `ś` 78% | High-frequency turbulent breath concentrates in the throat-to-palate band. |
+| **Stops (voicing & aspiration)** | Labial `b 20, bh 24, p 28, ph 32%`; retroflex `ḍ 36 → ṭh 48%`; dental `d 46 → th 58%`; velar `g 58 → kh 70%`; palatal `j 72 → ch 84%` | Steps upward by place and separates voiced (−4%) from voiceless and aspirated (+4%) bursts, rather than collapsing stops onto nasals. |
 
-Sanskrit place already includes the lips for **u**, **o** and their relatives. Let **R₀** be the rounding this base category assumes. Let **R** be the lip gesture of the chosen reading. Unrounded has value 0, rounded 1. The contrast `R − R₀` avoids counting the base rounding twice. For the same tongue gesture, we hypothesize that moving toward rounding shifts the effective place toward the lips by one of the four intervals in our five-place scale.
+A naming detail matters when reading the code. In the Studio implementation, `target.s` is the legacy articulatory place **L** (retained for Classic, Spectrum, and Earlier Studio). The field `target.baseS` holds `1 − h₀`, and `verticality(target)` produces the shape coordinate **s**. On the default body axis height is **1 − s**.
+
+### Acoustic lip rounding and voicing contrast
+
+Protruding/rounding the lips lengthens the vocal tract and lowers acoustic resonance (raising `s`, lowering body height); unrounding/spreading shortens it and raises resonance (lowering `s`, raising body height). Let **R₀** be the usual rounding of the base Sanskrit category and **R** be the lip gesture of the chosen reading (`0` unrounded, `0.5` compressed, `1` rounded). Let `g₀` and `g` be the reference and actual voicing (allowing voiced/voiceless IPA overrides such as Tibetan voiceless `[h]` vs Sanskrit voiced `[ɦ]`, or Greek voiced `[v]` vs `[f]`).
 
 ```text
-s = clamp((1 − L + P − 0.25 × (R − R₀)) / 2, 0.025, 0.975)
+s = clamp(s₀ + ⅛(R − R₀) + 0.04(g − g₀), 0.025, 0.975)
 ```
 
-| Sound | L | P | s | Shape |
-| --- | ---: | ---: | ---: | --- |
-| A | 0 | 1 | 0.975 | About 25.45 times taller than wide |
-| U | 1 | 1 | 0.5 | Circle |
-| M | 1 | 0.05 | 0.025 | About 25.45 times wider than tall |
-| I | 0.25 | 1 | 0.875 | Tall oval |
-| O | 0.5 | 1 | 0.75 | Tall oval |
-| K | 0 | 0 | 0.5 | Circle |
+| Sound | Base `h₀` | `s` | Shape |
+| --- | ---: | ---: | --- |
+| A | 2.5% | 0.975 | About 25.45 times taller than wide |
+| O | 25% | 0.75 | Tall oval |
+| U | 50% | 0.5 | Circle |
+| E | 70% | 0.30 | Wide oval |
+| I | 85% | 0.15 | Wide oval |
+| M / ṃ | 97.5% | 0.025 | About 25.45 times wider than tall |
+| K | 66% | 0.34 | Wide oval (distinct from U) |
 
-Neither the sign nor the factor 0.25 follows from AUM. They are new assumptions. The 2.5% inset is another choice, matched to half the registry's nasal opening. The same rule applies to the 60 original categories and the IPA refinements. A labial closure in m does not require rounding. U and a brief K still coincide at the circle. A closing hum written as ṃ coincides with m. If such pairs reliably feel different, the model discards information that matters.
+Both the base resonance table and the `±⅛` lip-rounding weight (with `0.5` for lip compression) are explicit hypotheses to test in direct interoceptive practice. A closing hum written as `ṃ` coincides with `m` at `97.5%`. If any family feels consistently higher or lower in practice, those numbers can be adjusted cleanly in one table.
 
-A written phrase specifies landmarks along a candidate trajectory. In automatic timing the time between positions is proportional to their angular distance. Adding or removing an intermediate landmark on the same straight path changes neither its motion nor its area. Identical neighboring positions share a time. Separate cues help read them. A reversal can change direction without adding a hold.
+### Natural phonetic pacing (and exact constant speed for AUM)
 
-**A moving nucleus.** [Sanskrit ai and au](https://prakrit.info/vrddhi/grammar/chapter-1/) glide from an open vowel toward i or u. We include those two gestures in the motion, passing the single compound marker on the way. This preserves syllable count and any time pin. It predicts a surprising equivalence. Spoken Aim traverses s = 0.975 → 0.9375 → 0.875 → 0.025 before reaching silence. AUM traverses 0.975 → 0.5 → 0.025. Both cover the whole arc in one direction at a constant rate, so their filled shapes agree at every time. The vowel cues and the moment of closure preparation differ. A perceived difference in the path itself would be evidence against this simplification.
+Standalone **AUM** (`ॐ`, `AUM`, `Om`, `Ohm`, `a u m`) and its exact time-reverse (`m u a`) retain exact constant angular speed (`s = 1 − t`, `area = sin(πt)`, exact two-term Fourier `½ − ½ e^{2πit}`).
 
-To open and close a partial sweep, extend the initial and final directions by up to 0.025. At an interior end the radius goes to zero smoothly over the extension. A single fixed position opens and closes in place with `ρ = sin(πt)`. These are decisions about how to handle missing information. If a body draft supplies explicit times, those times take precedence.
+All other unpinned phrases pace themselves by **phonetic duration weights** rather than angular jump distance `|Δs|`, so sustained vowels and closing hums carry the movement while quick stops pass briskly without grabbing half the pass:
+
+- Long vowels (`ā, ī, ū, ṝ, ḹ, e, o, ai, au`): weight `2.0`
+- Closing nasal hums (`m, ṃ, ṅ, n, ñ, ṇ` in coda): weight `1.5`
+- Short vowels (`a, i, u, ṛ, ḷ, ê, ô`): weight `1.15`
+- Onset nasals: `0.55` (`0.65` in short 2-phone words like `mu`)
+- Approximants / fricatives / final breath: `0.45–0.55`
+- Stops (`p, b, t, d, k, g, c, j`): `0.25` plain / `0.35` aspirated
+- Silent fade boundaries: `0.45`
+
+**A moving nucleus.** [Sanskrit ai and au](https://prakrit.info/vrddhi/grammar/chapter-1/) glide continuously inside one syllable from open `a` (2.5%) toward `i` (85%) or `u` (50%), passing the single labeled midpoint (`ai` 44%, `au` 25%) without adding an extra syllable. Because `aiṃ` rises through bright `i` (85%) under phonetic pacing, `aiṃ` and `aim` share the exact same `[m]` crown hum as `aum` while tracing a distinct vowel trajectory and harmonic spectrum.
+
+To open and close a partial sweep, extend the initial and final directions by up to 0.025. At an interior end the radius goes to zero smoothly over the extension. A single fixed position opens and closes in place with `ρ = sin(πt)`. If a body draft supplies explicit times, those times take precedence.
 
 ## Mapping to the body and back
 
@@ -156,13 +178,13 @@ height = H + s(V − H)
 s      = (height − H) / (V − H)
 ```
 
-The **shape** covers the entire interval by construction. The **body** can cover any chosen subinterval. Replacing height with its reflection leaves every shape and every Fourier coefficient unchanged. Articulation orders the gestures from opening through rounding to closure. To assign an upward or downward direction on a spine we need a separate observation or convention.
+The **shape** covers the entire interval by construction. The **body** can cover any chosen subinterval. Replacing height with its reflection leaves every shape, Fourier coefficient, and optional pitch glide unchanged.
 
-Fresh work uses the whole [upward scale](https://www.ramseykilani.ca/mantras/?range=full). With `V = 0` and `H = 1`, height equals `1 − s`. For a full straight sweep at constant angular speed, including AUM and the current Aim reading, this gives `height(t) = t` throughout. A, U and M land at **2.5%, 50% and 97.5%**. The O mark is at 25%. The 0% and 100% limits are silent. A shorter phrase uses its actual landmarks on this same scale without any per-word rescaling.
+Fresh work uses the whole [upward scale](https://www.ramseykilani.ca/mantras/?range=full) as the **settled basis** of the project. With `V = 0` and `H = 1`, height equals `1 − s`. For standalone AUM this gives `height(t) = t` throughout: A, U and M land at **2.5%, 50% and 97.5%**. The O mark is at 25%. The 0% and 100% limits are silent. A shorter phrase uses its actual landmarks on this same scale without any per-word rescaling.
 
-There is a reason to test ascent first. In [this translation of the Bhāgavata Purāṇa, 11.14.34](https://vedabase.io/en/library/sb/11/14/34/), the breath ascends to the heart and Om continues upward. The Sanskrit verse describes a continuous Om in the heart. The translation supplies detail about the base and distance. It gives no separate A, U and M heights. A [modern nāda exercise](https://www.devvratyoga.com/learning-resources/nadanusandhana/) and [Ramakrishna Math guidance](https://www.rkml.org/downloads/wm24may13.pdf#page=1) direct attention from the lower body through the middle toward the head. These are instructions for attention. A spontaneous report may differ.
+Rising Om aligns with both ancient textual accounts and the owner’s interoceptive experience. In [this translation of the Bhāgavata Purāṇa, 11.14.34](https://vedabase.io/en/library/sb/11/14/34/), the breath ascends to the heart and Om continues upward. A [modern nāda exercise](https://www.devvratyoga.com/learning-resources/nadanusandhana/) and [Ramakrishna Math guidance](https://www.rkml.org/downloads/wm24may13.pdf#page=1) likewise direct attention from the lower body through the middle toward the head. Rather than debating contrary directions for Om, we take rising Om as the foundation and use it to extrapolate to all other sounds.
 
-The earlier [belly-to-head span](https://www.ramseykilani.ca/mantras/?range=chant) maps every s into 16–92%. That made the outer regions unreachable, even for AUM. It remains available explicitly. **Range** preserves the rising orientation and keeps the two limits at least five percentage points apart. Opening a descending design for editing keeps its extent and restores the upward hypothesis. Historical observations and saved originals keep their recorded ranges.
+The earlier [belly-to-head span](https://www.ramseykilani.ca/mantras/?range=chant) maps every s into 16–92%. It remains available explicitly. **Range** preserves the rising orientation and keeps the two limits at least five percentage points apart. Opening a descending design for editing keeps its extent and restores the upward basis.
 
 ### Are the outer points the limits?
 
@@ -198,44 +220,40 @@ The frequency midpoint is 586.6 THz, or 511.0 nm. A scale linear in wavelength w
 
 ### Does Mu go the other way?
 
-[Compare Mu](https://www.ramseykilani.ca/mantras/?view=mu) with AUM and its exact time reverse. For [Zen Mu](https://www.mountaincloud.org/shukman-case-1-gateless-gate-joshus-dog-mu/), the nearest short Sanskrit form is मु. [Japanese vowel descriptions](https://ielp.ehe.osu.edu/files/2025/09/IPA_Japanese.pdf#page=3) allow lip compression or an unrounded realization. [Sanskrit u](https://vishvasa.github.io/sanskrit/vyAkaraNam/whitney/06_Chapter_II_PRONUNCIATION/) is rounded. We retain the same base gesture and vary only R. Compression and protrusion are distinct movements, so putting compression halfway along this scale is an experimental choice.
+[Compare Mu](https://www.ramseykilani.ca/mantras/?view=mu) with AUM and its exact time reverse. For [Zen Mu](https://www.mountaincloud.org/shukman-case-1-gateless-gate-joshus-dog-mu/), the nearest short Sanskrit form is मु. [Japanese vowel descriptions](https://ielp.ehe.osu.edu/files/2025/09/IPA_Japanese.pdf#page=3) allow lip compression or an unrounded realization. [Sanskrit u](https://vishvasa.github.io/sanskrit/vyAkaraNam/whitney/06_Chapter_II_PRONUNCIATION/) is rounded. We retain the same base gesture and vary only R. Because rounding lengthens the vocal tract and lowers resonance while unrounding raises it, relaxing the lips keeps Mu higher above the circle (closer to `m`), whereas fully rounded Sanskrit `[mu]` reaches farthest back down to the 50% circle:
 
 | Selected reading | R | s at the vowel | Full-axis height | Fraction of AUM retraced |
 | --- | ---: | ---: | ---: | ---: |
-| Japanese 無 [mɯᵝ], compressed | 0.5 | 0.5625 | 43.75% | 56.58% |
-| Japanese [mɯ], unrounded | 0 | 0.625 | 37.5% | 63.16% |
+| Japanese 無 [mɯᵝ], compressed | 0.5 | 0.4375 | 56.25% | 43.42% |
+| Japanese [mɯ], unrounded | 0 | 0.375 | 62.5% | 36.84% |
 | Sanskrit मु [mu], rounded | 1 | 0.5 | 50% | 50% |
 
-The denominator is the marked AUM span, 0.975 − 0.025. Divide the distance from m to the vowel by that span. These fractions describe distance along s, excluding the two fades. None reaches O at 0.75 or A at 0.975. AUM's orientation on the body remains an independent hypothesis.
+The denominator is the marked AUM span, 0.975 − 0.025. Divide the distance from m to the vowel by that span. These fractions describe distance along s, excluding the two fades. None reaches O at 0.75 or A at 0.975.
 
 See the [complete pronunciation audit](PRONUNCIATION.md) for the selected readings, approximation limits and sources.
 
 ### From the body back to words
 
-The inverse recovers a continuous coordinate within the chosen limits. Finding words is a second, approximate step. The sound inventory is finite and many gestures coincide. The editor chooses the nearest position with feeling as a tie-breaker. **Fit one seed** searches allowed sequences for two or three ordered targets, minimizing squared height error weighted by squared intensity. Several can tie. Some targets are unreachable. This search and the inverse Fourier transform answer different questions.
+The inverse recovers a continuous coordinate within the chosen limits. Finding words is a second, approximate step. Current Studio searches a **chantable pool** of open vowels, lip-refined vowels, syllables (`CV` and `CVṃ`, including chakra bījas and classic seeds), and sustained nasal hums (`m, ṃ, ṅ, n, ñ, ṇ`) spanning `2.5%–97.5%` with zero unpronounceable bare stops. The editor chooses the nearest height with feeling (**Tight** → open/clear, **Heavy** → airy/aspirated, **Buzzing** → humming/nasal) and simplicity as tie-breakers. **Fit one seed** searches allowed ordered sequences for two or three targets, minimizing squared height error weighted by squared intensity. Several can tie. This search and the inverse Fourier transform answer different questions.
 
-The body bars accumulate the filled area over time in 256 spatial samples. Grouping into 3 or 7 bands leaves the path unchanged. The ink follows the exact predicted height between samples. The guide uses a separate voice model. Its power follows the area at constant articulatory strength. The pitch, color and body assignments are projections and do not measure an internal physical signal.
+The body bars accumulate the filled area over time in 256 spatial samples. Grouping into 3 or 7 bands leaves the path unchanged. The ink follows the exact predicted height between samples. The guide uses a separate voice model. Its power follows the area at constant articulatory strength. Optional pitch glide rises with `1 − s` and stays independent of the body range. The pitch, color and body assignments are projections and do not measure an internal physical signal.
 
-## How to challenge the hypothesis
+## How to test the map in practice
 
-A way to distinguish a calculation from an observation is to state what could change your mind before you look at the prediction.
+The primary test is direct interoceptive practice on sounds beyond A–U–M: look at what the mathematical map predicts for another sound, take that sound into silent or voiced practice, and notice whether what arises in the body matches the map.
 
 | Trial | Prediction under the current rule | What would call the rule into question |
 | --- | --- | --- |
-| AUM with three, two or no labels | The encoded path is identical. | A change in the rendered path points to an implementation error. A change in felt movement with the same path suggests that the labels themselves matter to the person. |
-| AUM and Aim with the selected final hum | The vowel gestures differ, but their full sweeps coincide. | A repeatable difference in a freshly drawn path suggests the scalar coordinate or timing rule loses information. |
-| Mu with a compressed vowel | The vowel lands at 43.75% on the full axis. The unadjusted rule predicts 50%. | Equal or smaller errors for the unadjusted rule give no reason to prefer the added lip term for those trials. |
-| A target path and a fitted sequence | The fitted spelling recovers the model’s predicted positions, allowing ties. | A fresh report can miss even a mathematically exact fit. That challenges the body mapping, independently of the search algorithm. |
+| AUM with three, two or no labels | The encoded path and 2-term Fourier spectrum (`½ − ½ e^{2πit}`) are identical. | A change in the rendered path points to an implementation error. A change in felt movement with the same path suggests the labels themselves matter to the person. |
+| Front vs. back vowels (`a, o, u, e, i`) | Vowels ascend from Root to Brow (`a 2.5% → o 25% → u 50% → e 70% → i 85%`), with closed hums at the crown (`m/ṃ 97.5%`). | Consistently feeling `i` or `e` lower than `u`, or `o` higher than `u`, would call the acoustic vowel ordering into question. |
+| Chakra bījas (`laṃ, vaṃ, raṃ, yaṃ, haṃ`) | Onsets step upward through the torso (`16% → 22% → 34% → 56% → 68%`), each opening into `a` and rising into the crown hum. | Feeling a different relative order across those five onsets would challenge the chakra-bīja alignment. |
+| Mu with compressed, unrounded, and rounded lips | Unrounding raises height: `[mu]` reaches 50% (circle), `[mɯᵝ]` reaches 56.25%, and `[mɯ]` reaches 62.5%. | Feeling unrounded `[mɯ]` drop *lower* than rounded `[mu]` would invert the lip-rounding sign; feeling no difference would challenge adding the lip term. |
+| *Oṃ maṇi padme hūṃ* (Sanskrit vs. Tibetan) & *So Haṃ* | Sustained vowels and hums hold the rhythm while `ṇi/ni` rises to 85% and `me/pe` sits at 70%; Sanskrit *pad* drops to 2.5% while Tibetan *pe* stays high at 70%. | Feeling *pad* and *pe* move identically, or feeling stops dominate the rhythm, would challenge the height and beat-weight rules. |
+| Body → Mantra suggestions | Chantable syllables and hums cover 0–100% cleanly without bare stops. | Practicing a suggested syllable and reliably feeling it in a different region points to where the sound table needs revision. |
 
-1. Open **Test without hints**. Try a mantra in your mind or aloud before looking at a prediction. You can record the condition, a drawing, individual positions, no sensation or a note. No microphone is needed.
-2. For a drawing, move from left to right. The stroke width represents one pass. Studio resamples the drawing at 129 equally spaced boundaries and compares height at the midpoints of 128 intervals. This gives one trial. It preserves the drawn order and relative timing without weighting fast and slow pointer events differently.
-3. Compare the mean absolute gap in body-height percentage points with a constant guess at the chosen range’s midpoint. A smaller gap is closer. A reversal, a systematic mismatch or a midpoint that performs just as well can weaken the model. Unfelt and skipped responses stay distinct and do not enter height averages.
-4. **Which body range fits better?** tests both rising ranges and their still midpoints against the same report. If you fit a range from individual A and M positions, the slope is `(feltA − feltM)/(sA − sM)`. Solve for the intercept and clip to the body. U is held out. Without clipping it should land halfway between A and M. Reports with a descending or near-flat fit remain valid observations. They do not become new rising ranges.
-5. When a lip correction changes the prediction, Studio compares the mean absolute error with and without that correction. Only affected, numerically marked sounds contribute to the mark comparison. Each free drawing is one trial. Both paths use the same body range and automatic timing rule. Fixed-time body drafts are excluded from the drawing comparison. Skips and absence of sensation supply no height. No parameter is trained on the result.
-6. Repeat on other days. Compare mental and voiced trials. **My observations** keeps drawings and individual marks separate and retains earlier predictions. Results labeled **Before lip rounding** keep their original values.
-7. To test the other direction, send a drawing to **Body → Mantra**. Up to seven editable points approximate the drawing. Save the full observation first if you want to keep it. Try the suggested sound, then make a new report. A good mathematical fit to your request does not guarantee a matching experience.
-
-A person can remember a drawing or intended target. Hiding the immediate prediction reduces one cue. It cannot provide full blinding. These are first-person comparisons under the conditions you report. Nothing here measures spinal frequencies or autonomic states. Saving an observation is optional. The record stays in this browser unless you include it in an exported backup. The mathematical CSVs exclude reports and notes.
+1. **Explore a sound beyond A–U–M.** Enter a mantra or sound, inspect its filled oval, rising/falling body line, and live **Frequency** view together.
+2. **Practice it in the body.** Step away from the screen or sit with the map—silently in the mind or aloud—and notice whether the felt movement matches what the map predicts.
+3. **Share what happened directly.** Practitioners do **not** report phenomena inside the tool. Talk directly with the project owner about what matched, what felt different, or what the actual map looks like for that sound, so the equations and code can be refined explicitly.
 
 ## Readings and preserved editions
 
@@ -243,4 +261,4 @@ The [Māṇḍūkya Upaniṣad, verse 8](https://www.franpritchett.com/00indciv/
 
 [Previous outline release](https://6d351b6f-lissajous-mantras.kilani-ramsey.workers.dev/) · [Previous Spectrum](https://www.ramseykilani.ca/mantras/?map=spectrum) · [Earlier Studio](https://www.ramseykilani.ca/mantras/?map=legacy) · [Classic](https://www.ramseykilani.ca/mantras/classic/)
 
-The calculation runs through [the sweep](src/math/sweep.ts), [ellipse geometry](src/math/ellipse.ts) and [Fourier transform](src/math/fourier.ts). See [the ordered search](src/studio/axis-fit.ts), [report format and scoring](src/studio/observations.ts) and [acceptance checks](PROJECT_INTENT.md#checks-that-carry-the-intent-into-code) for how to test both directions.
+The calculation runs through [the sweep](src/math/sweep.ts), [ellipse geometry](src/math/ellipse.ts) and [Fourier transform](src/math/fourier.ts). See [the ordered search](src/studio/axis-fit.ts) and [acceptance checks](PROJECT_INTENT.md#checks-that-carry-the-intent-into-code) for how to test both directions.

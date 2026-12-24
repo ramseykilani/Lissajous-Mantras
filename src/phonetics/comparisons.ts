@@ -44,7 +44,7 @@ export function explainPair([a, b]: Pair, studio = false, spectrum = false, elli
   const endings = [left.id, right.id];
   if (a === b) return "Both sides use the same sounds. Choose another word to see what changes.";
   if (ellipse && fullSweep(first) && fullSweep(second) && first.length!==second.length) {
-    return "Both readings end with the same [m] hum. The vowels pass through different landmarks, yet both travel the full span without turning. At constant speed the two movements coincide.";
+    return "Both readings close with the same [m] hum at the crown, while their vowels trace different heights and timings along the span.";
   }
   if (endings.includes("ma") && endings.includes("anusvara")) {
     const same = first.length === second.length && first.slice(0,-1).every((pt,i) => pt.id === second[i].id);

@@ -69,8 +69,8 @@ export function readingNotes(score:Performance) {
     const s=verticality(target);
     const lips=id==="au" ? "Round into u" : target.rounding===1 ? "Rounded" : target.rounding===.5 ? "Compressed" :
       target.p===1 ? "Unrounded" : target.s===1 && target.p<=.05 ? "Closed" : "—";
-    return `<tr><th>${esc(phone ?? ipa[id] ?? iast)}</th><td>${phone==="ʔ" ? "L=0, P=0" : esc(spell([id]))}</td><td>${lips}</td>
-      <td>${s}</td><td>${heightPercent(bodyAt(s,axis))}</td></tr>`;
+    return `<tr><th>${esc(phone ?? ipa[id] ?? iast)}</th><td>${phone==="ʔ" ? "throat stop" : esc(spell([id]))}</td><td>${lips}</td>
+      <td>${Number(s.toFixed(4))}</td><td>${heightPercent(bodyAt(s,axis))}</td></tr>`;
   }).join("");
   return note+`<details class="reading-math">
     <summary>How these sounds map to the body ${icon("down")}</summary>
@@ -86,7 +86,7 @@ export function readingNotes(score:Performance) {
       const height=(sound:string)=>heightPercent(bodyAt(verticality(getTarget(sound)),axis));
       return `<p>For ${id}, the marker sits inside one moving vowel. It glides from ${a} (${height(a)}) to ${b} (${height(b)}) with no extra syllable.</p>`;
     }).join("")}
-    <p>Each sound starts with a Sanskrit place and opening. A change from its usual lip rounding shifts the marker. A full change toward rounding lowers s by ⅛. Compression counts as half a change here.</p>
-    <p>These are predictions. Stress, tone and duration stay in the pronunciation guide. They add no extra stops or changes in height.</p>
+    <p>Each sound starts from its vocal-tract and Sanskrit resonance position. A change from its usual lip rounding shifts the marker: full rounding lowers body height (raises s by ⅛); unrounding raises body height (lowers s by ⅛). Compression counts as half a change here.</p>
+    <p>These are predictions. Beyond standalone AUM, phonetic duration shapes phrase pacing so long vowels and hums hold longer than quick stops. Stress and tone stay in the pronunciation guide without changing height.</p>
   </details>`;
 }

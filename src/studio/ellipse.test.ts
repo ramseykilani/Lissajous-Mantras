@@ -102,7 +102,7 @@ describe("Geometry as a testable body hypothesis",()=>{
     for(const point of score.parsed.timed.slice(1,-1)) {
       const f=score.pose(point.t),raw=getTarget(point.id);
       expect(f.focus).toBeCloseTo(bodyAt(verticality(raw),descending),12);
-      const radius=raw.p>=.99 || raw.nasal>=.5 ? 1 : Math.max(.35,Math.min(1,.35+.55*raw.p+.10*raw.ghosa));
+      const radius=raw.p>=.99 || raw.nasal>=.5 ? 1 : (1+2*raw.p)/3;
       const model=ellipseAt(verticality(raw),radius);
       expect(f.ellipse!.v).toBeCloseTo(model.v,11);
       expect(f.ellipse!.area).toBeCloseTo(model.area,11);
@@ -112,16 +112,14 @@ describe("Geometry as a testable body hypothesis",()=>{
     expect(score.parsed.timed.length).toBe(62);
     const ending=(word:string)=>{const s=shape(word);return s.pose(s.parsed.timed.at(-2)!.t).ellipse!.v;};
     expect(ending("aim")).toBeCloseTo(ending("ॐ"),12);
-    // Pure orthogonal Sanskrit ordering across vowels, semivowels (oṣṭha→tālu→breath), and stop voicing/aspiration
+    // Pure parameter-free Pāṇini ordering: h = (sthāna + anunāsika) / 2
     const h=(id:string)=>Number(bodyAt(verticality(getTarget(id)),up).toFixed(4));
-    expect([h("a"),h("o"),h("u"),h("e"),h("i"),h("ma")]).toEqual([.025,.25,.5,.7001,.85,.975]);
-    expect(h("va")).toBeLessThan(h("la"));
-    expect(h("la")).toBeLessThan(h("ra"));
-    expect(h("ra")).toBeLessThan(h("ya"));
-    expect(h("ya")).toBeLessThan(h("ha"));
-    expect(h("ba")).toBeLessThan(h("pa"));
-    expect(h("ga")).toBeLessThan(h("ka"));
-    expect(h("pa")).toBeLessThan(h("pha"));
+    expect([h("a"),h("e"),h("i"),h("o"),h("u"),h("ma")]).toEqual([.025,.0625,.125,.25,.5,.975]);
+    expect([h("nga"),h("nya"),h("nna"),h("na"),h("ma")]).toEqual([.5,.625,.75,.875,.975]);
+    expect(h("ha")).toBeLessThan(h("ya"));
+    expect(h("ya")).toBeLessThan(h("ra"));
+    expect(h("ra")).toBeLessThan(h("la"));
+    expect(h("la")).toBeLessThan(h("va"));
   });
   it("can reverse or restrict the body axis without altering the curve or pitch",()=>{
     const base=shape("śrīṃ"), axis={vertical:.22,horizontal:.68};

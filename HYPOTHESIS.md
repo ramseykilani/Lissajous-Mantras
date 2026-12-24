@@ -134,55 +134,40 @@ The source establishes the readings. **The percentages are predictions of our ru
 
 ## How other sounds enter the experiment
 
-**Guiding principle — Sanskrit’s own orthogonal math (zero per-letter hardcoding).** Rather than using a hand-authored lookup table per phoneme, Studio derives every sound’s rising body height `h ∈ [0.025, 0.975]` (shape coordinate `s = 1 − h`) from a single closed-form equation (`orthogonalHeight` in `src/math/ellipse.ts`) over the six orthogonal axes built into Pāṇini / *Śikṣā* phonology:
-
-- `sthāna` (`L`: `0` *kaṇṭha*, `0.125` *kaṇṭha-tālu*, `0.25` *tālu*, `0.50` *mūrdha* / *kaṇṭha-oṣṭha*, `0.75` *danta*, `1.0` *oṣṭha*)
-- `ābhyantara prayatna` (`p`: `1` *vivṛta* vowels, `0.6` *īṣat-vivṛta* fricatives/aspirate, `0.3` *īṣat-spṛṣṭa* semivowels, `0.05` *anunāsika*, `0` *spṛṣṭa* stops)
-- `anunāsika` (`nasal ∈ {0, 1}` cranial/nasal resonance)
-- `oṣṭhya-vṛtta` (`R ∈ [0, 1]` lip rounding)
-- `ghoṣa` (voicing) and `prāṇa` (breath/aspiration)
+**Guiding principle — pure parameter-free Pāṇini *Śikṣā* math (zero fitted constants).** Rather than fitting constants to match expected chakras or using a hand-authored lookup table, Studio derives every sound’s rising body height `h ∈ [0.025, 0.975]` directly from Pāṇini’s orthogonal *sthāna* (`L`: `0` *kaṇṭha*, `¼` *tālu*, `½` *mūrdha*/*kaṇṭha-oṣṭha*, `¾` *danta*, `1` *oṣṭha*; `⅛` *kaṇṭha-tālu*) and *anunāsika* (`nasal ∈ {0, 1}`), anchored strictly on rising A–U–M (`a = 0`, `u = ½`, `m = 1`):
 
 ```text
-If nasal = 1 (anunāsika):
-  h = clamp(0.88 + 0.095·L, 0.025, 0.975)
-
-Otherwise (oral cavity resonance):
-  cavity(L)    = 0.85·(L / 0.25)^0.28           for L ≤ 0.25  (kaṇṭha → tālu)
-               = 0.375                          for kaṇṭha-oṣṭha rounded vowels (o, au)
-               = 0.85 − 0.30·(L − 0.25)         for L > 0.25  (tālu → oṣṭha)
-  closureScale = 1                              for vowels (p = 1)
-               = 0.45 + 0.45·p                  for consonants (p < 1)
-  breathLift   = 0.68·prāṇa·(1 if L=0 else 0.22) + 0.06·(1 − ghoṣa)   (for p < 1)
-  h            = clamp(cavity·closureScale + breathLift − ⅛·R, 0.025, 0.975)
+h = clamp((L + nasal) / 2 − (R − R₀) / 8, 0.025, 0.975)
+s = (2 / π) · arccos(√h)
 ```
 
-| Sound | Orthogonal features | Derived `h` | Shape `s` |
+- The lip-rounding term `−(R − R₀) / 8` is identically `0` for all Sanskrit reference sounds (`R = R₀`) and activates only when an explicit IPA reading varies lip rounding (e.g., Japanese compressed `[mɯᵝ]` = `56.25%` and unrounded `[mɯ]` = `62.5%` vs. rounded Sanskrit `[mu]` = `50%`).
+
+| Sound | Pāṇini `(L, nasal)` | Derived `h` | Shape `s = (2/π) arccos(√h)` |
 | --- | --- | ---: | ---: |
-| A (`a/ā`) | `L=0, p=1, R=0` | 2.5% | 0.975 |
-| O (`o/au`) | `L=0.5 (kaṇṭha-oṣṭha), p=1, R=1` | 25.0% | 0.750 |
-| U (`u/ū`) | `L=1, p=1, R=1` | 50.0% | 0.500 |
-| E (`e`) | `L=0.125 (kaṇṭha-tālu), p=1, R=0` | 70.0% | 0.300 |
-| I (`i/ī`) | `L=0.25 (tālu), p=1, R=0` | 85.0% | 0.150 |
-| M / ṃ | `L=1, nasal=1` | 97.5% | 0.025 |
-| G (`ga`) | `L=0 (kaṇṭha), p=0, ghoṣa=1` | 2.5% | 0.975 |
-| H (`ha`) | `L=0 (kaṇṭha), p=0.6, prāṇa=1` | 68.0% | 0.320 |
+| A (`a/ā`), K/G | `(0, 0)` | 2.5% | 0.899 |
+| E (`e`), AI (`ai`) | `(⅛, 0)` | 6.25% | 0.840 |
+| I (`i/ī`), C/J, Y, Ś | `(¼, 0)` | 12.5% | 0.770 |
+| O (`o/au`), Ṛ, Ṭ/Ḍ, R, Ṣ | `(½, 0)` | 25.0% | 0.667 |
+| Ḷ, T/D, L, S | `(¾, 0)` | 37.5% | 0.580 |
+| U (`u/ū`), P/B, V | `(1, 0)` | 50.0% | 0.500 |
+| Ṅ, Ñ, Ṇ, N | `(0..¾, 1)` | 50% · 62.5% · 75% · 87.5% | 0.500 → 0.230 |
+| M / ṃ | `(1, 1)` | 97.5% | 0.101 |
 
-Notice what emerges **without hardcoding any mantra**: `a, o, u, e, i, m` hit their exact anchors; lip rounding (`−⅛·R`) gives rounded `[mu]` = `50%`, compressed `[mɯᵝ]` = `56.25%`, and unrounded `[mɯ]` = `62.5%`; velar `g` shares *kaṇṭha* (`2.5%`) with `a` so Gaṇapati’s `gaṃ` peaks at **Root**; `hūṃ` lights up **Heart + Throat**; and `aiṃ` peaks at **Throat**. Every coefficient in `orthogonalHeight` is an explicit hypothesis to test in direct interoceptive practice.
+**Open empirical test (`i` vs. `u`):** Pure linear Pāṇini places palatal `i` (*tālu*, `¼`) at `12.5%` and `e` at `6.25%`, below `u` (`50%`). If sustained interoceptive practice consistently feels `i` *higher* than `u` (toward the brow, matching front-cavity acoustic resonance $F_2$), that observation directly challenges linear *sthāna* without having baked in fitted constants ahead of time.
 
-A naming detail matters when reading the code. In the Studio implementation, `target.s` is Sanskrit *sthāna* **L** (retained for Spectrum and Earlier Studio), `orthogonalHeight(target)` computes `h`, and `verticality(target)` returns `1 − h`.
+A naming detail matters when reading the code. In the Studio implementation, `target.s` is Sanskrit *sthāna* **L**, `orthogonalHeight(target)` computes `h`, `verticality(target)` returns `s = (2/π) arccos(√h)`, and `bodyAt(s, axis)` maps `s` back to `h = cos²(πs/2)`.
 
 ### Sanskrit *prayatna* radius modulation
 
-Locking radius to `ρ = 1` everywhere caused brief consonant stops (`p`, `t`, `d`, `k`) and transitions between closed nasals and open vowels to flash full-area circles when crossing 50%. Using Sanskrit’s own orthogonal openness (*ābhyantara prayatna* `p`), nasal resonance (*anunāsika*), and voicing (*ghoṣa*):
+Using Pāṇini’s orthogonal openness (*ābhyantara prayatna* `p ∈ [0, 1]`) and nasal resonance (*anunāsika*):
 
 ```text
-ρ = 1                                         if p ≥ 0.99 (vivṛta vowel) or nasal = 1 (anunāsika)
-ρ = clamp(0.35 + 0.55·p + 0.10·ghoṣa, 0.35, 1) otherwise
+ρ = 1                  if p ≥ 0.99 (vivṛta vowel) or nasal = 1 (anunāsika)
+ρ = (1 + 2·p) / 3      otherwise (stops ⅓, semivowels 0.53, fricatives 0.73)
 ```
 
-- Open vowels (`a, ā, i, u, e, o`) and sustained nasals (`m, ṃ, n, ṅ, ñ, ṇ`) keep full radius `ρ = 1` (leaving standalone AUM completely unchanged).
-- Voiced breath `h` (`0.78`), sibilants `ś/ṣ/s` (`0.68`), semivowels `y/r/l/v` (`0.615`), voiced stops (`0.45`), and unvoiced stops (`0.35`) constrict smoothly in proportion to oral closure without dropping to zero mid-word.
-- **How to challenge it:** If sustained stops or semivowels feel as full-bodied as open vowels, or if sustained low/high vowels (`ā`, `m`) need an area rule independent of `sin(πs)`, revise `prayatnaRadius` in `src/math/ellipse.ts`.
+Open vowels and sustained nasals keep full radius `ρ = 1` (leaving standalone AUM completely unchanged), while oral consonants constrict linearly in proportion to oral closure without dropping to zero mid-word.
 
 ### Smooth wave motion & natural phonetic pacing (exact constant speed for standalone AUM)
 

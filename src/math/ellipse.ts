@@ -33,49 +33,21 @@ export const audibleLimit = margin;
 export const isAxis = (a:BodyAxis) => !!a && [a.vertical,a.horizontal].every(n=>Number.isFinite(n)&&n>=0&&n<=1)
   && Math.abs(a.vertical-a.horizontal)>=minimumSpan-1e-10;
 
-// Pure orthogonal Sanskrit height equation (zero per-letter hardcoding).
-// Derived solely from Pāṇini / Śikṣā orthogonal axes:
-// - sthāna (s: 0 kaṇṭha → 0.25 tālu → 0.5 mūrdha → 0.75 danta → 1 oṣṭha)
-// - ābhyantara prayatna (p: 1 vivṛta → 0.6 īṣat-vivṛta → 0.3 īṣat-spṛṣṭa → 0 spṛṣṭa)
-// - anunāsika (nasal: cranial/nasal cavity resonance, 88% → 97.5%)
-// - oṣṭhya-vṛtta (lip rounding R: −⅛ per unit R, lengthening the vocal tract)
-// - ghoṣa (voicing) and prāṇa (breath/aspiration)
-type Gesture = Pick<ArticulationTarget,"s"|"p"|"nasal"|"rounding"|"referenceRounding"|"ghosa"|"prana">;
+// Pure parameter-free Pāṇini / Śikṣā height equation (zero fitted constants):
+//   h = clamp((sthāna + anunāsika) / 2 − (R − R₀) / 8, 0.025, 0.975)
+// Anchored strictly on rising A–U–M:
+//   a (0, 0) → 2.5%, o (½, 0) → 25%, u (1, 0) → 50%, m/ṃ (1, 1) → 97.5%.
+// Lip rounding contrast −(R − R₀)/8 applies only when an IPA reading differs
+// from the Sanskrit reference rounding (e.g. Japanese [mɯᵝ] = 56.25%, [mɯ] = 62.5%).
+type Gesture = Pick<ArticulationTarget,"s"|"p"|"nasal"|"rounding"|"referenceRounding">;
 export const roundingWeight = 1/4;
 export function lipAdjustment({referenceRounding=0,rounding=referenceRounding}:Pick<ArticulationTarget,"rounding"|"referenceRounding">) {
   return roundingWeight * (unit(rounding) - unit(referenceRounding));
 }
 export function orthogonalHeight(gesture:Gesture) {
   const s = unit(gesture.s);
-  const p = unit(gesture.p);
   const nasal = unit(gesture.nasal ?? 0);
-  const R = unit(gesture.rounding ?? gesture.referenceRounding ?? 0);
-  const refR = unit(gesture.referenceRounding ?? 0);
-  const ghosa = unit(gesture.ghosa ?? 1);
-  const prana = unit(gesture.prana ?? 0);
-
-  // 1. Anunāsika (cranial/nasal chamber): ṅ (88%) → m/ṃ (97.5%)
-  if (nasal >= 0.5) return Math.max(heightLimit, Math.min(1 - heightLimit, 0.88 + 0.095 * s));
-
-  // 2. Oral cavity acoustic resonance from sthāna s:
-  //    Peaks at hard palate tālu (s = 0.25 → 0.85), drops to deep throat kaṇṭha (s = 0 → 0),
-  //    lengthens toward lips oṣṭha (s = 1 → 0.625 unrounded, 0.50 rounded).
-  //    Compound kaṇṭha-oṣṭha rounded vowels (o/au: s = 0.5, p = 1, refR = 1) sit halfway (0.375 − 0.125 = 0.25).
-  let cavity: number;
-  if (s <= 0.25) {
-    cavity = 0.85 * Math.pow(s / 0.25, 0.28);
-  } else if (p >= 0.99 && refR >= 0.5 && s < 0.9) {
-    cavity = 0.375;
-  } else {
-    cavity = 0.85 - 0.30 * (s - 0.25);
-  }
-
-  // 3. Oral closure (prayatna) scales cavity resonance; turbulent breath (prāṇa) & voicelessness lift throat/palate
-  const closureScale = p >= 0.99 ? 1 : 0.45 + 0.45 * p;
-  const breathLift = p < 0.99 ? 0.68 * prana * (s === 0 ? 1 : 0.22) + 0.06 * (1 - ghosa) : 0;
-
-  // 4. Lip rounding lowers resonance by ⅛ per unit R (u = 50%, [ɯᵝ] = 56.25%, [ɯ] = 62.5%)
-  const h = cavity * closureScale + breathLift - (roundingWeight / 2) * R;
+  const h = (s + nasal) / 2 - lipAdjustment(gesture) / 2;
   return Math.max(heightLimit, Math.min(1 - heightLimit, h));
 }
 export function verticality(gesture:Gesture) {
@@ -107,14 +79,13 @@ export function shapeName(v:number) {
   return v>.5 ? "Tall oval" : "Wide oval";
 }
 
-/** Sanskrit ābhyantara prayatna (openness), anunāsika (nasal resonance) and
- * ghoṣa (voicing) set the vocal-tract radius ρ ∈ [0.35, 1]. Open vowels
- * (vivṛta) and sustained nasals (anunāsika) hold full radius 1.0, preserving
- * standalone A–U–M identically; stops (spṛṣṭa) and approximants constrict
- * smoothly in proportion to their closure. */
-export function prayatnaRadius(target: Pick<ArticulationTarget, "p" | "nasal" | "ghosa">) {
+/** Sanskrit ābhyantara prayatna (openness p) and anunāsika (nasal resonance)
+ * set the vocal-tract radius ρ ∈ [⅓, 1]: open vowels (vivṛta, p = 1) and
+ * nasals (anunāsika) hold full radius 1; oral consonants constrict linearly
+ * by closure (1/3 + 2p/3). */
+export function prayatnaRadius(target: Pick<ArticulationTarget, "p" | "nasal">) {
   if (target.p >= 0.99 || target.nasal >= 0.5) return 1;
-  return Math.max(0.35, Math.min(1, 0.35 + 0.55 * unit(target.p) + 0.10 * unit(target.ghosa)));
+  return (1 + 2 * unit(target.p)) / 3;
 }
 
 type Landmark = {id:string;v:number;t?:number;r?:number};
@@ -155,8 +126,10 @@ export function articulationPath(points:readonly Landmark[]):Visit[] {
       const total=distances.at(-1)!;
       const a=visits[start].t,b=visits[end].t;
       for(let i=start+1;i<end;i++) {
-        const u=total ? distances[i-start]/total : (i-start)/(end-start);
-        visits[i].t=u===1 ? b : a+(b-a)*u;
+        const frac=(i-start)/(end-start);
+        const raw=total ? distances[i-start]/total : frac;
+        const u=raw<=0 || raw>=1 ? frac : raw;
+        visits[i].t=a+(b-a)*u;
       }
     }
     start=end;

@@ -174,8 +174,8 @@ describe("A Fourier representation in normalized time",()=>{
   });
 
   it("extracts primary body-height peaks via the stationary-phase carrier-wave FFT",()=>{
-    // A steady vowel at 50% (u) or 85% (i) concentrates its carrier-wave FFT peak at that exact height
-    for (const [text,expected] of [["u",.5],["i",.85]] as const) {
+    // A steady vowel at 50% (u) or 12.5% (i) concentrates its carrier-wave FFT peak at that exact height
+    for (const [text,expected] of [["u",.5],["i",.125]] as const) {
       const s=perform({...base,source:"text",text,axis:{vertical:0,horizontal:1}});
       const c=carrierFourier(t=>{const p=s.pose(t);return {focus:p.focus,area:p.ellipse!.area};});
       expect(c.peaks.length).toBeGreaterThan(0);

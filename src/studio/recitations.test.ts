@@ -29,7 +29,7 @@ describe("A single scale and different spoken readings",()=>{
     expect(heights("u")).toEqual([.5]);
     expect(heights("/om/")).toEqual([.25]);
     expect(heights("मा")).toEqual([.025]);
-    expect(heights("i")).toEqual([.85]);
+    expect(heights("i")).toEqual([.125]);
     // An explicitly saved smaller range is still honored.
     expect(perform({...draft("u"),axis:{vertical:.16,horizontal:.92}}).pose(.5).focus).toBeCloseTo(.54);
   });
@@ -43,7 +43,7 @@ describe("A single scale and different spoken readings",()=>{
       expect(ids(text)).toEqual(sequence);
       expect(q.steps.map(s=>s.syllable.iast)).toEqual(["oṃ","ma","ṇi","pad","me","hūṃ"]);
       expect(q.steps[3].syllable.ids).toEqual(["pa","a","da"]);
-      expect(heights(text).map(x=>Number(x.toFixed(3)))).toEqual([.5,.025,.85,.025,.7,.5]);
+      expect(heights(text).map(x=>Number(x.toFixed(4)))).toEqual([.5,.025,.125,.025,.0625,.5]);
     }
     expect(ids("ॐ")).toEqual(["a","u","ma"]);
     expect(ids("ॐ नमः शिवाय").slice(0,3)).toEqual(["a","u","ma"]);
@@ -58,7 +58,7 @@ describe("A single scale and different spoken readings",()=>{
       expect(q.parsed.unknown).toEqual([]);
       expect(q.steps.map(s=>s.syllable.iast)).toEqual(["om","ma","ni","pe","mé","hung"]);
       expect(ids(text)).toEqual(sequence);
-      expect(heights(text).map(x=>Number(x.toFixed(3)))).toEqual([.25,.025,.85,.7,.7,.5]);
+      expect(heights(text).map(x=>Number(x.toFixed(4)))).toEqual([.25,.025,.125,.0625,.0625,.5]);
     }
     expect(ids("Om Mani Peme Hung")).not.toEqual(ids("Om Mani Padme Hum"));
   });

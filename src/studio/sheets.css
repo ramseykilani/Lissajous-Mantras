@@ -1,0 +1,173 @@
+/* Current Studio panels are paper surfaces, including the editor shared by
+   the mantra chooser and inverse composition. */
+body.shape-mode:has(#chooser[open]) {overflow:hidden}
+.shape-mode {
+  #editor {display:none}
+  #chooser[open] {display:flex;width:min(485px,100vw);height:100dvh;max-height:100dvh;margin:0 auto 0 0;border:0;border-radius:0}
+  #chooser[open] #editor {display:flex}
+  #editor {
+    height:100%;width:100%;min-width:0;background:var(--sheet);border-color:var(--line);
+    --pad:clamp(18px,2.4vw,32px);
+  }
+  #editor .scroll {width:100%;overflow:auto;overscroll-behavior:contain;padding:20px var(--pad) 30px}
+  #editor .sidebar-foot {display:none}
+  #editor .section-head {margin:0 0 20px;align-items:center;gap:6px}
+  #editor-title {font-size:27px;margin:4px 0 0}
+  #editor .sources {
+    display:flex;flex:none;width:auto;align-self:stretch;
+    grid-column:auto;gap:6px;background:var(--black);margin:24px var(--pad) 0;
+  }
+  .sources button {flex:1;min-width:0;padding:9px 2px;font-size:13px}
+  #dismiss-editor {display:flex;padding:7px;margin-left:8px;background:none;border:0}
+  #dismiss-editor:hover {background:var(--faint)}
+  #mantra {
+    width:100%;padding:12px 15px;font:26px/1.45 var(--serif);
+    background:var(--black);border-color:var(--line);border-radius:10px;
+  }
+  #mantra:focus {background:#fffdf9}
+  #pronunciation {border:0;padding:7px 0;display:flex;color:var(--cinnabar);justify-content:space-between;width:100%}
+  #spoken-language {color:var(--dim)}
+  #editor :is(#blind-check,#remix,#one-seed) {padding:10px 0;margin-block:6px 0;background:none;border:1px solid var(--line);color:var(--ink)}
+  #editor :is(#blind-check,#remix,#one-seed):hover {background:var(--faint);color:var(--rust)}
+  #editor #remix {border-color:transparent;width:auto;margin-inline:auto;color:var(--rust)}
+  #preset-tabs {margin-top:12px;gap:4px}
+  #preset-tabs button {
+    background:transparent;border:none;border-radius:0;
+    border-bottom:1px solid transparent;padding:9px 0;font-size:13px;color:var(--dim);
+  }
+  #preset-tabs button[aria-pressed=true] {color:var(--rust);border-color:var(--rust)}
+  #presets {gap:2px}
+  #presets button {
+    border:none;border-radius:8px;padding:12px 14px;gap:3px;
+    background:none;align-items:flex-start;white-space:normal;
+  }
+  #presets span {font:460 19px/1.25 var(--serif);letter-spacing:-.01em}
+  #presets button[aria-pressed=true] {padding-right:30px;background:#b6402410}
+  #presets button:hover {background:var(--faint)}
+  #presets small {color:var(--dim);font:13px/1.5 var(--sans)}
+  #editor .pick select,#alternate-readings button {background:var(--black);color:var(--ink)}
+  #editor .knot {background:none;color:var(--ink);border-color:var(--line);border-radius:10px}
+  #editor .knot[aria-pressed=true] {background:var(--black);border-color:var(--cinnabar)}
+  .knot .number,.knot .syllable {color:var(--rust);border-color:var(--line);box-shadow:none}
+  .knot .part small {color:var(--dim)}
+  .knot[aria-pressed=true] .number {color:var(--sheet);background:var(--cinnabar)}
+  #seed-reason {font-size:13px}
+  .seed-row button {font:italic 19px var(--serif)}
+  .grips button {padding:7px 6px}
+  .fader input[type=range] {border:none;background:none}
+  input[type=range]::-webkit-slider-runnable-track {background:linear-gradient(to right,var(--accent) var(--value,0%),#705c4836 var(--value,0%))}
+  input[type=range]::-webkit-slider-thumb {border-color:var(--sheet)}
+  dialog,.sheet {
+    background:var(--sheet);color:var(--ink);
+    border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 20px 85px #3c2d1929;
+  }
+  dialog::backdrop {background:#312b253b;backdrop-filter:blur(4px)}
+  .sheet {
+    position:fixed;inset:auto;margin:0;width:min(290px,92vw);
+    overflow-y:auto;max-height:calc(100dvh - var(--bar) - 15px);padding:10px 12px;
+  }
+  .sheet:popover-open {display:block}
+  #studio-menu {top:calc(var(--bar) - 9px);right:var(--gutter)}
+  #play-options {
+    bottom:calc(var(--foot) + var(--transport) + 14px);left:50%;transform:translateX(-50%);
+    width:min(310px,92vw);max-height:calc(100dvh - var(--foot) - var(--transport) - 30px);
+  }
+  .sheet :is(button,a) {
+    font:480 14px/1.4 var(--sans);background:transparent;border:none;border-radius:8px;
+    display:flex;align-items:center;justify-content:flex-start;gap:12px;color:var(--ink);
+    padding:11px 12px;width:100%;
+  }
+  .sheet :is(button,a):hover {background:var(--faint);color:var(--cinnabar)}
+  .sheet .glyph {display:block;width:18px;height:18px;color:var(--dim)}
+  .sheet #practice .glyph {color:inherit}
+  .sheet #audio-settings span {display:inline}
+  .sheet a .glyph {margin-left:auto}
+  .sheet>div:not(#notation) {padding-top:6px;margin-top:6px;border-top:1px solid var(--line)}
+  #notation {display:flex;align-items:center;justify-content:space-between;gap:6px;margin:3px 0 4px;padding-left:12px;font-size:14px}
+  #readings {margin:0;display:flex;gap:0}
+  #readings button {justify-content:center;padding:7px 10px;font-size:13px}
+  #readings button[aria-pressed=true] {color:var(--rust);background:#af402916}
+  :is(#landscape,#spectrum-wash) span {margin-left:auto}
+  :is(#landscape,#spectrum-wash)[aria-pressed=false] span {visibility:hidden}
+  :is(#landscape,#spectrum-wash)[aria-pressed=true] span .glyph {color:var(--cinnabar)}
+  #my-map>span:last-child {display:none}
+  #panel .panel-head h2 {font-size:27px;padding-top:.18em}
+  #panel-body :is(input[type=text],textarea,pre,.table-row:first-child) {background:var(--black);color:var(--ink)}
+  #panel-body :is(.entry,.callout,.list>button,.sides section) {background:var(--black);color:var(--dim);border-color:var(--line)}
+  #panel-body .list>button:hover {border-color:var(--cinnabar)}
+  #panel-body :is(.word,.phrase) [lang=sa],#panel-body label.check {color:var(--ink)}
+  #panel-body :is(.tag,.badge) {background:#bc522411;color:var(--rust)}
+  #panel-body :is(.warn,button.danger) {color:#a92e22}
+  #panel-body em {color:var(--rust)}
+  #panel-body .group button {font-size:13px}
+  #panel-body .citation {font:inherit;color:var(--cinnabar)}
+  #panel-body .citation:hover {color:var(--rust)}
+  #panel-body :is(.phrase,.word) {font-family:var(--serif)}
+  #panel-body .phrase [dir=auto] {font-size:29px;line-height:1.5}
+  #panel-body .phrase span {font-family:var(--sans)}
+  #panel-body .group {flex-wrap:wrap}
+  #panel-body .group button {min-height:34px}
+  #panel-body .glyph,#editor .glyph {width:17px;height:17px}
+  #panel-body button.plain.highlight {color:var(--rust)}
+  /* The model and the report stay distinct, even where their paths meet. */
+  #panel-body :is(.ft-preview,.mu-chart,.mu-samples>div,.landmarks>div,.flow-diagram,
+    .observation-stats>div,.center-compare,.fit-route span,#felt-page,thead th,.ft-pair code) {
+    background:var(--black);border-color:var(--line);
+  }
+  #panel-body .ft-grid,#felt-page .felt-grid {stroke:#77675842}
+  #ft-cursor,#mu-cursor {stroke:var(--muted)}
+  #panel-body .ft-pair {border-color:var(--red)}
+  #panel-body .used {background:#b6482a0a}
+  #panel-body #ft-marks i {text-shadow:none}
+  #panel-body #ft-marks i::after {background:var(--paper)}
+  #panel-body #mu-note,#panel-body :is(.trial-results>div,.map-ruler span) {color:var(--dim)}
+  #panel-body .center-rail {border-color:#8c7a69}
+  #panel-body .map-ruler span::after {border-color:var(--line)}
+  #panel-body .center-rail>span {background:var(--black);color:var(--ink)}
+  #panel-body .center-rail>span::before {background:var(--sample,var(--muted));border-color:var(--black)}
+  #panel-body .center-rail>span.nearest {color:color-mix(in srgb,var(--sample,var(--rust)) 56%,var(--ink));font-weight:600}
+  #panel-body .center-rail>span.nearest::before {background:var(--sample,var(--red))}
+  #height-line::after {background:var(--live-ink)}
+  #height-line {border-color:var(--live-ink)}
+  #panel-body .felt-scale button {background:none;color:var(--dim)}
+  #panel-body .felt-scale button:hover {color:var(--rust)}
+  #panel-body .felt-scale::before,#session-progress-bar {background:var(--line)}
+  #panel-body .felt-scale button::after {background:var(--muted)}
+  #felt-dot {border-color:var(--sheet);background:var(--red);box-shadow:0 0 0 1px var(--rust)}
+  .quiet-panel::backdrop {background:var(--paper);backdrop-filter:none}
+  #panel-body .touch-field {background:var(--black);border-color:var(--muted)}
+  #panel-body .touch-field span {color:var(--dim);text-shadow:none}
+  #panel-body .touch-field i {border-color:var(--sheet);background:var(--red);box-shadow:0 0 0 1px var(--rust)}
+  #panel-body .card-phrase strong {color:var(--ink)}
+  #panel-body .sides section.listening {border-color:var(--cinnabar)}
+  #panel-body .sides section:not(.paper-plot) canvas,#panel-body #probe {background:#302c29;border-radius:8px}
+  #panel-body .paper-plot .mini-graph i {border-color:var(--red)}
+  #panel-body .field-view,#panel-body .recording {background:var(--black);color:var(--rust)}
+  #panel-body .field-view svg {background:#302c29;border-radius:8px}
+  #panel-body #hum-limits input {background:var(--sheet);font-size:14px}
+  #panel-body .field-view svg,#panel-body #probe {border-color:transparent}
+}
+/* In an older edition, a comparison can also open a current Studio score. */
+.paper-plot canvas {background:var(--paper,#fbf3e6);border-radius:8px}
+body.shape-mode.editing-path {
+  main {display:grid;grid-template-columns:clamp(320px,28vw,392px) minmax(0,1fr);height:calc(100svh - var(--bar))}
+  #editor {display:flex;--pad:22px;border-right:1px solid var(--line)}
+  #editor .sources {margin-top:10px}
+  #editor-title {font-size:clamp(21px,1.9vw,25px)}
+  #stage {padding-inline:2vw}
+}
+@media(max-width:900px) {
+  body.shape-mode #studio-menu {top:60px;max-height:calc(100dvh - 80px)}
+}
+@media(max-width:450px) {
+  .shape-mode {
+    #editor .sources {margin-top:16px}
+    #editor-title {font-size:24px}
+    #preset-tabs button {font-size:12px}
+    #panel {--gutter:16px}
+    #panel .panel-head h2 {font-size:24px}
+    #panel-body button {font-size:13px}
+    #panel-body .group button {font-size:12px;padding-inline:8px}
+  }
+}

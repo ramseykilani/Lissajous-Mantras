@@ -2,9 +2,10 @@ import { el, heightPercent } from "../dom";
 import { TAU } from "../math/curve";
 import type { TimedTarget } from "../phonetics/types";
 import { color, project } from "./geometry";
+import { lightAt, lightLabel } from "./light";
 import type { Performance, Pose } from "./score";
 import type { Studio } from "./studio";
-import { landmarks, omCue } from "./readings";
+import { canReadOm, landmarks, omCue } from "./readings";
 import { esc } from "./ui";
 
 const cues:Record<string,string> = {
@@ -47,6 +48,115 @@ export function passageLabel(timed:readonly TimedTarget[],f:Pose) {
   return a.iast+" → "+b.iast;
 }
 
+// Key the stroke by vertical height, never by left-to-right elapsed time.
+// A reversal retraces the same colors. Each open player needs its own SVG id.
+let trackId=0;
+const stops=Array.from({length:81},(_,i)=>{
+  const h=i/80;
+  return '<stop offset="'+h+'" stop-color="'+lightAt(h).color+'"/>';
+}).join("");
+
+/** Both the main player and timed practice draw the same path. Only the
+ * main player takes pointer and keyboard input. The letters are a separate
+ * layer so changing the notation cannot alter the path or the clock. */
+export function sweepTrack(rail:HTMLElement,hold?:(point:TimedTarget)=>void) {
+  rail.classList.add("sweep-track");
+  const id="height-scale-"+(++trackId);
+  rail.innerHTML=`<div aria-hidden="true" class="sweep-scale"><span></span><span></span><span>0</span></div>
+    <svg class="sweep-path" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="100" y2="0">${stops}</linearGradient>
+      </defs>
+      <path d="M0 0H1000M0 50H1000M0 100H1000" class="ticks"/>
+      <path class="sweep-curve"/>
+    </svg>
+    <div class="sweep-labels"></div><i class="sweep-dot" hidden></i>`;
+  const overlays=rail.querySelector<HTMLElement>(".sweep-labels")!;
+  const dot=rail.querySelector<HTMLElement>(".sweep-dot")!;
+  const line=rail.querySelector<SVGPathElement>(".sweep-curve")!;
+  const scale=rail.querySelector(".sweep-scale")!.children;
+  const labels=new Map<TimedTarget,HTMLElement>();
+  let current:HTMLElement|undefined;
+  let marks:TimedTarget[]=[];
+  let heightPlot=true,om=false,fixedInk=false;
+  const ordinate=(f:Pose)=>heightPlot ? f.focus : f.ellipse!.v;
+
+  function labelRoom() {
+    const width=rail.clientWidth,height=rail.clientHeight;
+    if(!width) return;
+    const placed:{x:number;y:number}[]=[];
+    for(const b of labels.values()){
+      const x=parseFloat(b.style.left)*width/100,y=parseFloat(b.style.top)*height/100;
+      const dense=placed.some(a=>Math.abs(a.x-x)<40 && Math.abs(a.y-y)<27);
+      b.classList.toggle("compact",dense);
+      if(!dense) placed.push({x,y});
+    }
+  }
+  const resize=new ResizeObserver(labelRoom);
+  resize.observe(rail);
+  function update(score:Performance,asOm:boolean,asHeight=true,fixed=false) {
+    fixedInk=fixed;
+    line.style.stroke=asHeight && !fixedInk ? "url(#"+id+")" : "";
+    marks=landmarks(score,asOm);
+    om=asOm;
+    heightPlot=asHeight;
+    labels.clear();
+    rail.classList.toggle("aum",canReadOm(score));
+    rail.classList.toggle("many",marks.length>3);
+    rail.classList.toggle("height-plot",heightPlot);
+    rail.setAttribute("aria-label",heightPlot ? "Predicted body height through the phrase" : "Shape position through the phrase");
+    scale[0].textContent="1";
+    scale[1].textContent=heightPlot ? "0.5" : "s";
+    const at=(t:number)=>ordinate(score.pose(t));
+    const coordinates=score.parsed.timed.map(p=>p.t);
+    line.setAttribute("d",coordinates.map((t,i)=>(i?"L":"M")+(1000*t).toFixed(5)+" "+(100*(1-at(t))).toFixed(5)).join(" "));
+    overlays.replaceChildren(...marks.map((p,i)=>{
+      const b=document.createElement(hold ? "button" : "span");
+      const v=at(p.t);
+      b.style.left=p.t*100+"%";
+      b.style.top=(1-v)*100+"%";
+      b.className="landmark"+(v>.5?" upper":"");
+      b.innerHTML=`<span>${esc(p.iast)}</span>`;
+      labels.set(p,b);
+      if(!hold) return b;
+      b.title=`${p.iast} · ${describeSound(p)} · ${heightPlot ? heightPercent(v)+" up" : "s = "+v.toFixed(3)}`;
+      if(heightPlot && !fixedInk) b.title+=" · "+lightLabel(lightAt(v));
+      b.setAttribute("aria-label","Inspect "+b.title);
+      b.onclick=()=>hold(p);
+      b.tabIndex=i===0 || marks.length<=8 ? 0 : -1;
+      b.onkeydown=e=>{
+        const k=e.key==="ArrowRight"?i+1:e.key==="ArrowLeft"?i-1:e.key==="Home"?0:e.key==="End"?marks.length-1:-1;
+        if(k<0 || k>=marks.length) return;
+        e.preventDefault();
+        hold(marks[k]);
+        labels.get(marks[k])?.focus({preventScroll:true});
+      };
+      return b;
+    }));
+    current=labels.get(marks[0]);
+    labelRoom();
+  }
+  function paint(f:Pose) {
+    dot.hidden=!f.ellipse?.area;
+    if(!dot.hidden) dot.style.backgroundColor=fixedInk ? "" : lightAt(f.focus).color;
+    dot.style.left=(100*f.t)+"%";
+    dot.style.top=(100*(1-ordinate(f)))+"%";
+    const active=om ? omCue(f.t,marks).active : f.active;
+    const over=labels.get(active);
+    if(current && current!==over) {
+      current.removeAttribute("aria-current");
+      if(hold && labels.size>8) current.tabIndex=-1;
+    }
+    current=over;
+    if(over) {
+      if(f.ellipse?.area && Math.abs(active.t-f.t)<1e-8) over.setAttribute("aria-current","true");
+      else over.removeAttribute("aria-current");
+      if(hold) over.tabIndex=0;
+    }
+  }
+  return {update,paint,dispose:()=>resize.disconnect()};
+}
+
 /** The axis view draws the path first. Earlier views retain one preview
  * button for each phonetic target. */
 export function soundStrip(app:Studio) {
@@ -54,20 +164,13 @@ export function soundStrip(app:Studio) {
   let previous:Performance|undefined, lastView="";
   let current:HTMLButtonElement|undefined;
   const buttons=new Map<TimedTarget,HTMLButtonElement>();
-  let marks:TimedTarget[]=[];
   function hold(point:TimedTarget) {
     app.player.pause();
     if (app.selected!==point.knot) app.select(point.knot ?? 0,false);
     app.seek(point.t);
   }
 
-  // Draw the trajectory from the continuous model, then place annotations
-  // on it. Toggling annotations never rebuilds the score or touches time.
-  const rail=el("sweep"), overlays=el("sweep-labels"), dot=el("sweep-dot");
-  const line=el("sweep-curve");
-  const scale=rail.querySelector(".sweep-scale")!.children;
-  let heightPlot=false;
-  const ordinate=(f:Pose)=>heightPlot ? f.focus : f.ellipse!.v;
+  const rail=el("sweep"),track=sweepTrack(rail,hold);
   const scrubAt=(e:PointerEvent)=>{
     const box=rail.getBoundingClientRect();
     const t=Math.max(0,Math.min(1,(e.clientX-box.left)/box.width));
@@ -89,55 +192,12 @@ export function soundStrip(app:Studio) {
     resume=false;
     app.plotUpdate();
   };
-  function labelRoom() {
-    const width=rail.clientWidth;
-    if(!width) return;
-    const placed:{x:number;y:number}[]=[];
-    for(const b of overlays.querySelectorAll<HTMLButtonElement>("button")){
-      const x=parseFloat(b.style.left)*width/100,y=parseFloat(b.style.top)*rail.clientHeight/100;
-      const dense=placed.some(a=>Math.abs(a.x-x)<40 && Math.abs(a.y-y)<27);
-      b.classList.toggle("compact",dense);
-      if(!dense) placed.push({x,y});
-    }
-  }
-  new ResizeObserver(labelRoom).observe(rail);
-  function drawSweep(points:TimedTarget[]) {
-    rail.classList.toggle("height-plot",heightPlot);
-    rail.setAttribute("aria-label",heightPlot ? "Predicted body height through the phrase" : "Shape position through the phrase");
-    scale[0].textContent=heightPlot ? "100" : "1";
-    scale[1].textContent=heightPlot ? "%" : "s";
-    const at=(t:number)=>ordinate(app.score.pose(t));
-    const coordinates=[0,...points.map(p=>p.t),1];
-    line.setAttribute("d",coordinates.map((t,i)=>(i?"L":"M")+(1000*t).toFixed(5)+" "+(100*(1-at(t))).toFixed(5)).join(" "));
-    overlays.replaceChildren(...points.map((p,i)=>{
-      const b=document.createElement("button");
-      const v=at(p.t);
-      b.style.left=p.t*100+"%";
-      b.style.top=(1-v)*100+"%";
-      b.className="landmark"+(p.t>.90?" near-end":"")+(v>.5?" upper":"");
-      b.innerHTML=`<span>${esc(p.iast)}</span>`;
-      b.title=`${p.iast} · ${describeSound(p)} · ${heightPlot ? heightPercent(v)+" up" : "s = "+v.toFixed(3)}`;
-      b.setAttribute("aria-label","Inspect "+b.title);
-      b.onclick=()=>hold(p);
-      b.tabIndex=i===0 || points.length<=8 ? 0 : -1;
-      b.onkeydown=e=>{
-        const k=e.key==="ArrowRight"?i+1:e.key==="ArrowLeft"?i-1:e.key==="Home"?0:e.key==="End"?points.length-1:-1;
-        if(k<0 || k>=points.length) return;
-        e.preventDefault();
-        hold(points[k]);
-        buttons.get(points[k])?.focus({preventScroll:true});
-      };
-      buttons.set(p,b);
-      return b;
-    }));
-    current=buttons.get(points[0]);
-    labelRoom();
-  }
-  function refresh(asHeight=heightPlot) {
-    if (app.graphs) return;
-    heightPlot=asHeight;
+  function refresh() {
+    if(app.graphs && !app.design.axis) return;
+    const heightPlot=app.heightPlot;
     const {score,view}=app;
-    const key=[view.lens,view.angle,view.yaw,view.tilt,app.omLabels,heightPlot].join(",");
+    const key=score.parsed.axis ? [app.omLabels,heightPlot,!!app.view.fixedInk].join(",") :
+      [view.lens,view.angle,view.yaw,view.tilt].join(",");
     if (score===previous && key===lastView) return;
     previous=score;
     lastView=key;
@@ -146,11 +206,9 @@ export function soundStrip(app:Studio) {
     const points=score.parsed.timed.slice(1,-1);
     if(score.parsed.axis) {
       row.replaceChildren();
-      marks=landmarks(score,app.omLabels);
-      drawSweep(marks);
+      track.update(score,app.omLabels,heightPlot,app.view.fixedInk);
       return;
     }
-    overlays.replaceChildren();
     row.classList.toggle("many",points.length>5);
     row.classList.toggle("few",points.length<=3);
     row.replaceChildren(...points.map((point,i)=>{
@@ -192,25 +250,8 @@ export function soundStrip(app:Studio) {
     }));
   }
   function paint(f:Pose) {
-    if (app.graphs) return;
-    if (f.ellipse) {
-      dot.hidden=!f.ellipse.area;
-      dot.style.left=(100*f.t)+"%";
-      dot.style.top=(100*(1-ordinate(f)))+"%";
-      const active=app.omLabels ? omCue(f.t,marks).active : f.active;
-      const over=buttons.get(active);
-      if(current && current!==over) {
-        current.removeAttribute("aria-current");
-        if(buttons.size>8) current.tabIndex=-1;
-      }
-      current=over;
-      if(over) {
-        if(f.ellipse.area && Math.abs(active.t-f.t)<1e-8) over.setAttribute("aria-current","true");
-        else over.removeAttribute("aria-current");
-        over.tabIndex=0;
-      }
-      return;
-    }
+    if(f.ellipse) return track.paint(f);
+    if(app.graphs) return;
     const next=buttons.get(f.active);
     if (!next || current===next && current.hasAttribute("aria-current")) return;
     current?.removeAttribute("aria-current");

@@ -7,7 +7,6 @@ body:not(.shape-mode) .shape-only,#stage.graphs .sound-run,.shape-mode #phone-st
 .shape-mode #blind-check {margin:14px 0 0; padding-block:10px; color:var(--gold); border-color:#806e48; background:#282b23}
 .shape-mode #blind-check:hover {background:#3c4033}
 .shape-mode #remix {margin-top:7px}
-.shape-mode #active-phone span {font-size:clamp(19px,2.5vw,35px)!important}
 .shape-mode #spine {margin-block:3px}
 /* In Sounds, keep the moving position distinct from whole-phrase
    percentages. Graphs & math restores all values and wavelengths. */
@@ -18,38 +17,15 @@ body:not(.shape-mode) .shape-only,#stage.graphs .sound-run,.shape-mode #phone-st
 .shape-mode #spectrum-score {color:var(--dim); padding-block:4px}
 .shape-mode #spectrum-score:hover {color:var(--mint)}
 .shape-mode .map-footer {gap:4px}
-.shape-mode .visual {background:radial-gradient(ellipse at 50% 50%,#0e2427 0%,transparent 68%)}
 .shape-mode #axis {display:none}
 
 .shape-mode #visual-note:empty {display:none}
 .shape-mode #flow-values {width:100%;display:flex;align-items:center;justify-content:center;gap:18px;padding-top:5px;color:#95afad;font:13px/1.45 var(--mono);font-variant-numeric:tabular-nums}
 #flow-values b {display:inline-block;font-weight:500;color:#c9e8de;min-width:5ch;text-align:right}
 #flow-values #flow-area {min-width:6ch}
-.shape-mode #stage.unmarked :is(#active-phone,#dev,.reading,#sweep-labels) {display:none}
-.shape-mode #stage.unmarked .caption {min-height:40px}
 body.shape-mode.expanded #stage.unmarked #phone-focus,.shape-mode #stage .canvas #phone-focus[hidden] {display:none}
 .shape-mode #letters {font-size:12px;color:var(--mint);white-space:nowrap}
 .shape-mode #fourier {color:var(--mint)}
-.shape-mode #sweep {height:clamp(50px,7.5vh,96px);position:relative;touch-action:none;cursor:ew-resize;margin:18px 5px 16px 27px;isolation:isolate}
-.sweep-scale {position:absolute;left:-26px;top:-6px;bottom:-6px;font:11px/12px var(--mono);color:#96aaa9;display:flex;flex-direction:column;justify-content:space-between;align-items:center;pointer-events:none}
-.sweep-scale span:nth-child(2) {font:italic 14px/1 var(--serif);color:#aee4d5}
-#sweep-path,#sweep-labels {position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#sweep-path path {fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
-#sweep-path .ticks {stroke:#a5d3c927;stroke-width:1px;stroke-dasharray:1 6}
-#sweep-curve {stroke:#8cdecb;stroke-width:1.8px}
-#sweep-dot {width:10px;height:10px;border-radius:50%;background:#ffdea2;box-shadow:0 0 0 3px #16211f,0 0 12px #f5ce83b3;position:absolute;transform:translate(-50%,-50%);pointer-events:none}
-#sweep-labels {pointer-events:none}
-#sweep-labels .landmark {position:absolute;transform:translate(-50%,-50%);height:32px;width:30px;padding:0;border:none;box-shadow:none;background:none;pointer-events:auto;overflow:visible;display:grid;place-items:center}
-.landmark::before {content:"";width:7px;height:7px;border-radius:50%;background:#d6f5e7;box-shadow:0 0 0 2px #142b2a}
-.landmark span {position:absolute;bottom:23px;left:50%;transform:translateX(-50%);font:italic 21px/1.05 var(--serif);color:#bce7dc;text-shadow:0 0 3px #08181b;white-space:nowrap}
-.landmark.upper span {bottom:auto;top:23px}
-.landmark:is([aria-current],:hover,:focus-visible) span {color:var(--gold)}
-.landmark:is([aria-current],:hover,:focus-visible)::before {background:var(--gold)}
-#sweep-labels .compact {width:10px;height:14px}
-#sweep-labels .compact::before {width:4px;height:4px;box-shadow:none}
-.landmark.compact:not([aria-current],:hover,:focus-visible) span {display:none}
-.landmark.compact:is([aria-current],:hover,:focus-visible) {z-index:3}
-.landmark.compact span {padding:1px 5px;background:#0b1b1e;border-radius:4px}
 @media(max-width:700px) {
   .shape-mode .map-footer {gap:4px; flex-wrap:wrap}
   .shape-mode #spectrum-score {font-size:11px}
@@ -58,8 +34,6 @@ body.shape-mode.expanded #stage.unmarked #phone-focus,.shape-mode #stage .canvas
   .shape-mode #reflect,.shape-mode #my-map {font-size:11px;padding:5px 6px}
   .shape-mode #letters {padding-inline:4px;font-size:11px}
   .shape-mode #flow-values {font-size:11px;padding-top:2px}
-  .shape-mode #sweep {height:52px;margin:15px 5px 12px 24px}
-  .landmark span {font-size:18px}
   .shape-mode #show-graphs .glyph {display:none}
 }
 @media(max-width:480px) {

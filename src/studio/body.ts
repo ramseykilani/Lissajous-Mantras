@@ -1,4 +1,4 @@
-import { seatedFigure } from "./seated";
+import { bodyViewport, overlay, seatedFigure } from "./seated";
 import { heightPercent } from "../dom";
 import { binCenter, binIndex, GRID, projectNormalizedCoordinate, rebin, quantizationLevel } from "../math/normalized";
 import { focusName, mapLabels } from "../render/locations";
@@ -6,6 +6,8 @@ import { spectrum } from "../math/curve";
 import { bound, pct, quantize } from "./model";
 import type { Performance, Pose } from "./score";
 import { color } from "./geometry";
+import { lightAt, lightLabel } from "./light";
+import { areaInk } from "../render/ellipse";
 import { centersOf, indexAt, nameAt, sharesFor, type CenterMap } from "./centers";
 
 const NS="http://www.w3.org/2000/svg";
@@ -14,27 +16,8 @@ const X = 119;
 const top=25, floor=301, span=floor-top;
 const height = (y:number) => floor-span*y;
 
-/** An original symmetric seated outline. The heat column and editable
- * targets share one SVG coordinate system at every viewport size. */
-function silhouette(current:boolean) {
-  if (current) return `<defs>
-    <linearGradient id="energy" x1="0" x2="0" y1="1" y2="0"/>
-    <radialGradient id="radiance">
-      <stop stop-color="#fff7cb"/>
-      <stop offset=".25" stop-color="#ffd888" stop-opacity=".6"/>
-      <stop offset="1" stop-color="#ffbf63" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <image x="-49" y="0" width="336" height="350" href="${seatedFigure()}"/>
-  <rect x="118" y="25" width="2" height="276" fill="url(#energy)"/>
-  <g data-guides></g>
-  <g data-knots></g>
-  <g data-cursor pointer-events="none">
-    <ellipse rx="32" ry="33" fill="url(#radiance)"/>
-    <circle r="12" stroke="#fff4c8" fill="none"/>
-    <circle r="5" fill="#fff9e4"/>
-  </g>`;
-
+/** The historical outline belongs to the comparison editions. */
+function silhouette() {
   const ribs = Array.from({length:10},(_,i)=>{
     const y = 137+8*i;
     return `<path d="M64 ${y+1.1*i} Q88 ${y-17+i*1.4} 119 ${y-i*2}"/>`;
@@ -91,50 +74,92 @@ function silhouette(current:boolean) {
   </g>`;
 }
 
-function spectrumGuides(heat:number[], resolution:Resolution, gradient:Element, map?:CenterMap) {
+function spectrumGuides(heat:number[], resolution:Resolution, gradient:Element|null, map?:CenterMap, fixedInk=false) {
   const level = quantizationLevel(resolution);
   const bins = map ? sharesFor(map,heat) : rebin(heat,level);
   const peak = Math.max(1e-12,...bins);
   const continuous = map ? map==="continuous" : level==="continuous";
   const count = map ? centersOf(map).length : level===3 ? 3 : 7;
   const bin=(s:number)=>map ? indexAt(map,s) : binIndex(s,level);
-  gradient.innerHTML = Array.from(GRID,s=>{
+  if(gradient) gradient.innerHTML = Array.from(GRID,s=>{
     const intensity = bins[bin(s)] / peak;
     return `<stop offset="${s}" stop-color="${color(s)}" stop-opacity="${.31+.69*intensity}"/>`;
   }).join("");
   // A separate contour preserves all 256 samples. Width is relative to
   // the largest bin, the number on a discrete node is its absolute share.
-  const x = (v:number)=>134 + 56 * v / peak;
-  const curve = continuous ? `<path d="M133 301 ${Array.from(bins,(v,i)=>`L${x(v)} ${height(GRID[i])}`).join(" ")} L133 25 Z"
-    fill="url(#energy)" stroke="#bfe0dc" stroke-opacity=".74" stroke-width=".65"/>` : "";
+  // On paper, keep analytical marks in the empty left margin, away from
+  // the robe, the model prediction and any user-placed targets.
+  const baseline=map ? X-145 : 133;
+  const x = (v:number)=>map ? baseline-56*v/peak : 134+56*v/peak;
+  const curve = continuous ? `<path d="M${baseline} 301 ${Array.from(bins,(v,i)=>`L${x(v)} ${height(GRID[i])}`).join(" ")} L${baseline} 25 Z"
+    fill="${map ? "none" : "url(#energy)"}" class="density" stroke="#bfe0dc" stroke-opacity=".74" stroke-width=".65"/>` : "";
   const labels = Array.from({length:count},(_,i)=>{
     const marker=map && centersOf(map)[i];
     const s = marker ? marker.y : continuous ? (i===0 ? 0 : i===6 ? 1 : binCenter(i,7)) : binCenter(i,level);
-    const p = projectNormalizedCoordinate(s);
-    const c = p.optical.css;
-    const name = marker ? marker.name : level===3 ? ["Lower","Middle","Upper"][i] : p.somatic.name;
+    // Named guides only sample the fixed scale at their own coordinates.
+    // Previous Spectrum retains its own wavelength-linear convention.
+    const name = marker ? marker.name : level===3 ? ["Lower","Middle","Upper"][i] : projectNormalizedCoordinate(s).somatic.name;
     const value = bins[bin(s)];
     const strength = value / peak;
-    const nm = Math.round(p.optical.nm)+" nm";
     const share = value>0 && value<.005 ? "<1%" : pct(value);
     const tip=marker ? name+(marker.place===name ? "" : " · "+marker.place)+" · Height "+heightPercent(s) : name+" · s = "+s.toFixed(3);
+    if(map) {
+      const light=lightAt(s), c=light.color;
+      const nm=Math.round(light.nm)+" nm";
+      const detail=continuous ? "" : `<rect x="-182" y="-1.5" width="${36*strength}" height="3" rx="1" fill="${c}"/>
+        <text class="point-percent" x="-187" y="5" text-anchor="end">${share.replace("<","&lt;")}</text>`;
+      return `<g transform="translate(119 ${height(s)})" data-height="${s}"${fixedInk ? "" : ` class="light-mark" style="--sample:${c}"`}>
+        <title>${tip} · ${lightLabel(light,1)} · ${(100*value).toFixed(2)}%</title>
+        <path class="tick" d="M139 0h13"/>
+        ${detail}
+        <text class="point-name" x="161" y="5">${name}</text>
+        <text class="point-wavelength" x="149" y="13">${nm}</text>
+        ${map==="dantian" ? `<text class="point-place" x="161" y="20">${marker!.place}</text>` : ""}
+      </g>`;
+    }
+    const p=projectNormalizedCoordinate(s), c=p.optical.css, nm=Math.round(p.optical.nm)+" nm";
     return `<g transform="translate(119 ${height(s)})" data-height="${s}">
       <title>${tip} · ${p.optical.nm.toFixed(1)} nm · ${(100*value).toFixed(2)}%</title>
-      <path d="M10 0 H${map ? 156 : 75}" stroke="#a4c0bd" stroke-opacity=".32" stroke-dasharray="2 3"/>
+      <path d="M10 0 H75" stroke="#a4c0bd" stroke-opacity=".32" stroke-dasharray="2 3"/>
       <circle r="${continuous?2:4+2*strength}" fill="${c}" stroke="#f6fbe6" stroke-opacity=".54" stroke-width=".65"/>
       ${continuous?"":`<circle r="${9+4*strength}" stroke="${c}" fill="none" opacity="${.28+.64*strength}"/>
         <rect x="15" y="-2.5" width="${56*strength}" height="5" rx="2.5" fill="${c}"/>
         <text class="point-percent" x="16" y="-7" font-size="11.5" fill="#cbded7">${share.replace("<","&lt;")}</text>`}
-      <text class="point-name" x="${map ? 231 : 151}" y="-2" text-anchor="end" fill="#e2edeb" font-size="13.5">${name}</text>
-      <text class="point-wavelength" x="${map ? 231 : 151}" y="11" text-anchor="end" fill="#a8bfbe" font-size="11.5">${nm}</text>
-      ${map==="dantian" ? `<text class="point-place" x="${map ? 231 : 151}" y="13" text-anchor="end" fill="#a8bfbe" font-size="12">${marker!.place}</text>` : ""}
+      <text class="point-name" x="151" y="-2" text-anchor="end" fill="#e2edeb" font-size="13.5">${name}</text>
+      <text class="point-wavelength" x="151" y="11" text-anchor="end" fill="#a8bfbe" font-size="11.5">${nm}</text>
     </g>`;
   }).join("");
   return curve+labels;
 }
 
+/** Keep the requested heights beside the drawing. When several coincide,
+ * space only the numbers, with a leader ending at each exact height. */
+function targetLabels(steps:Performance["steps"],selected:number,map:CenterMap) {
+  const rows=steps.map(({target,estimate},i)=>({i,target:target!.y,prediction:estimate.y,y:height(target!.y)}));
+  const gap=36;
+  let min=20;
+  // A tight cluster shares its mean position. Leave room at both ends for
+  // the hit areas, including when all seven requests are at the same height.
+  return rows.sort((a,b)=>a.y-b.y).map(({i,target,prediction,y},j)=>{
+    let ideal=y, sum=y;
+    for(let k=j+1;k<rows.length;k++) {
+      sum+=rows[k].y-(k-j)*gap;
+      ideal=Math.min(ideal,sum/(k-j+1));
+    }
+    const row=bound(ideal,min,317-(rows.length-j-1)*gap);
+    min=row+gap;
+    return `<g data-stop="${i}" data-selected="${i===selected}">
+      <title>${i+1} · Target ${heightPercent(target)} · ${nameAt(map,target)} · Prediction ${heightPercent(prediction)}</title>
+      <rect x="-103" y="${row-gap/2}" width="82" height="${gap}" fill="transparent"/>
+      <path d="M-50 ${row} L-31 ${y} H-21"/>
+      <text x="-65" y="${row}" dy=".35em" text-anchor="middle">${i+1}</text>
+    </g>`;
+  }).join("");
+}
+
 export class Spine {
   private svg: SVGSVGElement;
+  private portrait?:SVGSVGElement;
   private cursor!:SVGGElement;
   private markers:Element[]=[];
   private nearest=-1;
@@ -144,15 +169,17 @@ export class Spine {
   private active = 0;
   private resolution:Resolution = 7;
   private map?:CenterMap;
+  private fixedInk=false;
   private offset=0;
   onMove = (_index:number, _y:number, _first:boolean)=>{};
   onAdd = (_y:number)=>{};
   onSelect = (_index:number)=>{};
   onEnd = ()=>{};
 
-  constructor(container:HTMLElement) {
+  constructor(container:HTMLElement,private readonly interactive=true) {
     this.svg = document.createElementNS(NS,"svg");
     container.replaceChildren(this.svg);
+    if(!interactive) return;
     const coordinate=(e:PointerEvent)=>{
       const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(this.svg.getScreenCTM()!.inverse());
       return (floor-point.y)/span;
@@ -181,11 +208,17 @@ export class Spine {
     };
   }
 
-  update(score:Performance, selected:number, resolution:Resolution, map?:CenterMap) {
-    if (score===this.current && this.active===selected && this.resolution===resolution && this.map===map) return;
+  update(score:Performance, selected:number, resolution:Resolution, map?:CenterMap, fixedInk=false) {
+    if (score===this.current && this.active===selected && this.resolution===resolution && this.map===map && this.fixedInk===fixedInk) return;
+    this.fixedInk=fixedInk;
     if (!this.current || !!map!==!!this.map) {
-      this.svg.setAttribute("viewBox",map ? "-35 4 390 345" : "0 0 276 377");
-      this.svg.innerHTML=silhouette(!!map);
+      this.svg.setAttribute("viewBox",map ? bodyViewport : "0 0 276 377");
+      this.portrait?.remove();
+      if(map) {
+        this.portrait ??= seatedFigure();
+        this.svg.before(this.portrait);
+      }
+      this.svg.innerHTML=map ? overlay : silhouette();
       this.cursor=this.svg.querySelector<SVGGElement>("[data-cursor]")!;
     }
     this.current=score;
@@ -193,20 +226,20 @@ export class Spine {
     this.svg.dataset.map=map ?? "";
     this.active=selected;
     this.resolution=resolution;
-    this.svg.classList.toggle("editable",score.source==="body");
+    this.svg.classList.toggle("editable",this.interactive && score.source==="body");
     const labels=mapLabels(resolution);
-    const gradient = this.svg.querySelector("#energy")!;
+    const gradient = this.svg.querySelector("#energy");
     if ((score.parsed.axis || score.parsed.spectrum)) {
       const a=score.parsed.axis;
-      const limits=a ? `<path class="range-span" d="M108 ${height(a.vertical)}h-5V${height(a.horizontal)}h5" stroke="#c5e0d7" stroke-width="1" fill="none" opacity=".59"><title>Body limits · ${heightPercent(a.vertical)} → ${heightPercent(a.horizontal)}</title></path>` : "";
-      this.svg.querySelector("[data-guides]")!.innerHTML=limits+spectrumGuides(score.heat,resolution,gradient,map);
+      const limits=a ? `<path class="range-span" d="M-14 ${height(a.vertical)}h-5V${height(a.horizontal)}h5" stroke-width="1" fill="none" opacity=".59"><title>Body limits · ${heightPercent(a.vertical)} → ${heightPercent(a.horizontal)}</title></path>` : "";
+      this.svg.querySelector("[data-guides]")!.innerHTML=limits+spectrumGuides(score.heat,resolution,gradient,map,fixedInk);
     } else {
       // Reproject with a wider kernel at coarse resolutions. A narrow
       // peak halfway between two nodes must still illuminate that region.
       const count=resolution;
       const heat=count===101 ? score.heat : spectrum(score.parsed,count);
       const heatAt=(y:number)=>heat[Math.round(y*(count-1))];
-      gradient.innerHTML=Array.from({length:count},(_,i)=>{
+      gradient!.innerHTML=Array.from({length:count},(_,i)=>{
         const y=i/(count-1);
         return `<stop offset="${y}" stop-color="${color(y,false)}" stop-opacity="${.21+.79*heatAt(y)}"/>`;
       }).join("");
@@ -223,10 +256,15 @@ export class Spine {
     }
     this.markers=Array.from(this.svg.querySelectorAll("[data-height]"));
     this.nearest=-1;
+    const knots=this.svg.querySelector("[data-knots]")!;
+    if(map) {
+      knots.innerHTML=this.interactive && score.source==="body" ? targetLabels(score.steps,selected,map) : "";
+      return;
+    }
     // Allocate the first non-colliding column for each marker. For dense
     // groups fan out vertically too, keeping the leader at the exact target.
     const placements: {x:number;y:number}[]=[];
-    this.svg.querySelector("[data-knots]")!.innerHTML=score.steps.map(({target,estimate},i)=>{
+    knots.innerHTML=score.steps.map(({target,estimate},i)=>{
       if (!target) return "";
       const y=height(target.y);
       let px=84,py=y;
@@ -237,8 +275,8 @@ export class Spine {
       }
       placements.push({x:px,y:py});
       const c=color(target.y,!!(score.parsed.axis || score.parsed.spectrum));
-      return `<g data-stop="${i}" style="cursor:grab">
-        <title>${i+1} · ${map ? nameAt(map,target.y) : score.parsed.spectrum ? projectNormalizedCoordinate(target.y).somatic.name : focusName(target.y,resolution)} · ${score.parsed.axis ? heightPercent(target.y) : pct(target.y)}</title>
+      return `<g data-stop="${i}" data-selected="${i===selected}" style="cursor:grab">
+        <title>${i+1} · ${score.parsed.spectrum ? projectNormalizedCoordinate(target.y).somatic.name : focusName(target.y,resolution)} · ${score.parsed.axis ? heightPercent(target.y) : pct(target.y)}</title>
         <path d="M${px} ${py} L106 ${y} H116" stroke="${c}" opacity=".9" stroke-dasharray="2 2" fill="none"/>
         <circle cx="119" cy="${y}" r="7.5" stroke="${c}" stroke-width="1.6" fill="none"/>
         <circle cx="119" cy="${height(estimate.y)}" r="3.3" fill="#ffdda1"/>
@@ -258,7 +296,12 @@ export class Spine {
     }
     this.cursor.style.display=f.ellipse && !f.ellipse.area ? "none" : "";
     this.cursor.setAttribute("transform",`translate(${X} ${height(f.focus)})`);
-    this.cursor.setAttribute("opacity",String(Math.min((f.ellipse ? Math.sqrt(f.ellipse.area) : f.E)*1.5,1)));
+    this.cursor.setAttribute("opacity",String(Math.min(f.ellipse ? f.ellipse.area*16 : f.E*1.5,1)));
+    if(this.map) {
+      const color=this.fixedInk ? areaInk : lightAt(f.focus).color;
+      this.cursor.firstElementChild!.setAttribute("fill",color);
+      return;
+    }
     this.cursor.querySelector("ellipse")!.setAttribute("rx",String(22+52*(1-f.depth)));
     this.cursor.querySelector("circle")!.setAttribute("r",String(8+11*(1-f.depth)));
   }

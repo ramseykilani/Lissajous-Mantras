@@ -29,6 +29,8 @@ async function bundle(input,filename) {
     logLevel:"warn",
     build:{
       target:"es2022",
+      // Keep the illustrations and typefaces in the offline document.
+      assetsInlineLimit:()=>true,
       write:false,
       modulePreload:false,
       cssCodeSplit:false,

@@ -4,6 +4,7 @@ import { getTarget } from "../phonetics/registry";
 import { pin } from "./arrange";
 import { fitAxisSeed } from "./axis-fit";
 import { solve } from "./inverse";
+import { lightAt } from "./light";
 import { source } from "./map-panel";
 import { readSeed } from "./sounds";
 import { readChant } from "./score";
@@ -12,10 +13,10 @@ import { display, esc, fader, icon } from "./ui";
 
 export const percent=heightPercent;
 
-function silhouette(v:number) {
+function silhouette(v:number,height:number,fixedInk=false) {
   const {ax,ay,area}=ellipseAt(v);
   return `<svg viewBox="-25 -25 50 50" role="img" aria-label="${shapeName(v)}">
-    ${area ? `<ellipse rx="${22*ax}" ry="${22*ay}"/>` : ""}
+    ${area ? `<ellipse fill="${fixedInk ? "var(--red)" : lightAt(height).color}" rx="${22*ax}" ry="${22*ay}"/>` : ""}
   </svg>`;
 }
 
@@ -23,10 +24,10 @@ function diagram() {
   const shapes=Array.from({length:15},(_,i)=>{
     const t=(i+1)/16;
     const {ax,ay}=ellipseAt(1-t);
-    return `<ellipse cx="${t*512}" cy="42" rx="${15*ax}" ry="${15*ay}"/>`;
+    return `<ellipse data-v="${1-t}" cx="${t*512}" cy="42" rx="${15*ax}" ry="${15*ay}"/>`;
   });
   return `<svg class="flow-diagram" viewBox="0 0 512 84" role="img" aria-label="One continuous sweep from zero area through a circle and back to zero area">
-    <g fill="#99e2ca">${shapes.join("")}</g>
+    <g fill="var(--red)">${shapes.join("")}</g>
   </svg>`;
 }
 
@@ -57,6 +58,7 @@ export function hypothesis(app:Studio) {
     <details><summary>What does “frequency” mean here? ${icon("down")}</summary>
       <p>A written syllable, an image, a voice and this visualization can all point toward the same inner experience. None captures it completely. We want a precise map whose predictions you can check against what you feel.</p>
       <p>The shared coordinate s runs from 0 to 1. It has no physical units. Voice pitch in Hz describes one way to express the experience. You can explore the same path without making any sound.</p>
+      <p>The wash gives each body height a frequency of visible light. Deep red at the base rises to violet at the crown. Select the THz reading to see what color each landmark gets.</p>
       <p>The Fourier view breaks the modeled motion into components and reconstructs it with their frequencies, amplitudes and phases.</p>
       <button id="inverse-from-map">Inspect the Fourier reconstruction ${icon("right")}</button>
     </details>
@@ -82,7 +84,11 @@ body = H + s(V − H)</pre>
   `,"shape-panel");
   let next={...shape};
   const rows=el("panel-body").querySelectorAll<HTMLElement>(".flow-positions span>span");
+  const shapes=el("panel-body").querySelectorAll<SVGEllipseElement>(".flow-diagram ellipse");
   const update=()=>{
+    if(!app.view.fixedInk) shapes.forEach(oval=>{
+      oval.setAttribute("fill",lightAt(bodyAt(Number(oval.dataset.v),next)).color);
+    });
     display("vertical-limit",next.vertical,percent(next.vertical));
     display("horizontal-limit",next.horizontal,percent(next.horizontal));
     rows.forEach((node,i)=>node.textContent=percent(bodyAt(landmarks[i],next)));
@@ -116,7 +122,7 @@ export function chooseSound(app:Studio) {
       const v=verticality(sound.gestures[sound.peak]);
       const gap=Math.abs(estimate.y-target.y);
       return `<button data-word="${esc(sound.word)}">
-        ${silhouette(v)}<span><strong>${esc(sound.iast)} · ${esc(sound.word)}</strong>
+        ${silhouette(v,estimate.y,app.view.fixedInk)}<span><strong>${esc(sound.iast)} · ${esc(sound.word)}</strong>
         <small>${shapeName(v)} · ${percent(estimate.y)} up</small></span>
         <small>${gap<1e-10 ? "Exact" : (100*gap).toFixed(1)+" pt"}</small></button>`;
     }).join("")}</div>
@@ -147,7 +153,7 @@ export function fitShape(app:Studio, check:(text:string)=>void, selected=0) {
     <div class="row"><h3>${tested.toLocaleString("en")} options</h3>
       <span class="tag">${ties.length} best fit${ties.length===1 ? "" : "s"}</span></div>
     <div class="word"><span lang="sa">${esc(winner.word)}</span><em>${esc(winner.name)}</em></div>
-    <div class="landmarks">${winner.parts.map((p,i)=>`<div>${silhouette(p.v)}<strong>${esc(p.iast)}</strong>
+    <div class="landmarks">${winner.parts.map((p,i)=>`<div>${silhouette(p.v,bodyAt(p.v,axis!),app.view.fixedInk)}<strong>${esc(p.iast)}</strong>
       <small>${percent(stops[i].y)} → ${percent(bodyAt(p.v,axis!))}</small></div>`).join("")}</div>
     <p>${winner.gap<1e-10 ? "All target positions match." : `The weighted gap is ${(100*winner.gap).toFixed(1)} percentage points.`}
       These are predicted positions, in the order you chose. The test is where you feel them.</p>

@@ -107,9 +107,11 @@ export function readNotebook(raw:string):Notebook {
     assert(num(v.tilt,-1.5,1.5) && num(v.yaw,-1e6,1e6));
     assert(v.centers===undefined || isCenterMap(v.centers));
     assert(v.omLabels===undefined || typeof v.omLabels==="boolean");
+    assert(v.fixedInk===undefined || typeof v.fixedInk==="boolean");
     const scene:Scene={lens:v.lens,tilt:v.tilt,yaw:v.yaw,angle:v.angle,graph:v.graph,level:v.level};
     if(v.centers!==undefined) scene.centers=v.centers;
     if(v.omLabels!==undefined) scene.omLabels=v.omLabels;
+    if(v.fixedInk!==undefined) scene.fixedInk=v.fixedInk;
     return {title:p.title,when:p.when,phrase:p.phrase,design,take,scene};
   });
   const reports = book.reports.map(p=>{

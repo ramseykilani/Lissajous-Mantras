@@ -213,7 +213,7 @@ describe("Lip contrasts and their inverse",()=>{
   it("includes the IPA and the exact baseline adjustment at a CSV landmark",()=>{
     const csv=shapeCSV(chant("Mu"),10).trim().split("\r\n").map(row=>row.split(","));
     const vowel=csv.find(row=>row[2]==="u")!;
-    expect(vowel.slice(-4)).toEqual(["ɯᵝ","0.5","1","0.0625"]);
+    expect(vowel.slice(csv[0].indexOf("landmark_ipa"),csv[0].indexOf("lip_shift_s")+1)).toEqual(["ɯᵝ","0.5","1","0.0625"]);
     expect(vowel[11]).toBe("0.4375");
   });
 });

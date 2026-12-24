@@ -28,12 +28,13 @@ Each pass is continuous, including at the letters. Both limits have zero area. A
 
 The working hypothesis is that a dimensionless pattern might be a useful common description across different expressions of the experience. The voice can have a pitch in hertz. A mental traversal requires no vocal pitch measurement. Changing the guide pitch or the duration leaves the normalized motion alone.
 
-Three numbers can all be written between 0 and 1 while answering different questions.
+Four numbers can all be written between 0 and 1 while answering different questions.
 
 | Quantity | Meaning |
 | --- | --- |
 | `t` | How far through this pass are we? |
 | `s` | Where along the modeled continuum is the shape? |
+| `h` | How far up the body is the prediction, measured from the base to the crown? |
 | `k/N` | Where is a frequency component in the sampled Fourier transform, in cycles per sample? |
 
 A set of positions on the continuum has no intrinsic timing, direction, amplitude or phase. One can assign a rule to fill those in. Different assignments can yield different movements. A Fourier representation becomes reversible once we specify what signal we encode and retain the complex coefficients. This is a proposal for a precise map. The existence of a unique underlying physical frequency remains an open question.
@@ -179,6 +180,22 @@ Previously we drew seven equal bins at their midpoints. The first and last dots 
 
 **∞** removes the categories. The motion stays continuous. A finite plot uses 256 samples on the same pelvic-floor-to-crown axis. Increasing resolution by itself tells us nothing about extending that axis. Some traditions do work beyond these landmarks. One [reading of Vijñāna Bhairava 29–30](https://hareesh.org/blog/2022/12/3/vijana-bhairava-tantra-verse-28-the-central-channel-rhcdg) describes an ascent twelve finger-widths above the crown. A [modern Śaiva glossary](https://www.himalayanacademy.com/media/books/saiva-dharma-shastras/web/glossary.html) describes lower centers down to the feet. These are distinct teachings. Neither specifies both limits of a universal infinite scale for Om.
 
+### Visible light as a guide to height
+
+Studio uses the same height `h = H + s(V − H)` for the rising plot, the body marker and the watercolor. This display convention assigns equal changes of optical frequency to equal changes in height. No center name or guide enters the calculation. The [limits of visibility vary](https://cie.co.at/eilvterm/17-21-003). We use the [380–780 nm interval](https://cie.co.at/publications/cie-disk-d002-rel-13) and the [vacuum speed of light](https://physics.nist.gov/cuu/Constants/Value/c.html).
+
+```text
+c       = 299792.458 nm · THz
+f(h)    = c / 780 + h (c / 380 − c / 780)     in THz
+λ(h)    = c / f(h)                             in nm
+```
+
+The frequency midpoint is 586.6 THz, or 511.0 nm. A scale linear in wavelength would give 580 nm there. Two low centers can both appear red and two high centers violet. The [earlier Spectrum model](SPECTRUM.md) keeps its own linear wavelength scale.
+
+[Optics](src/math/optics.ts) interpolates the [CIE 1931 2° color matching functions](https://www.cie.co.at/datatable/cie-1931-colour-matching-functions-2-degree-observer) at this wavelength. [Studio](src/studio/light.ts) uses the resulting hue in Oklab with [CSS Color 4 conversions](https://www.w3.org/TR/css-color-4/#color-conversion-code). The renderer adjusts lightness and limits chroma to fit sRGB while keeping the paper grain legible. The THz and nm readouts describe the ideal spectral sample. Display pixels approximate its appearance. Voice pitch, Fourier frequency and a person's report remain independent.
+
+**Check the assignment.** In the full sweep U is a circle at 0.500. Heart is nearby at 0.540, or 602.8 THz. Switch to the dantian guide or remove all names. The circle must keep the 0.500 color. Now try the 16–92% range. U is still a circle but moves to 0.540 and takes the previous Heart color. Returning to any given height in reverse must reproduce its color. Both zero-area limits remain empty. The independent ruler can sample them. To check whether the colors influence a reported path, compare fresh reports from silent passes with the height colors, fixed vermilion and all visual hints hidden.
+
 ### Does Mu go the other way?
 
 [Compare Mu](https://www.ramseykilani.ca/mantras/?view=mu) with AUM and its exact time reverse. For [Zen Mu](https://www.mountaincloud.org/shukman-case-1-gateless-gate-joshus-dog-mu/), the nearest short Sanskrit form is मु. [Japanese vowel descriptions](https://ielp.ehe.osu.edu/files/2025/09/IPA_Japanese.pdf#page=3) allow lip compression or an unrounded realization. [Sanskrit u](https://vishvasa.github.io/sanskrit/vyAkaraNam/whitney/06_Chapter_II_PRONUNCIATION/) is rounded. We retain the same base gesture and vary only R. Compression and protrusion are distinct movements, so putting compression halfway along this scale is an experimental choice.
@@ -197,7 +214,7 @@ See the [complete pronunciation audit](PRONUNCIATION.md) for the selected readin
 
 The inverse recovers a continuous coordinate within the chosen limits. Finding words is a second, approximate step. The sound inventory is finite and many gestures coincide. The editor chooses the nearest position with feeling as a tie-breaker. **Fit one seed** searches allowed sequences for two or three ordered targets, minimizing squared height error weighted by squared intensity. Several can tie. Some targets are unreachable. This search and the inverse Fourier transform answer different questions.
 
-The body bars accumulate the filled area over time in 256 spatial samples. Grouping into 3 or 7 bands leaves the path unchanged. Wavelengths are a color scale. The guide uses a separate voice model. Its power follows the area at constant articulatory strength. The pitch, color and body assignments are projections and do not measure an internal physical signal.
+The body bars accumulate the filled area over time in 256 spatial samples. Grouping into 3 or 7 bands leaves the path unchanged. The ink follows the exact predicted height between samples. The guide uses a separate voice model. Its power follows the area at constant articulatory strength. The pitch, color and body assignments are projections and do not measure an internal physical signal.
 
 ## How to challenge the hypothesis
 

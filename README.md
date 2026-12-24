@@ -75,6 +75,10 @@ Saved libraries are local to the browser and origin. To move an existing library
 
 ## The two directions
 
+In the local build, Studio shows the moving ink, predicted height on the seated drawing, pronunciation cue and plot together. Select **Details** for the figure, body guide and graph controls. Open the mantra title for the text and presets. The sliders beside Play open the letter, color, landscape, sound and practice settings. The menu beside **Library** includes saving, export, comparisons and observations. See the [Studio guide](STUDIO.md) for the layout and the [illustration notes](src/studio/art/README.md) for the artwork.
+
+The AUM plot rises with the point on the back. The wash follows the exact height from deep red to violet. Select the THz reading to [explore visible light](STUDIO.md#visible-light) and sample each landmark. Changing the guide preserves the colors. Turn off **Color by height** for the original vermilion.
+
 **Mantra → Body** opens with Aum. Drag along the sweep to inspect any moment. Select a marker to pause deliberately or use the arrow keys to inspect its neighbors. **Om & Amen → Compare side by side** opens a separate word comparison. [Aiṃ versus Aim](SOUNDS.md) shows which mappings distinguish the two nasal endings. **Edit as a body path** turns the phrase into a variation and keeps your original text.
 
 [Oṃ maṇi padme hūṃ](https://www.ramseykilani.ca/mantras/?view=mani) opens on rounded O. Choose **Sanskrit** or **Tibetan**, then select **Compare all six syllables** to inspect a vowel. [The pronunciation notes](HYPOTHESIS.md#the-six-syllable-test) distinguish the readings from their predicted positions. A one-second rest follows the whole phrase by default. Change **Between phrases** in Sound settings.

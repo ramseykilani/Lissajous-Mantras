@@ -1,5 +1,6 @@
 import { button, el, heightPercent, input, pressed } from "../dom";
 import { indexAt, traditionIds, traditions, type CenterMap } from "./centers";
+import { lightAt, lightLabel } from "./light";
 import { landmarks } from "./readings";
 import type { Studio } from "./studio";
 import { esc, icon, range } from "./ui";
@@ -85,10 +86,12 @@ export function compareMaps(app:Studio) {
   const marks=app.hideLetters ? [] : landmarks(score,app.omLabels);
   const clock=comparisonClock(app.design.sound,(t,resting)=>{
     const f=score.pose(t);
-    const visible=!!f.ellipse!.area;
+    const visible=!!f.ellipse!.area && !resting;
+    const ink=visible && !app.view.fixedInk ? lightAt(f.focus).color : "var(--red)";
     el("map-sample").textContent=visible ? heightPercent(f.focus)+" up" : "No area";
     el("map-phase").textContent=resting ? "Rest" : heightPercent(t)+" of pass";
     el("height-line").hidden=!visible;
+    el("height-line").style.setProperty("--live-ink",ink);
     el("height-line").style.bottom=(100*f.focus)+"%";
     for(const id of traditionIds) {
       const index=indexAt(id,f.focus);
@@ -98,13 +101,15 @@ export function compareMaps(app:Studio) {
     for(const b of el("sample-marks").querySelectorAll("button")) pressed(b,Math.abs(Number(b.dataset.at)-t)<1e-8);
   });
   app.show("Compare body maps",`
-    <p>One height, three ways to name nearby places. The gold line follows your phrase. Select a column heading to use that map.</p>
+    <p>One height, three ways to name nearby places. The line follows your phrase.${app.view.fixedInk ? "" : " Matching heights share a color."} Select a column heading to use that map.</p>
     <div class="center-compare">
       <div class="map-headings">${traditionIds.map(id=>`<button data-map="${id}" title="Use ${traditions[id].title}" aria-pressed="${id===app.centers}"><span>${traditions[id].name}</span><small>${traditions[id].centers.length} ${id==="hevajra" ? "wheels" : "centers"}</small></button>`).join("")}</div>
       <div id="shared-height">
         <div class="map-ruler">${[0,.25,.5,.75,1].map(y=>`<span style="bottom:${100*y}%">${heightPercent(y)}</span>`).join("")}</div>
-        ${traditionIds.map(id=>`<div class="center-rail" id="rail-${id}">${traditions[id].centers.map(({y,name,place})=>
-          `<span style="bottom:${y*100}%" title="${place} · ${heightPercent(y)}">${name}${id==="dantian" ? `<small>${place}</small>` : ""}</span>`).join("")}</div>`).join("")}
+        ${traditionIds.map(id=>`<div class="center-rail" id="rail-${id}">${traditions[id].centers.map(({y,name,place})=>{
+          const light=app.view.fixedInk ? undefined : lightAt(y);
+          return `<span style="bottom:${y*100}%${light ? ";--sample:"+light.color : ""}" title="${place} · ${heightPercent(y)}${light ? " · "+lightLabel(light,1) : ""}">${name}${id==="dantian" ? `<small>${place}</small>` : ""}</span>`;
+        }).join("")}</div>`).join("")}
         <i id="height-line"></i>
       </div>
     </div>

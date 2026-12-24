@@ -23,6 +23,20 @@ export function toLinearSRGB([x, y, z]: Triple): Triple {
   ];
 }
 
+// Vacuum speed of light in nm · THz. Visible limits are conventions.
+const c = 299792.458;
+const red = c / 780, violet = c / 380;
+
+/** Studio assigns equal optical frequency intervals to equal body heights.
+ * Use the absolute height, even for a phrase that spans a smaller range. */
+export function visibleLight(y: number) {
+  const height = Math.max(0, Math.min(1, y));
+  const thz = red + (violet - red) * height;
+  const nm = c / thz;
+  return { height, thz, nm, XYZ: spectralXYZ(nm) };
+}
+
+/** The earlier Spectrum edition uses a linear wavelength scale. */
 export function opticalProjection(s: number) {
   const nm = 700 - 320 * s;
   const XYZ = spectralXYZ(nm);

@@ -2,7 +2,8 @@ import { button, download, el, heightPercent, input, pressed } from "../dom";
 import { analyzeField, decode, encode, fitTurningPair, pairSamples, recoverEllipse, rmsError, type Complex } from "../math/fourier";
 import { canReadOm, omMarks } from "./readings";
 import { source } from "./map-panel";
-import { paintArea } from "../render/ellipse";
+import { inkReady, paintArea } from "./ink";
+import { bodyAt } from "../math/ellipse";
 import type { Studio } from "./studio";
 import { display, fader, icon } from "./ui";
 
@@ -113,7 +114,7 @@ area = |z|   ·   s = ½ − arg(z)/π</pre>
     el("ft-s").textContent=s===null ? "—" : s.toFixed(3);
     el("ft-a").textContent=heightPercent(area);
     el("ft-warning").hidden=result.kind!=="outside";
-    if(result.kind==="filled") paintArea(ctx,272,272,result.shape);
+    if(result.kind==="filled") paintArea(ctx,272,272,result.shape,bodyAt(result.shape.v,app.design.axis!),app.view.fixedInk);
     else ctx.clearRect(0,0,272,272);
   };
   const graph=()=>{
@@ -175,4 +176,5 @@ area = |z|   ·   s = ½ − arg(z)/π</pre>
     download(new Blob([csv.join("\r\n")+"\r\n"],{type:"text/csv"}),"fourier-coefficients.csv");
   };
   recalculate();
+  void inkReady.then(()=>{if(ctx.canvas.isConnected) now();});
 }

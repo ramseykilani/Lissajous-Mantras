@@ -34,7 +34,7 @@ export function compare(app:Studio,initial="classic") {
   let raf=0;
   let alive=true;
   let mode:ChartMode="path";
-  const view={...defaultView,lens:"orbit" as const};
+  const view={...defaultView,lens:"orbit" as const,fixedInk:app.view.fixedInk};
   const scores=[app.score,app.score], sounds=[d.sound,d.sound];
   const surfaces:Surface[]=[];
   const visibility=()=>{ if (document.hidden) {player.pause();update();} };
@@ -85,6 +85,7 @@ export function compare(app:Studio,initial="classic") {
   function size() {
     if (!alive) return;
     for (const i of [0,1]) {
+      panels[i].classList.toggle("paper-plot",!!scores[i].parsed.axis);
       surfaces[i]=surface(el<HTMLCanvasElement>("orbit-"+i));
       plot(surface(el<HTMLCanvasElement>("plot-"+i)),scores[i],mode);
     }

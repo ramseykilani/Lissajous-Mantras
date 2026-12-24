@@ -1,9 +1,11 @@
 import { shapeCSV } from "./shape-csv";
+import { paper } from "../render/ellipse";
 import { spectrumCSV } from "../math/spectrum-csv";
 import ToneWorker from "./tone.worker?worker&inline";
 import { download, el } from "../dom";
 import { json } from "./archive";
 import { figure } from "./figure";
+import { inkReady } from "./ink";
 import type { Sound } from "./model";
 import type { Performance } from "./score";
 import type { Studio } from "./studio";
@@ -50,74 +52,91 @@ function artwork(app:Studio,dpr:number) {
   const score=app.score,view={...app.view};
   const caption=app.omLabels ? "om" : score.parsed.romanization;
   const print=(t:number)=>{
-    ctx.fillStyle="#081518";
+    ctx.fillStyle=score.parsed.axis ? paper : "#081518";
     ctx.fillRect(0,0,w,h);
     figure({ctx,w,h:app.hideLetters ? h : h-67,dpr},score,score.pose(t),view,true);
     if(app.hideLetters) return;
     const {label}=score.parsed;
     ctx.textAlign="center";
-    ctx.fillStyle="#f6e5be";
+    ctx.fillStyle=score.parsed.axis ? "#392e24" : "#f6e5be";
     ctx.font='24px "Nirmala UI",serif';
     ctx.fillText(label,w/2,h-41,w-38);
-    ctx.fillStyle="#b6e0d6";
+    ctx.fillStyle=score.parsed.axis ? "#6c5a49" : "#b6e0d6";
     ctx.font="italic 18px Georgia,serif";
     ctx.fillText(caption,w/2,h-15,w-38);
   };
   return {out,ctx,print};
 }
 
-export function still(app:Studio) {
+export async function still(app:Studio) {
+  const t=app.player.moment().t;
+  if(app.score.parsed.axis) await inkReady;
   const {out,print}=artwork(app,4);
-  print(app.player.moment().t);
+  print(t);
   return new Promise<Blob>((resolve,reject)=>out.toBlob(file=>file ? resolve(file) : reject(),"image/png"));
 }
 
 export async function animation(app:Studio,signal:AbortSignal,progress:(pct:number)=>void) {
+  if(app.score.parsed.axis) await inkReady;
   const {GIFEncoder,quantize,applyPalette}=await import("gifenc");
   const {out,ctx,print}=artwork(app,1);
   const encoder=GIFEncoder();
   const w=out.width,h=out.height;
   const seconds=app.design.sound.seconds;
   const frames=Math.min(180,Math.round(seconds*15));
-  // Quantizing every full frame independently is expensive and lets the
-  // colors of static lines flicker. Sample the whole motion once. A stride
-  // coprime with the canvas width visits different columns on every row.
-  const views=9, stride=137, length=Math.floor(w*h/stride);
-  const samples=new Uint8Array(views*length*4);
-  for (let j=0;j<views;j++) {
-    signal.throwIfAborted();
-    print((j+.5)/views);
-    const {data}=ctx.getImageData(0,0,w,h);
-    for (let i=0;i<length;i++) {
-      const k=4*(j+i*stride);
-      samples.set(data.subarray(k,k+4),4*(j*length+i));
+  async function sharedPalette() {
+    // Quantizing every full frame independently is expensive and lets the
+    // colors of static lines flicker. Sample the whole motion once. A stride
+    // coprime with the canvas width visits different columns on every row.
+    const views=9, stride=137, length=Math.floor(w*h/stride);
+    const samples=new Uint8Array(views*length*4);
+    for (let j=0;j<views;j++) {
+      signal.throwIfAborted();
+      print((j+.5)/views);
+      const {data}=ctx.getImageData(0,0,w,h);
+      for (let i=0;i<length;i++) {
+        const k=4*(j+i*stride);
+        samples.set(data.subarray(k,k+4),4*(j*length+i));
+      }
+      progress(Math.round(5*(j+1)/views));
+      await new Promise(r=>window.setTimeout(r,0));
     }
-    progress(Math.round(5*(j+1)/views));
-    await new Promise(r=>window.setTimeout(r,0));
+    signal.throwIfAborted();
+    const palette=quantize(samples,256,{format:"rgb565"});
+    // One nearest-color lookup per RGB565 cell for the entire recording.
+    const cells=new Uint8Array(65536*4);
+    for (let i=0;i<65536;i++) {
+      cells[i*4]=((i>>11)<<3)+4;
+      cells[i*4+1]=((i>>5&63)<<2)+2;
+      cells[i*4+2]=((i&31)<<3)+4;
+      cells[i*4+3]=255;
+    }
+    const lookup=applyPalette(cells,palette,"rgb565");
+    const index=new Uint8Array(w*h);
+    return {palette,lookup,index};
   }
-  signal.throwIfAborted();
-  const palette=quantize(samples,256,{format:"rgb565"});
-  // One nearest-color lookup per RGB565 cell for the entire recording.
-  const cells=new Uint8Array(65536*4);
-  for (let i=0;i<65536;i++) {
-    cells[i*4]=((i>>11)<<3)+4;
-    cells[i*4+1]=((i>>5&63)<<2)+2;
-    cells[i*4+2]=((i&31)<<3)+4;
-    cells[i*4+3]=255;
-  }
-  const lookup=applyPalette(cells,palette,"rgb565");
-  const index=new Uint8Array(w*h);
+  // A single palette sampled at nine times misses entire regions of the
+  // spectrum. Give the changing wash the full palette in each frame.
+  const shared=app.score.parsed.axis && !app.view.fixedInk ? undefined : await sharedPalette();
+  const start=shared ? 5 : 0;
   // Stagger integer centisecond delays to keep the exact phrase duration.
   const tick=(frame:number)=>Math.round(frame*seconds*100/frames);
   for (let i=0;i<frames;i++) {
     signal.throwIfAborted();
     print(i/frames);
     const {data}=ctx.getImageData(0,0,w,h);
-    for (let j=0,k=0;j<index.length;j++,k+=4) {
-      index[j]=lookup[((data[k]>>3)<<11)|((data[k+1]>>2)<<5)|(data[k+2]>>3)];
+    const delay=10*(tick(i+1)-tick(i));
+    if(shared) {
+      const {index,palette,lookup}=shared;
+      for (let j=0,k=0;j<index.length;j++,k+=4) {
+        index[j]=lookup[((data[k]>>3)<<11)|((data[k+1]>>2)<<5)|(data[k+2]>>3)];
+      }
+      encoder.writeFrame(index,w,h,{palette:i===0 ? palette : undefined,delay});
+    } else {
+      const palette=quantize(data,256,{format:"rgb565"});
+      encoder.writeFrame(applyPalette(data,palette,"rgb565"),w,h,{palette,delay});
     }
-    encoder.writeFrame(index,w,h,{palette:i===0?palette:undefined,delay:10*(tick(i+1)-tick(i))});
-    progress(Math.round(5+95*(i+1)/frames));
+    progress(Math.round(start+(100-start)*(i+1)/frames));
     if (i%2===0) await new Promise(r=>window.setTimeout(r,0));
   }
   encoder.finish();
@@ -132,7 +151,7 @@ export function exportPanel(app:Studio) {
     ["WAV","Audio guide",design.sound.seconds+"s · Mono, 24 kHz, 16 bit"],
     ["PNG","Current frame","1920 × 1920 · Selected view"],
     ["GIF","Animated phrase",design.sound.seconds+"s · 480 × 480 · Silent loop"],
-    ...(design.axis ? [["CSV","Shape and predictions","Time, radii, signal and both body directions · no observations"]] : []),
+    ...(design.axis ? [["CSV","Shape and predictions","Time, radii, signal, height, targets and visible light · no observations"]] : []),
     ...(design.spectrum ? [["CSV","Spectrum data","All 256 positions, wavelengths, energy and Fourier power"]] : []),
     ["JSON","Editable composition","Saved take and active design, without journal entries"],
   ];

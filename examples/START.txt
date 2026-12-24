@@ -5,12 +5,25 @@ Extract the folder first. Keep Studio.html and Classic.html together.
 Open Studio.html in a current desktop browser. Use the Classic link to
 open the previous edition beside it. Both start with sound off.
 
-Mantra → Body opens with Aum. A, U and M mark one continuous sweep.
+Studio opens with Aum. Select the title to edit or choose a mantra.
+The ink, body marker, pronunciation cue and plot move together.
+Details opens the figure, body landmark and graph controls in place.
+The sliders beside Play open letter options, Color by height, Landscape,
+Sound & pacing, the Chanting guide and Practice.
+Use the menu beside Library for the body path editor, observations,
+comparisons, exports and Classic.
+
+A, U and M mark one continuous sweep.
 A narrow filled shape grows round, widens and disappears. Both limits
 have zero area. Pick AUM, OM or None to change labels. Drag the graph
 to inspect it. The optional pitch guide leaves this 0–1 path unchanged.
 
-Shape s and Body height plot the same instant on different scales.
+Body height rises with the marker. Shape s falls as Aum grows wide.
+The wash follows the predicted height from deep red to violet.
+Select the THz reading to sample frequencies and wavelengths. Try U,
+then Heart. Change the map to compare landmarks at the same height.
+Turn off Color by height for the original vermilion wash.
+
 Prediction explains the hypothesis. Aum rises over the full scale by
 default. Range lets you try a shorter span without reversing the axis.
 Compare maps lines up the chakras, Daoist dantian and Hevajra wheels.
@@ -29,7 +42,7 @@ all six syllables to inspect the same vowel position in each reading.
 Both begin with rounded o. Sanskrit pad becomes pe in this Tibetan reading.
 
 One second of rest follows a full pass, including a solo selection.
-Change Between phrases in Sound settings to adjust or remove it.
+Change Between phrases in Sound & pacing to adjust or remove it.
 
 Test without hints lets you try a word in your mind or aloud. Draw the
 whole path or mark individual sounds before seeing the predictions.
@@ -50,7 +63,7 @@ For a round trip, choose Aum, Edit as a body path, then Fit one seed
 to these points. Check the equally close options. Try this sequence
 opens the spelling as text. Undo restores your previous edit.
 
-Compare in the top bar includes Classic and Earlier Studio. Classic
+Compare in the menu includes Classic and Earlier Studio. Classic
 also has its own Classic / Spectrum switch below the spine. Hear A and
 Hear B use Studio's guide. To use the original audio, export Classic
 JSON and import it in Classic's Library. With more than three points,

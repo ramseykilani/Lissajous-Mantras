@@ -24,6 +24,7 @@ export class Studio {
   player=new Player();
   solo=false;
   graphs=false;
+  heightPlot:boolean;
   hideLetters=false;
   comparingSounds=false;
   private past:Snapshot[]=[];
@@ -45,11 +46,13 @@ export class Studio {
     catch { toast("Could not read Studio storage. The editor still works."); }
     this.updateMaps();
     const query=new URL(location.href).searchParams;
+    this.heightPlot=query.get("plot")!=="shape";
     const map=query.get("map");
     if (map!=="legacy" && map!=="spectrum") {
       this.design.axis=initialAxis(query);
       const centers=query.get("centers");
       this.view.centers=isCenterMap(centers) ? centers : "chakras";
+      if(query.get("wash")==="vermilion") this.view.fixedInk=true;
       this.view.level=levelFor(this.view.centers);
       if(query.get("labels")==="om" || query.get("labels")==="aum") this.view.omLabels=query.get("labels")==="om";
       this.design.personal=false;
@@ -135,6 +138,7 @@ export class Studio {
   private applyView(view:Scene) {
     delete this.view.centers;
     delete this.view.omLabels;
+    delete this.view.fixedInk;
     Object.assign(this.view,view);
   }
   get sequence() {

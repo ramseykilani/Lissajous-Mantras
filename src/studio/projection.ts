@@ -1,5 +1,6 @@
 import { el, input } from "../dom";
 import { color } from "./geometry";
+import { lightAt } from "./light";
 import { pct } from "./model";
 import type { Studio } from "./studio";
 import { display, esc, fader, icon, seconds } from "./ui";
@@ -42,7 +43,7 @@ export function projection(app:Studio) {
           <path d="M${pos(target!.y,target!.depth)}L${pos(estimate.y,estimate.depth)}" stroke="#b4c5bf" stroke-dasharray="2 2"/>
           <circle cx="${x(target!.depth)}" cy="${y(target!.y)}" r="7" stroke="#f8ce90" fill="#081a1f"/>
           <text x="${x(target!.depth)-10}" y="${y(target!.y)-6}" fill="#f8ce90" font-size="11" text-anchor="end">${i+1}</text>
-          <circle cx="${x(estimate.depth)}" cy="${y(estimate.y)}" r="3.8" fill="${color(estimate.y)}"/>
+          <circle cx="${x(estimate.depth)}" cy="${y(estimate.y)}" r="3.8" fill="${score.parsed.axis ? (app.view.fixedInk ? "var(--red)" : lightAt(estimate.y).color) : color(estimate.y)}"/>
         </g>`).join("")}
         <circle id="field-cursor" r="9.5" stroke="#fff9d2" stroke-width="1.5" fill="#ffffff27"/>
       </svg>

@@ -1,0 +1,127 @@
+/* Keep the active session on the same paper as the main instrument.
+   The dialog continues to manage focus, pause, and session cleanup. */
+body.shape-mode #panel.session {
+  width:100%;max-width:none;height:100dvh;max-height:none;
+  border:0;border-radius:0;background:var(--paper);box-shadow:none;
+  isolation:isolate;
+  &::before {position:absolute;opacity:.48}
+  &::backdrop {background:var(--paper);backdrop-filter:none}
+  .panel-head {
+    position:relative;justify-content:center;padding:0;
+    min-height:clamp(56px,10svh,96px);border:0;
+  }
+  .panel-head h2 {font:420 clamp(28px,4svh,40px)/1.25 var(--serif)}
+  .panel-head form {position:absolute;right:max(24px,4vw)}
+  .panel-head button {width:42px;height:42px}
+  #panel-body {
+    --cue-space:78px;
+    padding:0 var(--gutter) clamp(20px,5svh,52px);
+    width:min(1180px,100%);margin-inline:auto;
+    gap:clamp(10px,1.8svh,22px);
+  }
+  :is(.session-state,#session-progress-bar,#live-echo,#outcome) {margin-inline:auto;width:min(100%,640px)}
+  .session-state {font:500 14px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+  #session-progress-bar {height:2px}
+  #session-progress-bar div {background:var(--red)}
+  .ritual {flex:1 0 220px;position:relative;display:grid;grid-template-columns:minmax(0,1fr)}
+  #round-scene {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto;
+    position:absolute;inset:0 0 var(--cue-space);width:var(--pair);margin:auto;
+  }
+  #ritual-figure {position:static;width:100%;height:100%;min-height:0;min-width:0}
+  #round-area,#round-height {
+    text-align:center;font:430 clamp(17px,2.5svh,27px)/1.5 var(--serif);
+    color:var(--wash-text);font-variant-numeric:tabular-nums;
+  }
+  #round-track {width:min(100% - 70px,620px);margin:4px auto 8px;flex:none}
+  #round-track.many {margin-block:17px 15px}
+  .ritual:not([data-phase=sound]) ~ #round-track {visibility:hidden}
+  .cue {align-self:center;justify-self:center;max-width:100%;gap:6px;justify-content:center}
+  #cue-label,#cue-tip {font:14px/1.4 var(--sans);color:var(--dim);margin:0}
+  #cue-label {font-weight:500}
+  #cue-sound {font:400 clamp(65px,11svh,112px)/1.05 var(--serif);color:var(--rust);padding-top:.16em}
+  #cue-plain {font:italic 26px/1.25 var(--serif);color:var(--ink);overflow-wrap:anywhere}
+  #cue-tip {max-width:100%}
+  .ritual[data-phase=sound] {
+    .cue {
+      align-self:end;height:var(--cue-space);align-content:center;
+      display:flex;align-items:baseline;gap:0 7px;flex-wrap:wrap;
+    }
+    #cue-sound {font:italic 35px/1.1 var(--serif);padding:0;flex-basis:100%;margin-bottom:6px}
+    #cue-plain {order:1;font:14px/1.4 var(--sans)}
+    #cue-label {order:2}
+    #cue-tip {order:3;font-variant-numeric:tabular-nums}
+    :is(#cue-label,#cue-tip):not(:empty)::before {content:"·";margin-right:7px}
+  }
+  .ritual:not([data-phase=sound]) #round-scene {visibility:hidden}
+  .ritual[data-phase=done] #cue-label {font:420 clamp(38px,7svh,72px)/1.1 var(--serif);color:var(--rust)}
+  .cue > :empty {display:none}
+  #live-echo {padding-inline:12px}
+  #echo-plot {height:clamp(60px,10svh,112px)}
+  .session-actions {justify-content:center;gap:16px}
+  .session-actions button,#felt button {min-width:112px;min-height:44px;border-radius:25px}
+  #session-back,#felt button {background:var(--sheet)}
+  :is(#session-back,#felt button):hover {color:var(--rust);border-color:var(--rust)}
+  #outcome {justify-items:center;text-align:center;border:0}
+  #felt {justify-content:center}
+  &:has(#outcome:not([hidden])) {
+    #round-track {display:none}
+    .ritual {flex-basis:160px}
+  }
+}
+@media(max-width:740px) and (min-height:501px) {
+  body.shape-mode #panel.session {
+    #round-scene {
+      grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.84fr) auto minmax(0,1fr) auto;
+      width:min(100%,480px);
+    }
+    #round-spine {grid-row:3}
+    #round-area {display:flex;gap:14px;align-items:center;justify-content:center}
+    #round-light {position:static;transform:none;font-size:13px;padding:0}
+    #round-track {width:min(100% - 60px,420px)}
+    .ritual {flex-basis:350px}
+    .ritual[data-phase=sound] #cue-sound {font-size:28px;margin-bottom:1px}
+    #panel-body {--cue-space:66px}
+  }
+}
+@media(max-height:620px) {
+  body.shape-mode #panel.session {
+    #panel-body {--cue-space:67px;gap:8px;padding-bottom:10px}
+    .panel-head {min-height:46px}
+    .panel-head h2 {font-size:24px}
+    .session-state {font-size:12px}
+    .ritual {flex-basis:162px}
+    .ritual[data-phase=sound] #cue-sound {font-size:27px}
+    #round-scene {width:100%}
+    #round-track {height:34px}
+    #round-track .landmark span {font-size:17px}
+    #outcome {padding:0}
+  }
+}
+@media(max-height:500px) {
+  body.shape-mode #panel.session {
+    #panel-body {--cue-space:51px;gap:6px}
+    .ritual[data-phase=sound] .cue {flex-wrap:nowrap}
+    .ritual[data-phase=sound] #cue-sound {font-size:23px;flex-basis:auto;margin:0 6px 0 0}
+    #round-area,#round-height {font-size:15px}
+    #round-track {width:min(72%,440px)}
+  }
+}
+@media(min-width:520px) and (max-height:360px) {
+  body.shape-mode #panel.session {
+    .panel-head {min-height:42px}
+    #panel-body {--cue-space:39px;gap:4px;padding-bottom:6px}
+    #session-progress-bar {margin-top:-1px}
+    .ritual {flex-basis:146px}
+    .ritual:not([data-phase=sound]) #cue-sound {font-size:44px}
+    #round-track {height:31px;margin-block:3px 6px}
+    #round-light {font-size:12px;padding-inline:3px}
+  }
+}
+@media(max-width:480px) {
+  body.shape-mode #panel.session {
+    &::before {opacity:.32}
+    .ritual[data-phase=sound] :is(#cue-label,#cue-plain,#cue-tip) {font-size:12px}
+    .session-state {font-size:13px}
+  }
+}

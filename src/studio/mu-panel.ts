@@ -1,5 +1,5 @@
 import { button, el, heightPercent, pressed } from "../dom";
-import { paintArea } from "../render/ellipse";
+import { inkReady, paintArea } from "./ink";
 import { comparisonClock, source, transport } from "./map-panel";
 import { mu as compressed, roundedMu, unroundedMu } from "../phonetics/recitations";
 import { perform } from "./score";
@@ -32,21 +32,22 @@ export function compareMu(app:Studio) {
   const names=["Compressed","Unrounded","Rounded"];
   let current=options.find(r=>r.label===app.score.parsed.label) ?? compressed;
   let paths=muPaths(app.design,current.label);
-  let segment=false,body=false,time=.5;
+  let segment=false,body=app.heightPlot,time=.5;
   const captions=["Aum","Mu","Reverse"];
-  const colors=["#80dac1","#ffd290","#beaef9"];
+  const colors=["#b64229","#564236","#725b85"];
   const ctx:CanvasRenderingContext2D[]=[];
-  const clock=comparisonClock(app.design.sound,(t,resting)=>{
+  const draw=(t:number,resting:boolean)=>{
     time=t;
     const poses=paths.at(t,segment);
     el("mu-cursor").setAttribute("transform","translate("+(t*500)+" 0)");
     poses.forEach((p,i)=>{
       if(resting) ctx[i].clearRect(0,0,256,256);
-      else paintArea(ctx[i],256,256,p.ellipse!);
+      else paintArea(ctx[i],256,256,p.ellipse!,p.focus,app.view.fixedInk);
       el("mu-value-"+i).textContent=resting ? "Rest" : !p.ellipse!.area ? "No area" :
         body ? heightPercent(p.focus)+" up" : "s = "+p.ellipse!.v.toFixed(3);
     });
-  });
+  };
+  const clock=comparisonClock(app.design.sound,draw);
   app.show("Does Mu reverse Aum?",`
     <p>Begin with m. Keep the tongue high and change only the lips. Compare the Japanese readings of 無 with rounded Sanskrit मु.</p>
     <div class="lip-choices" role="group" aria-label="Lip gesture">${options.map((r,i)=>
@@ -126,4 +127,5 @@ export function compareMu(app:Studio) {
   button("mu-reverse").onclick=()=>open("m u a");
   clock.mount(.5);
   refresh();
+  void inkReady.then(()=>{if(ctx[0].canvas.isConnected) draw(time,false);});
 }

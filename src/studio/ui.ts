@@ -1,7 +1,19 @@
-import { el } from "../dom";
+import { el, heightPercent } from "../dom";
 import { bound, pct } from "./model";
 
+/** Avoid a jump in the width of the readout at every integer during a pass. */
+export function livePercent(value:number,playing:boolean) {
+  return playing && value>0 && value<.9995 ? (Math.round(value*1000)/10).toFixed(1)+"%" : heightPercent(value);
+}
+
 const paths:Record<string,string> = {
+  menu:"M3 8h18M3 16h18",
+  plot:"M3 4v16h18M6 14l5-6 4 3 6-7",
+  wash:"M12 2C9 7 5 10 5 15a7 7 0 0 0 14 0C19 10 15 7 12 2ZM8.5 15q.4 3 3.5 3.5",
+  landscape:"M2 19 9 7l7 12H2ZM13 14l3-5 6 10h-6M19 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0",
+  guide:"M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14",
+  practice:"M5 12a7 7 0 0 1 14 0q0 3 2 5H3q2-2 2-5M10 20q2 3 4 0M12 5V3",
+  journal:"M5 3h15v18H5zM9 3v18M3 7h3m-3 5h3m-3 5h3",
   path:"M5 5c0 3-4 3-4 0s4-3 4 0M23 19c0 3-4 3-4 0s4-3 4 0M5 5h10a3.5 3.5 0 0 1 0 7H9a3.5 3.5 0 0 0 0 7h10",
   type:"M4 7V4h16v3M12 4v16m-4 0h8",
   mic:"M9 5a3 3 0 1 1 6 0v6a3 3 0 0 1-6 0ZM5 10v1a7 7 0 1 0 14 0v-1M12 18v4m-4 0h8",

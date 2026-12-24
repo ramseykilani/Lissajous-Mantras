@@ -3,19 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#091517">
+  <meta name="theme-color" content="#fbf2e2">
   <title>Lissajous Mantras · Studio</title>
-  <link rel="stylesheet" href="/src/studio/studio.css">
-  <link rel="stylesheet" href="/src/studio/panels.css">
-  <link rel="stylesheet" href="/src/studio/responsive.css">
-  <link rel="stylesheet" href="/src/studio/focus.css">
-  <link rel="stylesheet" href="/src/studio/spectrum.css">
-  <link rel="stylesheet" href="/src/studio/ellipse.css">
-  <link rel="stylesheet" href="/src/studio/maps.css">
-  <link rel="stylesheet" href="/src/studio/night.css">
-  <link rel="stylesheet" href="/src/studio/night.css">
+  <link rel="stylesheet" href="/src/studio/edition.css">
 </head>
-<body>
+<body class="shape-mode">
   <header class="mast">
     <h1>
       <svg class="seal" viewBox="-24 -24 48 48" aria-hidden="true">
@@ -40,7 +32,25 @@
       <a class="classic" href="./classic/" target="_blank" rel="noopener">Classic<span data-icon="external"></span></a>
       <button class="plain icon" id="help" data-icon="help" title="How it works" aria-label="How it works"></button>
     </div>
+    <div class="shape-only actions">
+      <button id="details" aria-controls="stage" aria-expanded="false" data-icon="plot" title="Show or hide map and graph controls">Details</button>
+      <button id="menu-button" popovertarget="studio-menu" data-icon="menu" aria-label="Studio menu" title="Studio menu"></button>
+    </div>
   </header>
+  <div id="studio-menu" class="shape-only sheet" popover>
+    <button id="edit-phrase" data-icon="type">Choose mantra</button>
+    <button id="edit-path" data-icon="path">Create body path</button>
+    <div id="compose-actions"></div>
+    <div id="record-actions"></div>
+    <div id="more-actions"></div>
+  </div>
+  <div id="play-options" class="shape-only sheet" popover>
+    <div id="notation"><span>Letters</span></div>
+    <button id="spectrum-wash" data-icon="wash" aria-pressed="true" title="Turn off to keep the vermilion wash">Color by height<span data-icon="check"></span></button>
+    <button id="landscape" data-icon="landscape" aria-pressed="true">Landscape<span data-icon="check"></span></button>
+    <div id="play-actions"></div>
+  </div>
+  <dialog id="chooser" class="shape-only" aria-labelledby="editor-title"></dialog>
   <main>
     <aside id="editor">
       <div class="scroll">
@@ -50,6 +60,7 @@
             <button class="plain mobile" id="to-stage" data-icon="up">View</button>
             <button id="undo" class="plain icon" title="Undo" aria-label="Undo" data-icon="undo"></button>
             <button id="redo" class="plain icon" title="Redo" aria-label="Redo" data-icon="redo"></button>
+            <button id="dismiss-editor" class="shape-only" aria-label="Close editor" data-icon="close"></button>
           </div>
         </div>
         <section id="path-edit" hidden>
@@ -131,6 +142,15 @@
     </aside>
 
     <section id="stage" aria-label="Instrument">
+      <div class="shape-only selection">
+        <div class="mantra-title">
+          <button id="choose" aria-expanded="false" aria-controls="editor">
+            <bdi id="selection-script"></bdi><span id="selection-name"></span><span data-icon="down"></span>
+          </button>
+          <button class="plain" id="end-solo" hidden data-icon="loop">Exit solo</button>
+        </div>
+        <div id="utterance"></div>
+      </div>
       <div class="sights">
         <div class="visual">
           <div class="row view-bar">
@@ -161,7 +181,11 @@
           <div class="caption">
             <div class="script" dir="auto" id="dev"></div>
             <div class="reading"><span id="iast"></span><span id="ipa"></span></div>
-            <div id="flow-values" class="shape-only" aria-label="Continuous position and filled area"><span title="Shape position on the normalized path">Position s <b id="flow-s"></b></span><span>Area <b id="flow-area"></b></span></div>
+            <div id="flow-values" class="shape-only" aria-label="Shape, area and visible light">
+              <span title="Shape position on the normalized path">Position s <b id="flow-s"></b></span>
+              <span title="Filled area relative to the full circle">Area · <b id="flow-area"></b></span>
+              <button id="light" class="light-reading" title="Explore visible light at this height" aria-haspopup="dialog"></button>
+            </div>
             <div id="visual-note"></div>
           </div>
         </div>
@@ -177,9 +201,9 @@
           <div class="shape-only axis-row">
             <button id="compare-maps" class="plain highlight" title="See three traditions at the same height" aria-haspopup="dialog">Compare maps</button>
           </div>
-          <div id="spine"></div>
+          <div id="spine" class="portrait"></div>
           <div id="body-action" hidden></div>
-          <div class="focus-label" id="body-now"></div>
+          <div class="focus-label" id="body-now" title="Predicted height from the base to the crown"></div>
           <div class="map-footer">
             <button id="spectrum-score" class="plain" aria-haspopup="dialog"></button>
             <button id="reflect" data-icon="pin">Log sensation</button>
@@ -190,8 +214,8 @@
       <section class="timeline">
         <div class="row score-tabs">
           <div class="group light-group" aria-label="Timeline view">
-            <button id="show-sounds" aria-pressed="true">Sounds</button>
-            <button id="show-height" class="shape-only" aria-pressed="false" title="Body height during this pass"><span class="score-long">Body </span>height</button>
+            <button id="show-height" class="shape-only" aria-pressed="true" title="Follow the point from base to crown"><span class="score-long">Body </span>height</button>
+            <button id="show-sounds" aria-pressed="false">Sounds</button>
             <button id="fourier" class="shape-only" aria-haspopup="dialog">Fourier</button>
             <button id="show-graphs" data-icon="route" aria-pressed="false">Graphs<span class="score-long"> &amp; math</span></button>
           </div>
@@ -202,15 +226,7 @@
         </div>
         <div class="sound-run">
           <div id="phone-strip" role="group" aria-label="Hold a sound"></div>
-          <div id="sweep" class="shape-only" role="group" aria-label="Continuous position through the phrase">
-            <div aria-hidden="true" class="sweep-scale"><span>1</span><span>s</span><span>0</span></div>
-            <svg id="sweep-path" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0 0H1000M0 50H1000M0 100H1000" class="ticks"/>
-              <path id="sweep-curve"/>
-            </svg>
-            <div id="sweep-labels"></div>
-            <i id="sweep-dot"></i>
-          </div>
+          <div id="sweep" class="shape-only" role="group"></div>
         </div>
         <div class="row analysis-only">
           <div class="group light-group" id="graph-mode">
@@ -222,9 +238,13 @@
           </div>
         </div>
         <div class="score-field analysis-only"><canvas id="chart" aria-label="Drag a knot to reshape it or drag the graph to scrub"></canvas></div>
+        <div class="shape-only progress">
+          <span id="elapsed"></span><span id="length"></span>
+        </div>
         <input type="range" aria-label="Playback position" min="0" max="1" step=".0001" id="seek">
       </section>
       <footer class="controls">
+        <button id="options" class="shape-only" popovertarget="play-options" title="View and sound settings" aria-label="View and sound settings" data-icon="adjust"></button>
         <div class="inline playback">
           <button id="reset" title="Restart" aria-label="Restart" data-icon="restart" class="plain icon"></button>
           <button id="play" aria-label="Play" class="round"></button>

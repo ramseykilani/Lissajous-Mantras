@@ -3,7 +3,7 @@ import { position, TAU } from "../math/curve";
 import { bound } from "./model";
 import type { Pose } from "./score";
 
-export type View = { lens:"weave"|"orbit"|"space"; tilt:number; yaw:number; angle:number };
+export type View = { lens:"weave"|"orbit"|"space"; tilt:number; yaw:number; angle:number; fixedInk?:boolean };
 export const defaultView:View = {lens:"weave",tilt:-.28,yaw:.75,angle:Math.PI/4};
 
 export type Point = {x:number; y:number; depth:number};

@@ -261,6 +261,11 @@ export function help(app:Studio) {
     <h3>Why this exists</h3>
     <p>Can one rule predict where you feel a new mantra? Can it suggest a sound for a sensation you already feel? A–U–M is the starting observation. A mismatch, a reversal or no sensation is useful evidence.</p>
     ${app.design.axis ? `
+    <h3>Moving through Studio</h3>
+    <p>Follow the ink, the moving point on the back and the pronunciation cue together. They show one instant. Area compares the shape to a full circle. Height follows the point from the base to the crown. For AUM the height rises as the shape position s falls.</p>
+    <p>Select the THz reading to explore visible light. The wash follows the exact height between landmarks. Change the map to compare names at the same height. Turn off <strong>Color by height</strong> for a steady vermilion wash.</p>
+    <p>Drag across the plot or select a letter to pause there. <strong>Details</strong> opens the controls for the figure, body landmarks and graphs without interrupting the pass.</p>
+    <p>Select the title to change the mantra or edit a path. The sliders beside Play open the letter, landscape, sound and practice controls. The menu beside Library includes comparisons, observations and exports.</p>
     <h3>One continuous movement</h3>
     <p>Letters are landmarks on a path you can follow in your mind or aloud. In AUM a tall, narrow shape opens through a circle, grows wide and disappears. Its area represents the feeling. Both ends are the same absence.</p>
     <p>Area shows this instant, Trail adds the rest of the path and 3D lays it out in time. The 0–1 position s controls the shape. Voice pitch in Hz is optional.</p>
@@ -279,7 +284,7 @@ export function help(app:Studio) {
     <p><strong>Edit as a body path</strong> makes an editable variation from up to seven points in the sound path. Your original stays in Mantra → Body. <strong>Hum</strong> maps pitch to height, volume to intensity and brightness to depth.</p>
     `}
     <h3>Compare</h3>
-    <p><strong>Om &amp; Amen</strong> compares two words. <strong>Match endings</strong> pauses each on its final sound. The top <strong>Compare</strong> button compares your composition with Classic, a saved version or another map.</p>
+    <p><strong>Om &amp; Amen</strong> compares two words. <strong>Match endings</strong> pauses each on its final sound. Choose <strong>Compare</strong> to compare your composition with Classic, a saved version or another map.</p>
     <h3>Graphs &amp; math</h3>
     <p>The dashed line joins your points. The colored curve follows the prediction. Δ is the average gap in percentage points at your chosen times. Draw a new Path or draw on Depth to keep height and timing unchanged. The ƒx button shows the equations.</p>
     <p><a href="?view=sweep">Sweep without letters</a> · <a href="?view=hypothesis">The hypothesis</a> · <a href="?view=fourier">Fourier</a> · <a href="?view=maps">Compare maps</a> · <a href="?view=mu">Mu and Aum</a> · <a href="?view=mani">Two readings of Oṃ maṇi padme hūṃ</a>. These links open fresh drafts.</p>

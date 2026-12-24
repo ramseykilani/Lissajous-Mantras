@@ -1,5 +1,5 @@
 import { shapeCSV } from "./shape-csv";
-import { paper } from "../render/ellipse";
+import { palette } from "./palette";
 import { spectrumCSV } from "../math/spectrum-csv";
 import ToneWorker from "./tone.worker?worker&inline";
 import { download, el } from "../dom";
@@ -50,18 +50,20 @@ function artwork(app:Studio,dpr:number) {
   const ctx=out.getContext("2d",{willReadFrequently:dpr===1})!;
   ctx.scale(dpr,dpr);
   const score=app.score,view={...app.view};
+  // Hold the same paper through every frame even if the system theme changes.
+  const colors=palette();
   const caption=app.omLabels ? "om" : score.parsed.romanization;
   const print=(t:number)=>{
-    ctx.fillStyle=score.parsed.axis ? paper : "#081518";
+    ctx.fillStyle=score.parsed.axis ? colors.paper : "#081518";
     ctx.fillRect(0,0,w,h);
-    figure({ctx,w,h:app.hideLetters ? h : h-67,dpr},score,score.pose(t),view,true);
+    figure({ctx,w,h:app.hideLetters ? h : h-67,dpr},score,score.pose(t),view,true,colors);
     if(app.hideLetters) return;
     const {label}=score.parsed;
     ctx.textAlign="center";
-    ctx.fillStyle=score.parsed.axis ? "#392e24" : "#f6e5be";
+    ctx.fillStyle=score.parsed.axis ? colors.ink : "#f6e5be";
     ctx.font='24px "Nirmala UI",serif';
     ctx.fillText(label,w/2,h-41,w-38);
-    ctx.fillStyle=score.parsed.axis ? "#6c5a49" : "#b6e0d6";
+    ctx.fillStyle=score.parsed.axis ? colors.dim : "#b6e0d6";
     ctx.font="italic 18px Georgia,serif";
     ctx.fillText(caption,w/2,h-15,w-38);
   };

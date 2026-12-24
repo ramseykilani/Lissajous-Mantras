@@ -34,7 +34,7 @@ export function compareMu(app:Studio) {
   let paths=muPaths(app.design,current.label);
   let segment=false,body=app.heightPlot,time=.5;
   const captions=["Aum","Mu","Reverse"];
-  const colors=["#b64229","#564236","#725b85"];
+  const colors=["var(--cinnabar)","var(--mu-brown,#564236)","var(--mu-reverse,#725b85)"];
   const ctx:CanvasRenderingContext2D[]=[];
   const draw=(t:number,resting:boolean)=>{
     time=t;

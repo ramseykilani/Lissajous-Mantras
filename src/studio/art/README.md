@@ -1,6 +1,6 @@
 # Studio illustrations
 
-The four assets were made with the built-in image generation tool and saved as JPEGs. They contain no interface text, interactive elements or model data. The browser draws the live shape and position separately. The landscape can be switched off in the playback settings.
+The illustrations were made with the built-in image generation tool and saved as JPEGs. They contain no interface text, interactive elements or model data. The browser draws the live shape and position separately. The landscape can be switched off in the playback settings.
 
 The portrait and the marks on the drawing share a viewBox. Keep the figure square and the upper and lower reference points aligned with the crown and base when replacing this asset. See [the drawing](../seated.ts) and [the marker checks](../../../tests/studio.html).
 
@@ -40,4 +40,30 @@ Use case: texture-material. Generate one square full-bleed macro scan of a beaut
 Use case: illustration-story
 Asset type: one isolated figure for a meditation instrument, square composition on pure plain white.
 Original fine-art illustration of a single adult human seen directly from BEHIND, back to us, seated cross-legged in quiet meditation, relaxed upright natural posture. Very fine monochrome Japanese sumi-e ink brush and line drawing on pure white paper. Carefully composed, timeless hand-drawn masterful figure study, with sparse broken, confident, tapering, dark charcoal calligraphic strokes, light diluted ink washes in the deep folds and wisps of dry brush at the bottom. Cropped short neat dark hair, ears, nape visible. No bun. Simple, light, very loosely draped ivory meditation robe, broad elbow-length sleeves. Forearms relaxed on the knees to the left and right. Natural anatomically proportioned shoulders, human form, seated with knees spread. Keep the wide expanse of the central back of the robe especially light, pale and empty so that an overlay may be placed down the spine afterward. The line of the spine is exactly in the vertical center. Directly behind at eye level, no turn, entire figure visible including both knees and the crown with a little pure white margin. A few dry ink strokes directly under the seat for grounding. Poetic and beautiful in his stillness. Single figure centered on pure #ffffff background for isolation on another page. No other subjects, no scenery, no decoration, no grid, no colors, no sun, no red, no symbols, no dots, no circles, no chakras, no text, no stamp, no watermark, no gradients, no vignette, no heavy dark fills on back, no stippling, no halo, no photographic rendering.
+```
+
+## Moonlit illustrations
+
+The built-in image generation tool used each daylight painting as its edit target. The two lake prompts share this text, followed by the composition instruction for each image.
+
+```text
+Use case: lighting-weather. Asset type: full bleed background painting for a meditation instrument. Image 1 is the edit target. Repaint this very same composition as an exquisite moonlit nocturne in dark sumi-e and slightly luminous mineral pigments on midnight indigo washi paper. Keep the positions, scale, framing, proportions and all the vast negative space exactly. Preserve the same evocative crooked pine tree in silhouette on the extreme lower left, detailed, almost black with subtle warm silver dry brush on the edges, and its broken reflection. Delicately lit mist drifts through layers of fine near-black pine ridges on the distant right edge. The still lake is dark, only lit by a few fine, silvery broken brush strokes near each shore. Those same three tiny brush gesture birds in pale pewter at the far upper right, very subdued. A poem in indigo and silver. The entire central half from top to bottom and most of the upper sky MUST be an extremely dark bare unbroken wash of ink, subtly mottled pigment and lovely fine handmade paper grain in very dark smoky unsaturated midnight blue-charcoal (around #161b28) with no objects or highlights whatsoever for overlaying other elements. Restrict the silver mist, subdued pale warm gold and blue-grey water reflections to the edges, the most light catches near the remote right shore. Let the moonlight come entirely from outside the frame. Low key, intimate, still, spare and balanced with true Japanese ink brushwork. No digital gradients, no vignette, no teal, no bright colors, no white background or white sky, no light patches or band through the center, no moon, sun, circles, stars, people, architecture, boat, symbols, stamp, text, signature, logo, frame or UI. Preserve the exact ratio and geometry of the input.
+```
+
+### [Night lake](lake-night.jpg) from [the landscape](lake.jpg)
+
+```text
+Wide 16:9 landscape. The topmost branch of the pine is halfway down the image. The birds stay at 87% across, 20% down.
+```
+
+### [Night lake for phones](lake-night-portrait.jpg) from [the portrait format](lake-portrait.jpg)
+
+```text
+Vertical extra tall 9:19 phone composition. The very small pine stays at the left, its top 63% down, waterline 74% down, the center and bottom are bare dark paper. Keep birds tiny at 90% across and 24% down.
+```
+
+### [Silver drawing](meditator-night.jpg) from [the seated drawing](meditator.jpg)
+
+```text
+Use case: lighting-weather. Image 1 is the edit target. Keep the EXACT same human figure, pose, size and geometry, from behind, sitting in meditation. Repaint ONLY the lighting and medium for a night edition. Create an exquisite, finely detailed drawing of this same man in pale warm silver ink with the faintest hint of muted champagne gold dry brush contours and subtle dim cool charcoal watercolor modeling of soft folds on near-black fabric. His short dark hair remains deep dark, with delicate silver and champagne highlights catching its texture, crisp, beautiful brushwork. Rim lighting along shoulders, outline of head and silhouette, a few fine moonlit highlights on the soft folds, very understated, with a dark quiet expanse of unadorned uninterrupted fabric down the entire center of the back for our live marker. Keep this a minimalist, finely drawn Japanese ink painting with the same natural anatomy, the same loose short sleeves, same bare forearms, knees and hands as the source, no new elements. Not a photo, absolutely no neon or glow. Background MUST be perfectly even solid pure black #000000 all around the subject, to the edge. No halo, no grey field, no background texture or noise, no scenery, no gradient, no moon or stars, no pedestal or mat, no symbols, dots or markings, no logo or text. Extremely important: exactly match the original square crop, silhouette, and placement. His hair reaches 2% from the top and his seated base reaches 96% from the top. Same width, centered exactly, knees 5% in from both edges. Keep the whole body in frame, uncropped. Square.
 ```

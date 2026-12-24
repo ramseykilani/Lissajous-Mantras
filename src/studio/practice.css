@@ -12,6 +12,11 @@ body.shape-mode #panel.session {
   }
   .panel-head h2 {font:420 clamp(28px,4svh,40px)/1.25 var(--serif)}
   .panel-head form {position:absolute;right:max(24px,4vw)}
+  #theme-toggle {
+    position:absolute;left:max(18px,4vw - 6px);margin:0;padding:0;
+    background:none;color:var(--dim);border:0;
+  }
+  #theme-toggle:hover {color:var(--cinnabar)}
   .panel-head button {width:42px;height:42px}
   #panel-body {
     --cue-space:78px;

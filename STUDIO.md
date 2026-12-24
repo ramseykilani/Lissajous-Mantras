@@ -16,7 +16,13 @@ Try **U**. The ink is a circle at 100% of its maximum area. The point is halfway
 
 Open **Details** to change the figure, landmarks or plot in place. The closest name is highlighted beside the figure. The number below it is the continuous predicted height. Try another guide at U and check that the point stays put. Switch to **Shape s** to see why the same oval moves down the shape scale as its body prediction rises. Close **Details** to keep following it with fewer controls.
 
-The sliders beside Play open **Letters**, **Color by height**, **Landscape**, **Sound & pacing**, **Chanting guide** and **Practice**. Turn off **Landscape** for plain paper. The outer corners button expands the view. The menu beside **Library** includes the body path editor, **Hum**, **Compare**, saving, export, help and Classic.
+The sliders beside Play open **Letters**, **Theme**, **Color by height**, **Landscape**, **Sound & pacing**, **Chanting guide** and **Practice**. Turn off **Landscape** for plain paper. The outer corners button expands the view. The menu beside **Library** includes the body path editor, **Hum**, **Compare**, saving, export, help and Classic.
+
+### Light and dark mode
+
+Use the moon or sun beside **Library** to switch themes without interrupting the pass. During practice the same button moves to the top left. Open the sliders beside Play and choose **Theme → System** to follow the device again. System is the default. Studio remembers an explicit choice in this browser when local storage is available. You can turn **Landscape** off in either theme.
+
+The night portrait shares the day drawing’s coordinates. At U, both show the same green circle and the same point halfway up the back. Try the switch with **Details → Frequency** open. The diagram changes ink while the oval keeps its color. PNG and GIF exports use the selected paper without the scenery. A saved mantra opens in the reader’s own theme.
 
 ### Visible light
 

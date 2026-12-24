@@ -8,7 +8,9 @@ open the previous edition beside it. Both start with sound off.
 Studio opens with Aum. Select the title to edit or choose a mantra.
 The ink, body marker, pronunciation cue and plot move together.
 Details opens the figure, body landmark and graph controls in place.
-The sliders beside Play open letter options, Color by height, Landscape,
+The moon or sun beside Library switches between light and dark paper.
+Choose Theme > System in the sliders beside Play to follow the device.
+The sliders also open letter options, Color by height, Landscape,
 Sound & pacing, the Chanting guide and Practice.
 Use the menu beside Library for the body path editor, observations,
 comparisons, exports and Classic.

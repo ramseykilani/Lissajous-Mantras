@@ -89,6 +89,6 @@ export function pigment(ctx:CanvasRenderingContext2D,side:number,height:number,f
 }
 
 export function paintArea(ctx:CanvasRenderingContext2D,w:number,h:number,shape:Parameters<typeof paintMask>[3],
-  height:number,fixedInk=false,solid=false) {
-  paintMask(ctx,w,h,shape,solid,shape.area ? pigment(ctx,Math.min(w,h),height,fixedInk) : areaInk);
+  height:number,fixedInk=false,solid=false,background?:string) {
+  paintMask(ctx,w,h,shape,solid,shape.area ? pigment(ctx,Math.min(w,h),height,fixedInk) : areaInk,background);
 }

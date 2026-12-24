@@ -1,3 +1,5 @@
+import { palette } from "./palette";
+import { appearanceChanges } from "./appearance";
 import { button, download, el, input, pressed } from "../dom";
 import { echoSample, summarizeEcho, type EchoSample } from "./echo";
 import { audioFile, filename } from "./exports";
@@ -90,6 +92,7 @@ function session(app:Studio,settings:Session) {
   const sounds=score.parsed.axis ? landmarks(score,app.omLabels) : undefined;
   const points:EchoSample[]=[];
   const heard:Reading[]=[];
+  const theme=sounds ? button("theme-toggle") : null;
   const drawing='<canvas id="ritual-figure" aria-label="Guided figure"></canvas>';
   let track:ReturnType<typeof sweepTrack>|undefined;
   let raf=0,active=true,started=false,done=false;
@@ -138,6 +141,8 @@ function session(app:Studio,settings:Session) {
     </div>
   `,"wide session",()=>{
     active=false;
+    if(theme) button("menu-button").before(theme);
+    appearanceChanges.removeEventListener("change",draw);
     document.removeEventListener("visibilitychange",visibility);
     cancelAnimationFrame(raf);
     resize.disconnect();
@@ -145,6 +150,9 @@ function session(app:Studio,settings:Session) {
     mic.stop();
     player.dispose();
   });
+  // Keep the same accessible toggle when the full-screen round covers the mast.
+  if(theme) el("panel-title").after(theme);
+  appearanceChanges.addEventListener("change",draw);
   const canvas=el<HTMLCanvasElement>("ritual-figure");
   const ritual=canvas.closest<HTMLElement>(".ritual")!;
   const spine=sounds ? new Spine(el("round-spine"),false) : undefined;
@@ -168,17 +176,18 @@ function session(app:Studio,settings:Session) {
   };
   function plot(t:number) {
     const {ctx,w,h}=surface(graph);
+    const colors=palette();
     const y=(hz:number)=>bound(.5-12*Math.log2(hz/sound.root)/32,.03,.97)*h;
-    ctx.strokeStyle=sounds ? "#65524035" : "#b2e1e233";
+    ctx.strokeStyle=sounds ? colors.rule+"35" : "#b2e1e233";
     line(ctx,0,h/2,w,h/2);
-    ctx.strokeStyle=sounds ? "#4a3d31" : "#9bedd0";
+    ctx.strokeStyle=sounds ? colors.ink : "#9bedd0";
     ctx.lineWidth=2;
     ctx.beginPath();
     for(let i=0;i<=200;i++) ctx.lineTo(i*w/200,y(score.pose(i/200).pitch));
     ctx.stroke();
-    ctx.strokeStyle=sounds ? "#65524055" : "#c7e9db44";
+    ctx.strokeStyle=sounds ? colors.rule+"55" : "#c7e9db44";
     line(ctx,t*w,0,t*w,h);
-    points.forEach(s=>disc(ctx,s.t*w,y(s.hz),2,sounds ? "#cb5136" : "#ffc280"));
+    points.forEach(s=>disc(ctx,s.t*w,y(s.hz),2,sounds ? colors.marker : "#ffc280"));
     el("echo-hz").textContent="Points · "+(points.length ? Math.round(points.at(-1)!.hz)+" Hz" : "Your pitch");
   }
   function finish() {

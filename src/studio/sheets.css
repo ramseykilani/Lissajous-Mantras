@@ -42,7 +42,7 @@ body.shape-mode:has(#chooser[open]) {overflow:hidden}
     background:none;align-items:flex-start;white-space:normal;
   }
   #presets span {font:460 19px/1.25 var(--serif);letter-spacing:-.01em}
-  #presets button[aria-pressed=true] {padding-right:30px;background:#b6402410}
+  #presets button[aria-pressed=true] {padding-right:30px;background:var(--choice,#b6402410)}
   #presets button:hover {background:var(--faint)}
   #presets small {color:var(--dim);font:13px/1.5 var(--sans)}
   #editor .pick select,#alternate-readings button {background:var(--black);color:var(--ink)}
@@ -55,7 +55,7 @@ body.shape-mode:has(#chooser[open]) {overflow:hidden}
   .seed-row button {font:italic 19px var(--serif)}
   .grips button {padding:7px 6px}
   .fader input[type=range] {border:none;background:none}
-  input[type=range]::-webkit-slider-runnable-track {background:linear-gradient(to right,var(--accent) var(--value,0%),#705c4836 var(--value,0%))}
+  input[type=range]::-webkit-slider-runnable-track {background:linear-gradient(to right,var(--accent) var(--value,0%),var(--track,#705c4836) var(--value,0%))}
   input[type=range]::-webkit-slider-thumb {border-color:var(--sheet)}
   dialog,.sheet {
     background:var(--sheet);color:var(--ink);
@@ -83,11 +83,11 @@ body.shape-mode:has(#chooser[open]) {overflow:hidden}
   .sheet #practice .glyph {color:inherit}
   .sheet #audio-settings span {display:inline}
   .sheet a .glyph {margin-left:auto}
-  .sheet>div:not(#notation) {padding-top:6px;margin-top:6px;border-top:1px solid var(--line)}
-  #notation {display:flex;align-items:center;justify-content:space-between;gap:6px;margin:3px 0 4px;padding-left:12px;font-size:14px}
-  #readings {margin:0;display:flex;gap:0}
-  #readings button {justify-content:center;padding:7px 10px;font-size:13px}
-  #readings button[aria-pressed=true] {color:var(--rust);background:#af402916}
+  .sheet>div:not(#notation,#appearance) {padding-top:6px;margin-top:6px;border-top:1px solid var(--line)}
+  :is(#notation,#appearance) {display:flex;align-items:center;justify-content:space-between;gap:6px;margin:3px 0 4px;padding-left:12px;font-size:14px}
+  :is(#readings,#theme-choices) {margin:0;display:flex;gap:0}
+  :is(#readings,#theme-choices) button {justify-content:center;padding:7px 10px;font-size:13px}
+  :is(#readings,#theme-choices) button[aria-pressed=true] {color:var(--rust);background:var(--choice,#af402916)}
   :is(#landscape,#spectrum-wash) span {margin-left:auto}
   :is(#landscape,#spectrum-wash)[aria-pressed=false] span {visibility:hidden}
   :is(#landscape,#spectrum-wash)[aria-pressed=true] span .glyph {color:var(--cinnabar)}
@@ -97,7 +97,7 @@ body.shape-mode:has(#chooser[open]) {overflow:hidden}
   #panel-body :is(.entry,.callout,.list>button,.sides section) {background:var(--black);color:var(--dim);border-color:var(--line)}
   #panel-body .list>button:hover {border-color:var(--cinnabar)}
   #panel-body :is(.word,.phrase) [lang=sa],#panel-body label.check {color:var(--ink)}
-  #panel-body :is(.tag,.badge) {background:#bc522411;color:var(--rust)}
+  #panel-body :is(.tag,.badge) {background:var(--choice,#bc522411);color:var(--rust)}
   #panel-body :is(.warn,button.danger) {color:#a92e22}
   #panel-body em {color:var(--rust)}
   #panel-body .group button {font-size:13px}

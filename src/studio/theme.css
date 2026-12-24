@@ -26,7 +26,7 @@ body.shape-mode {
   min-height:100svh;
   isolation:isolate;
 }
-html:has(body.shape-mode) {background:#fbf3e6;color-scheme:light}
+html:not(.dark):has(body.shape-mode) {background:#fbf3e6;color-scheme:light}
 .shape-mode {
   * {scrollbar-color:#baa99175 transparent}
   h1,h2 {color:var(--ink);font-family:var(--serif);font-weight:440}
@@ -35,7 +35,7 @@ html:has(body.shape-mode) {background:#fbf3e6;color-scheme:light}
   button,a,summary {transition:background .18s,color .18s,border-color .18s}
   button,select,input[type=text],input[type=number],textarea {border-radius:8px;background:var(--sheet);border-color:var(--line);color:var(--ink)}
   button.plain,a,.group button {background:transparent;color:var(--dim);border-color:transparent}
-  button[aria-pressed=true],button.selected {background:#a64c2f0e;border-color:#b55d403d;color:var(--rust)}
+  button[aria-pressed=true],button.selected {background:var(--choice,#a64c2f0e);border-color:#b55d403d;color:var(--rust)}
   :is(button:not(:disabled),a,summary):hover {color:var(--rust);border-color:transparent;background:var(--faint)}
   :focus-visible {outline:2px solid var(--cinnabar);outline-offset:3px}
   button.accent {background:var(--cinnabar);border-color:transparent;color:var(--sheet);font-weight:550}
@@ -43,7 +43,7 @@ html:has(body.shape-mode) {background:#fbf3e6;color-scheme:light}
   .group {background:var(--black);border-color:var(--line);gap:3px}
   .group button[aria-pressed=true] {background:var(--sheet);border-color:var(--line);color:var(--rust)}
   .group.light-group {background:none}
-  .group.light-group button[aria-pressed=true] {background:#a64c2f10;border-color:transparent;color:var(--rust)}
+  .group.light-group button[aria-pressed=true] {background:var(--choice,#a64c2f10);border-color:transparent;color:var(--rust)}
   .glyph {width:20px;height:20px;stroke-width:1.55}
   #to-editor,#to-stage {visibility:hidden;position:absolute;pointer-events:none}
   #toast {background:#382f26;border-color:transparent;color:var(--sheet);box-shadow:0 6px 16px #33231120}

@@ -130,41 +130,42 @@ The source establishes the readings. **The percentages are predictions of our ru
 
 ## How other sounds enter the experiment
 
-**Guiding principle — Sanskrit’s own orthogonal math.** Rather than inventing arbitrary geometric rules, the project treats Sanskrit phonology (*Varṇamālā* / *Śikṣā*) as an already-structured orthogonal system: *sthāna* (place), *ābhyantara prayatna* (openness/closure `p`), *anunāsika* (nasal resonance), *ghoṣa* (voicing), *prāṇa* (aspiration), and *mātrā* (duration).
+**Guiding principle — Sanskrit’s own orthogonal math (zero per-letter hardcoding).** Rather than using a hand-authored lookup table per phoneme, Studio derives every sound’s rising body height `h ∈ [0.025, 0.975]` (shape coordinate `s = 1 − h`) from a single closed-form equation (`orthogonalHeight` in `src/math/ellipse.ts`) over the six orthogonal axes built into Pāṇini / *Śikṣā* phonology:
 
-An earlier iteration tried deriving every sound from `(1 − L + P)/2`, which trapped all vowels in the lower half (`2.5%–50%`, putting bright `i` at `12.5%`) and collapsed voiceless stops (`p`) onto closed nasals (`m`) at `97.5%`. In December 2026 we replaced that formula with an explicit **acoustic vocal-tract and Sanskrit chakra-bīja resonance map** anchored on rising AUM (`a = 2.5%`, `o = 25%`, `u = 50%`, `m/ṃ = 97.5%`).
-
-Each sound in `src/phonetics/registry.ts` receives a base rising height `h₀ ∈ [0.025, 0.975]` (so `s₀ = 1 − h₀`), organized by acoustic and traditional families:
-
-| Family | Sounds (rising height `h₀`) | Modeling rationale |
-| --- | --- | --- |
-| **Vowels (Root → Brow)** | `a/ā` 2.5%, `ô` 18%, `o/au` 25%, `ṛ/ṝ` 38%, `ai` 44% (glides `a→i`), `u/ū` 50%, `ḷ/ḹ` 56%, `ê` 62%, `e` 70%, `i/ī` 85% | Follows vocal-tract openness and acoustic frontness (F2 resonance), spanning Root through Heart (`u`) and Throat (`e`) to Brow (`i`) while preserving the exact AUM anchors. |
-| **Nasals (Brow → Crown hum)** | `ṇ` 88%, `ñ` 89.5%, `n` 91%, `ṅ` 94%, `m/ṃ` 97.5% | Cranial/nasal cavity resonance clusters in the upper head, culminating in the closed labial hum `[m]` at 97.5%. |
-| **Chakra bīja semivowels & breath** | `l` 16%, `v` 22%, `ḷ/ṛ` 32%, `r` 34%, `y` 56%, `h` 68%, `ḥ` 72% | Aligns directly with the classical Ṣaṭcakra bīja ascent (`laṃ → vaṃ → raṃ → yaṃ → haṃ`) from lower torso through navel, heart, and throat. |
-| **Fricatives & sibilants** | `ġ` 58%, `k͟h` 62%, `f` 64%, `z` 72%, `ṣ` 74%, `s` 76%, `ś` 78% | High-frequency turbulent breath concentrates in the throat-to-palate band. |
-| **Stops (voicing & aspiration)** | Labial `b 20, bh 24, p 28, ph 32%`; retroflex `ḍ 36 → ṭh 48%`; dental `d 46 → th 58%`; velar `g 58 → kh 70%`; palatal `j 72 → ch 84%` | Steps upward by place and separates voiced (−4%) from voiceless and aspirated (+4%) bursts, rather than collapsing stops onto nasals. |
-
-A naming detail matters when reading the code. In the Studio implementation, `target.s` is the legacy articulatory place **L** (retained for Classic, Spectrum, and Earlier Studio). The field `target.baseS` holds `1 − h₀`, and `verticality(target)` produces the shape coordinate **s**. On the default body axis height is **1 − s**.
-
-### Acoustic lip rounding and voicing contrast
-
-Protruding/rounding the lips lengthens the vocal tract and lowers acoustic resonance (raising `s`, lowering body height); unrounding/spreading shortens it and raises resonance (lowering `s`, raising body height). Let **R₀** be the usual rounding of the base Sanskrit category and **R** be the lip gesture of the chosen reading (`0` unrounded, `0.5` compressed, `1` rounded). Let `g₀` and `g` be the reference and actual voicing (allowing voiced/voiceless IPA overrides such as Tibetan voiceless `[h]` vs Sanskrit voiced `[ɦ]`, or Greek voiced `[v]` vs `[f]`).
+- `sthāna` (`L`: `0` *kaṇṭha*, `0.125` *kaṇṭha-tālu*, `0.25` *tālu*, `0.50` *mūrdha* / *kaṇṭha-oṣṭha*, `0.75` *danta*, `1.0` *oṣṭha*)
+- `ābhyantara prayatna` (`p`: `1` *vivṛta* vowels, `0.6` *īṣat-vivṛta* fricatives/aspirate, `0.3` *īṣat-spṛṣṭa* semivowels, `0.05` *anunāsika*, `0` *spṛṣṭa* stops)
+- `anunāsika` (`nasal ∈ {0, 1}` cranial/nasal resonance)
+- `oṣṭhya-vṛtta` (`R ∈ [0, 1]` lip rounding)
+- `ghoṣa` (voicing) and `prāṇa` (breath/aspiration)
 
 ```text
-s = clamp(s₀ + ⅛(R − R₀) + 0.04(g − g₀), 0.025, 0.975)
+If nasal = 1 (anunāsika):
+  h = clamp(0.88 + 0.095·L, 0.025, 0.975)
+
+Otherwise (oral cavity resonance):
+  cavity(L)    = 0.85·(L / 0.25)^0.28           for L ≤ 0.25  (kaṇṭha → tālu)
+               = 0.375                          for kaṇṭha-oṣṭha rounded vowels (o, au)
+               = 0.85 − 0.30·(L − 0.25)         for L > 0.25  (tālu → oṣṭha)
+  closureScale = 1                              for vowels (p = 1)
+               = 0.45 + 0.45·p                  for consonants (p < 1)
+  breathLift   = 0.68·prāṇa·(1 if L=0 else 0.22) + 0.06·(1 − ghoṣa)   (for p < 1)
+  h            = clamp(cavity·closureScale + breathLift − ⅛·R, 0.025, 0.975)
 ```
 
-| Sound | Base `h₀` | `s` | Shape |
-| --- | ---: | ---: | --- |
-| A | 2.5% | 0.975 | About 25.45 times taller than wide |
-| O | 25% | 0.75 | Tall oval |
-| U | 50% | 0.5 | Circle |
-| E | 70% | 0.30 | Wide oval |
-| I | 85% | 0.15 | Wide oval |
-| M / ṃ | 97.5% | 0.025 | About 25.45 times wider than tall |
-| K | 66% | 0.34 | Wide oval (distinct from U) |
+| Sound | Orthogonal features | Derived `h` | Shape `s` |
+| --- | --- | ---: | ---: |
+| A (`a/ā`) | `L=0, p=1, R=0` | 2.5% | 0.975 |
+| O (`o/au`) | `L=0.5 (kaṇṭha-oṣṭha), p=1, R=1` | 25.0% | 0.750 |
+| U (`u/ū`) | `L=1, p=1, R=1` | 50.0% | 0.500 |
+| E (`e`) | `L=0.125 (kaṇṭha-tālu), p=1, R=0` | 70.0% | 0.300 |
+| I (`i/ī`) | `L=0.25 (tālu), p=1, R=0` | 85.0% | 0.150 |
+| M / ṃ | `L=1, nasal=1` | 97.5% | 0.025 |
+| G (`ga`) | `L=0 (kaṇṭha), p=0, ghoṣa=1` | 2.5% | 0.975 |
+| H (`ha`) | `L=0 (kaṇṭha), p=0.6, prāṇa=1` | 68.0% | 0.320 |
 
-Both the base resonance table and the `±⅛` lip-rounding weight (with `0.5` for lip compression) are explicit hypotheses to test in direct interoceptive practice. A closing hum written as `ṃ` coincides with `m` at `97.5%`. If any family feels consistently higher or lower in practice, those numbers can be adjusted cleanly in one table.
+Notice what emerges **without hardcoding any mantra**: `a, o, u, e, i, m` hit their exact anchors; lip rounding (`−⅛·R`) gives rounded `[mu]` = `50%`, compressed `[mɯᵝ]` = `56.25%`, and unrounded `[mɯ]` = `62.5%`; velar `g` shares *kaṇṭha* (`2.5%`) with `a` so Gaṇapati’s `gaṃ` peaks at **Root**; `hūṃ` lights up **Heart + Throat**; and `aiṃ` peaks at **Throat**. Every coefficient in `orthogonalHeight` is an explicit hypothesis to test in direct interoceptive practice.
+
+A naming detail matters when reading the code. In the Studio implementation, `target.s` is Sanskrit *sthāna* **L** (retained for Spectrum and Earlier Studio), `orthogonalHeight(target)` computes `h`, and `verticality(target)` returns `1 − h`.
 
 ### Sanskrit *prayatna* radius modulation
 

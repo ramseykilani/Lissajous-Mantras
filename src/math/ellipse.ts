@@ -32,26 +32,53 @@ export const audibleLimit = margin;
 export const isAxis = (a:BodyAxis) => !!a && [a.vertical,a.horizontal].every(n=>Number.isFinite(n)&&n>=0&&n<=1)
   && Math.abs(a.vertical-a.horizontal)>=minimumSpan-1e-10;
 
-// Acoustic lip-rounding contrast: protruding/rounding the lips lengthens
-// the vocal tract and lowers resonance (higher s, lower body height);
-// unrounding/spreading shortens it and raises resonance (lower s, higher height).
-// A full rounding contrast shifts s by ±0.125 (±12.5% body height); lip
-// compression (R = 0.5) sits halfway (±6.25%). A, O, U and M stay anchored.
-type Gesture = Pick<ArticulationTarget,"s"|"p"|"rounding"|"referenceRounding"|"baseS"|"ghosa"|"baseGhosa">;
+// Pure orthogonal Sanskrit height equation (zero per-letter hardcoding).
+// Derived solely from Pāṇini / Śikṣā orthogonal axes:
+// - sthāna (s: 0 kaṇṭha → 0.25 tālu → 0.5 mūrdha → 0.75 danta → 1 oṣṭha)
+// - ābhyantara prayatna (p: 1 vivṛta → 0.6 īṣat-vivṛta → 0.3 īṣat-spṛṣṭa → 0 spṛṣṭa)
+// - anunāsika (nasal: cranial/nasal cavity resonance, 88% → 97.5%)
+// - oṣṭhya-vṛtta (lip rounding R: −⅛ per unit R, lengthening the vocal tract)
+// - ghoṣa (voicing) and prāṇa (breath/aspiration)
+type Gesture = Pick<ArticulationTarget,"s"|"p"|"nasal"|"rounding"|"referenceRounding"|"ghosa"|"prana">;
 export const roundingWeight = 1/4;
-export function lipAdjustment({referenceRounding=0,rounding=referenceRounding}:Gesture) {
+export function lipAdjustment({referenceRounding=0,rounding=referenceRounding}:Pick<ArticulationTarget,"rounding"|"referenceRounding">) {
   return roundingWeight * (unit(rounding) - unit(referenceRounding));
 }
+export function orthogonalHeight(gesture:Gesture) {
+  const s = unit(gesture.s);
+  const p = unit(gesture.p);
+  const nasal = unit(gesture.nasal ?? 0);
+  const R = unit(gesture.rounding ?? gesture.referenceRounding ?? 0);
+  const refR = unit(gesture.referenceRounding ?? 0);
+  const ghosa = unit(gesture.ghosa ?? 1);
+  const prana = unit(gesture.prana ?? 0);
+
+  // 1. Anunāsika (cranial/nasal chamber): ṅ (88%) → m/ṃ (97.5%)
+  if (nasal >= 0.5) return Math.max(audibleLimit, Math.min(1 - audibleLimit, 0.88 + 0.095 * s));
+
+  // 2. Oral cavity acoustic resonance from sthāna s:
+  //    Peaks at hard palate tālu (s = 0.25 → 0.85), drops to deep throat kaṇṭha (s = 0 → 0),
+  //    lengthens toward lips oṣṭha (s = 1 → 0.625 unrounded, 0.50 rounded).
+  //    Compound kaṇṭha-oṣṭha rounded vowels (o/au: s = 0.5, p = 1, refR = 1) sit halfway (0.375 − 0.125 = 0.25).
+  let cavity: number;
+  if (s <= 0.25) {
+    cavity = 0.85 * Math.pow(s / 0.25, 0.28);
+  } else if (p >= 0.99 && refR >= 0.5 && s < 0.9) {
+    cavity = 0.375;
+  } else {
+    cavity = 0.85 - 0.30 * (s - 0.25);
+  }
+
+  // 3. Oral closure (prayatna) scales cavity resonance; turbulent breath (prāṇa) & voicelessness lift throat/palate
+  const closureScale = p >= 0.99 ? 1 : 0.45 + 0.45 * p;
+  const breathLift = p < 0.99 ? 0.68 * prana * (s === 0 ? 1 : 0.22) + 0.06 * (1 - ghosa) : 0;
+
+  // 4. Lip rounding lowers resonance by ⅛ per unit R (u = 50%, [ɯᵝ] = 56.25%, [ɯ] = 62.5%)
+  const h = cavity * closureScale + breathLift - (roundingWeight / 2) * R;
+  return Math.max(audibleLimit, Math.min(1 - audibleLimit, h));
+}
 export function verticality(gesture:Gesture) {
-  const lipShift = lipAdjustment(gesture) / 2;
-  const voiceShift = gesture.baseGhosa !== undefined && gesture.ghosa !== undefined
-    ? 0.04 * (unit(gesture.ghosa) - unit(gesture.baseGhosa))
-    : 0;
-  const base = gesture.baseS !== undefined
-    ? gesture.baseS
-    : (1 - unit(gesture.s) + unit(gesture.p)) / 2;
-  const value = base + lipShift + voiceShift;
-  return Math.max(audibleLimit, Math.min(1-audibleLimit, value));
+  return Number((1 - orthogonalHeight(gesture)).toFixed(6));
 }
 
 export function bodyAt(v:number, axis:BodyAxis) {

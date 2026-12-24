@@ -135,61 +135,6 @@ const offsets = new Map(Object.entries({
   ecandra: -.08, ocandra: -.08, ai: .05, au: .05,
 }));
 
-// Rising body-axis height h₀ ∈ [0.025, 0.975] for the continuous oval map
-// (shape coordinate baseS = 1 − h₀). Anchored on rising A–U–M (a = 2.5%,
-// o = 25%, u = 50% circle, m/ṃ = 97.5%) and extended across all sounds by
-// vocal-tract acoustic resonance, voicing/aspiration, and chakra bīja alignment:
-// - Vowels span Root → Brow (2.5% → 85%), with high front i/ī at 85% and e at 70%.
-// - Nasals form the sustained cranial hum band (Brow → Crown, 88% → 97.5%).
-// - Semivowels & breath align with laṃ / vaṃ / raṃ / yaṃ / haṃ (16% → 68%).
-// - Stops ascend by place (labial → palatal) with voicing (−4%) & aspiration (+4%).
-const RESONANCE_HEIGHT: Record<PhonemeId, number> = {
-  // Vowels (Root → Brow)
-  a: 0.025, aa: 0.025,
-  ocandra: 0.18,
-  o: 0.25, au: 0.25,
-  ri: 0.38, rii: 0.38,
-  u: 0.50, uu: 0.50,
-  li: 0.56, lii: 0.56,
-  ecandra: 0.62,
-  e: 0.70,
-  ai: 0.44,
-  i: 0.85, ii: 0.85,
-
-  // Nasals (Brow → Crown sustained hum)
-  nna: 0.88,
-  nya: 0.895,
-  na: 0.91,
-  nga: 0.94,
-  ma: 0.975,
-  anusvara: 0.975,
-
-  // Semivowels & breath (laṃ, vaṃ, raṃ, yaṃ, haṃ progression)
-  la: 0.16,
-  va: 0.22,
-  lla: 0.32, dddha: 0.32,
-  ra: 0.34,
-  rha: 0.38,
-  ya: 0.56, yya: 0.56,
-  ha: 0.68,
-  visarga: 0.72,
-
-  // Fricatives & sibilants (Throat → Upper palate)
-  ghha: 0.58, khha: 0.62,
-  fa: 0.64,
-  za: 0.72, ssa: 0.74, sa: 0.76, sha: 0.78,
-
-  // Stops (Labial → Retroflex → Dental → Velar → Palatal; voiced −4%, aspirated +4%)
-  ba: 0.20, bha: 0.24, pa: 0.28, pha: 0.32,
-  dda: 0.36, ddha: 0.40, tta: 0.44, ttha: 0.48,
-  da: 0.46, dha: 0.50, ta: 0.54, tha: 0.58,
-  ga: 0.58, gha: 0.62, ka: 0.66, kha: 0.70, qa: 0.62,
-  ja: 0.72, jha: 0.76, ca: 0.80, cha: 0.84,
-
-  silence: 0.50,
-  unknown: 0.50,
-};
-
 export function getTarget(id: PhonemeId): ArticulationTarget {
   const base = Object.hasOwn(R, id) ? R[id] : R.unknown;
   const nasal = Number(nasals.has(id));
@@ -197,7 +142,5 @@ export function getTarget(id: PhonemeId): ArticulationTarget {
   const beats = long ? 2 : nasal ? 1.35 : base.p === 1 || id === "silence" ? 1 : .64 + .32 * base.prana;
   const phi = base.phi + (offsets.get(id) ?? 0) + (long ? .09 : 0);
   const referenceRounding = Number(rounded.has(id));
-  const height = Object.hasOwn(RESONANCE_HEIGHT, id) ? RESONANCE_HEIGHT[id] : 0.50;
-  const baseS = Number((1 - height).toFixed(6));
-  return { ...base, nasal, beats, phi, referenceRounding, rounding:referenceRounding, baseS, baseGhosa: base.ghosa };
+  return { ...base, nasal, beats, phi, referenceRounding, rounding:referenceRounding, baseGhosa: base.ghosa };
 }

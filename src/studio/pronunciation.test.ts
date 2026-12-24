@@ -159,7 +159,7 @@ describe("Lip contrasts and their inverse",()=>{
     for(const p of axisSounds.filter(x=>!x.refined)) {
       const base=getTarget(p.id);
       expect(lipAdjustment(base)).toBe(0);
-      expect(verticality(base)).toBeCloseTo(base.baseS!,12);
+      expect(verticality(base)).toBeCloseTo(verticality({...base,rounding:base.referenceRounding}),12);
     }
     for(let i=0;i<=100;i++) {
       expect(verticality({...getTarget("u"),rounding:i/100})).toBeCloseTo(.375+i/800,12);
@@ -249,7 +249,7 @@ describe("Movement inside a syllable",()=>{
       const q=chant(text);
       expect(q.steps).toHaveLength(1);
       expect(q.parsed.timed[1].id).toBe("ai");
-      expect(q.parsed.timed[1].focus).toBeCloseTo(.44,12);
+      expect(q.parsed.timed[1].focus).toBeCloseTo(1-verticality(getTarget("ai")),12);
       expect(q.parsed.timed[2].focus).toBeCloseTo(.975,12);
       const path=trialPath(newRun(q));
       for(let j=0;j<=1000;j++) {

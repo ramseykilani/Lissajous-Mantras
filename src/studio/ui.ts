@@ -8,6 +8,8 @@ export function livePercent(value:number,playing:boolean) {
 
 const paths:Record<string,string> = {
   menu:"M3 8h18M3 16h18",
+  moon:"M20.8 14A9.2 9.2 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z",
+  sun:"M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5",
   plot:"M3 4v16h18M6 14l5-6 4 3 6-7",
   wash:"M12 2C9 7 5 10 5 15a7 7 0 0 0 14 0C19 10 15 7 12 2ZM8.5 15q.4 3 3.5 3.5",
   landscape:"M2 19 9 7l7 12H2ZM13 14l3-5 6 10h-6M19 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0",

@@ -12,6 +12,7 @@ import { figure, surface } from "./figure";
 import { addKnot } from "./arrange";
 import { icon, livePercent, noteName, range, toast } from "./ui";
 import { workspace } from "./workspace";
+import { appearance } from "./appearance";
 import { showLight } from "./light";
 import type { Studio } from "./studio";
 
@@ -30,6 +31,7 @@ export function stage(app:Studio) {
   const activePhone=el("active-phone");
   const strip=soundStrip(app);
   const pages=workspace(app);
+  const setAppearance=appearance(()=>{refresh();redraw();});
   const instrument=el("stage"), reading=button("light"), wash=button("spectrum-wash");
   wash.onclick=()=>{view.fixedInk=!view.fixedInk;refresh();redraw();};
   const query=new URL(location.href).searchParams;
@@ -300,6 +302,7 @@ export function stage(app:Studio) {
     if (axis && view.graph==="depth") view.graph="path";
     const activeGraph=view.graph;
     document.body.classList.toggle("shape-mode",!!axis);
+    setAppearance(!!axis);
     el("shape-title").textContent=axis ? "Continuous map" : "Sound shape";
     button("show-sounds").textContent=axis ? "Shape s" : "Sounds";
     button("show-sounds").title=axis ? "Tall is 1, wide is 0. Shape s falls as body height rises." : "Sounds";

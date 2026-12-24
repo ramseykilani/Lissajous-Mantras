@@ -14,6 +14,7 @@
   import { Player } from "../src/studio/player.ts";
   import { defaultDesign, patterns } from "../src/studio/model.ts";
   import { figure } from "../src/studio/figure.ts";
+  import { day, night } from "../src/studio/palette.ts";
   import { lightPanel } from "../src/studio/light-panel.ts";
   import { lightAt, lightLabel, showLight } from "../src/studio/light.ts";
   import { inkReady } from "../src/studio/ink.ts";
@@ -189,6 +190,28 @@
       check(shades.size>25 && !bounds(0).mass && !bounds(1).mass,
         "Textured green circle and empty limits in the spectral wash · "+lens);
     }
+    // Reuse a single canvas and score so a stale Trail/3D cache cannot hide.
+    function pixelsOn(colors,lens,t,solid=false) {
+      figure({ctx,w,h,dpr:1},rise,rise.pose(t),{...view,lens},solid,colors);
+      return ctx.getImageData(0,0,w,h).data;
+    }
+    check([.2,.5,.8].every(t=>{
+      const sunlight=pixelsOn(day,"orbit",t);
+      return pixelsOn(night,"orbit",t).every((n,i)=>n===sunlight[i]);
+    }),"The night theme preserves every pixel of the live spectral wash");
+    for(const lens of ["orbit","weave","space","fourier"]) {
+      const print=pixelsOn(night,lens,.5,true);
+      check(closeRGB(print.slice(0,3),[22,27,40],0) && print[3]===255,
+        "Night exports use one dark sheet across the entire canvas · "+lens);
+      if(lens==="orbit") continue;
+      const sunlight=pixelsOn(day,lens,.2);
+      const moonlight=pixelsOn(night,lens,.2);
+      check(moonlight.some((n,i)=>n!==sunlight[i]) &&
+        pixelsOn(day,lens,.2).every((n,i)=>n===sunlight[i]),
+        "The guides redraw at the paused pose when switching themes · "+lens);
+    }
+    check([0,1].every(t=>pixelsOn(night,"orbit",t).every(n=>n===0)),
+      "Both silent limits remain transparent on the night landscape");
     const host=document.createElement("div"),label=document.createElement("button");
     check([.5,.54,undefined,.18,undefined].every(y=>{
       showLight(host,label,y);
@@ -354,11 +377,17 @@
           return tip.x<0 && Math.abs(tip.y-(301-276*stops[+g.dataset.stop].y))<.001;
         }),"Seven separate handles with exact targets outside the portrait · "+(level??"ascending"));
     }
-    const illustration=new Image();
-    illustration.src=container.querySelector(".ink-portrait image").getAttribute("href");
-    await illustration.decode();
-    check(illustration.naturalWidth===illustration.naturalHeight && illustration.naturalWidth>=600,
-      "The seated drawing loads at full resolution with the expected proportions");
+    const prints=container.querySelectorAll(".ink-portrait image");
+    check(prints.length===2 && ["x","y","width","height"].every(name=>
+      prints[0].getAttribute(name)===prints[1].getAttribute(name)),
+      "The two portraits share the same body coordinates");
+    for(const print of prints) {
+      const illustration=new Image();
+      illustration.src=print.getAttribute("href");
+      await illustration.decode();
+      check(illustration.naturalWidth===illustration.naturalHeight && illustration.naturalWidth>=600,
+        "Full-resolution seated drawing · "+(print.classList.contains("night-print") ? "dark" : "light"));
+    }
     const vowels=["मु","無","[mɯ]"].map(text=>{
       const word=read(text);
       return bounds(word.parsed.timed[2].t,word);

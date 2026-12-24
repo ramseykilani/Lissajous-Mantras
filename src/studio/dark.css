@@ -1,0 +1,67 @@
+/* Ink on paper by day, silver on indigo at night. Only the illustrations
+   switch plates. The live wash and the single marker retain their pigment. */
+.ink-portrait .night-print {display:none}
+html.dark {background:#161b28;color-scheme:dark}
+html.dark body.shape-mode {
+  color-scheme:dark;
+  --paper:#161b28;
+  --sheet:#202633;
+  --raised:#303746;
+  --black:#171c28;
+  --ink:#f3e7d5;
+  --dim:#c6bdb3;
+  --muted:#aea7a1;
+  --line:#e3d9ca35;
+  --faint:#efdfca10;
+  --cinnabar:#f2a179;
+  --red:#ffae83;
+  --rust:#ffc19e;
+  --gold:#e3c59c;
+  --track:#e3d9ca54;
+  --choice:#f2a1791c;
+  --mu-brown:#dab899;
+  --mu-reverse:#c1ade9;
+  &::before,#panel.session::before {
+    background-image:url("./art/lake-night.jpg");
+    filter:none;
+  }
+  @media(max-aspect-ratio:9/10) {
+    &::before,#panel.session::before {background-image:url("./art/lake-night-portrait.jpg")}
+  }
+  &:not(.with-details,.editing-path)::before {opacity:.95}
+  #panel.session::before {opacity:.74}
+  @media(min-width:520px) and (max-height:500px) {
+    &:not(.with-details,.editing-path)::before {opacity:.48}
+  }
+  .ink-portrait {mix-blend-mode:screen}
+  .ink-portrait image:first-child {display:none}
+  .ink-portrait .night-print {display:block}
+
+  :is(#stage,#round-scene) {
+    --wash-text:color-mix(in srgb,var(--live-ink,var(--red)) 37%,var(--ink));
+  }
+  .portrait [data-guides] .nearest .point-name {
+    fill:color-mix(in srgb,var(--sample,var(--red)) 37%,var(--ink));
+  }
+  .portrait [data-guides] .tick {stroke:var(--dim)}
+  .portrait [data-guides] .light-mark .tick {
+    stroke:color-mix(in srgb,var(--sample) 78%,var(--ink));opacity:1;
+  }
+  #stage.details.graphs #spine .range-span {stroke:var(--ink)}
+  #stage.details.graphs #spine .density {fill:var(--choice)}
+  .sweep-path .ticks {stroke:var(--line)}
+  .sweep-dot {box-shadow:0 0 0 1.5px var(--ink),0 0 0 3px var(--paper)}
+  .sweep-curve {stroke-width:1.9px}
+  .controls button:hover {background:var(--faint)}
+  #play:hover,button.accent:not(:disabled):hover {color:var(--black)}
+  #toast {background:var(--ink);color:var(--black)}
+  dialog,.sheet {box-shadow:0 20px 85px #04071180}
+  dialog:not(.session,.quiet-panel)::backdrop {background:#0509157a}
+  #mantra:focus {background:var(--paper)}
+  #panel-body :is(.warn,button.danger) {color:#ffa28f}
+  #panel-body .ft-grid {stroke:var(--line)}
+  #panel-body .used {background:var(--choice)}
+  #panel-body .center-rail>span.nearest {color:color-mix(in srgb,var(--sample,var(--rust)) 34%,var(--ink))}
+  #panel-body .field-view svg,#panel-body .sides section:not(.paper-plot) canvas,#panel-body #probe {background:var(--paper)}
+  #panel-body .lip-choices button[aria-pressed=true] {border-color:var(--cinnabar)}
+}

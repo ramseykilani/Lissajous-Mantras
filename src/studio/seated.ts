@@ -1,4 +1,5 @@
 import portrait from "./art/meditator.jpg";
+import silver from "./art/meditator-night.jpg";
 import { areaInk } from "../render/ellipse";
 
 /** The drawing and the interactive overlay use the same SVG viewport.
@@ -17,7 +18,11 @@ export function seatedFigure() {
   image.setAttribute("y","18.5");
   image.setAttribute("width","306");
   image.setAttribute("height","306");
-  drawing.append(image);
+  // Both prints share the very same registration and single cursor layer.
+  const night=image.cloneNode() as SVGImageElement;
+  night.setAttribute("href",silver);
+  night.setAttribute("class","night-print");
+  drawing.append(image,night);
   return drawing;
 }
 

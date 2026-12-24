@@ -3,7 +3,7 @@ import type { Performance, Pose } from "./score";
 import { color } from "./geometry";
 import { disc, line, surface, type Surface } from "./figure";
 import { omMarks } from "./readings";
-import { areaInk, paper } from "../render/ellipse";
+import { palette } from "./palette";
 type Labels=boolean|"om";
 
 export type ChartMode = "path" | "depth" | "wave" | "pitch";
@@ -24,30 +24,31 @@ export function plot(canvas:Surface, score:Performance, mode:ChartMode, selected
   if (span<=0 || width<=0) return;
   const isBody=score.source==="body";
   const onPaper=!!score.parsed.axis;
+  const colors=palette();
   const key=coordinate(mode);
   ctx.save();
   ctx.clearRect(0,0,w,h);
-  ctx.strokeStyle=onPaper ? "#63513d2a" : "rgba(186,219,218,.12)";
+  ctx.strokeStyle=onPaper ? colors.rule+"2a" : "rgba(186,219,218,.12)";
   ctx.lineWidth=1;
   for(const axis of [0,.25,.5,.75,1]) line(ctx,left,y(axis),w-left,y(axis));
   ctx.font="italic 15px Georgia,serif";
   ctx.textAlign="center";
   let lastLabel=-40;
   if(labels==="om") {
-    ctx.fillStyle=onPaper ? "#45372c" : "#bce7dc";
+    ctx.fillStyle=onPaper ? colors.ink : "#bce7dc";
     for(const mark of omMarks(score)) ctx.fillText(mark.iast,x(mark.t),h-4);
   }
   for (let i=0;labels!=="om" && i<score.steps.length;i++) {
     const step=score.steps[i];
     const cx=x(step.at);
     if (i && labels) {
-      ctx.strokeStyle=onPaper ? "#63513d4f" : "rgba(176,204,208,.18)";
+      ctx.strokeStyle=onPaper ? colors.rule+"4f" : "rgba(176,204,208,.18)";
       ctx.setLineDash([2,4]);
       line(ctx,x(step.start),top-2,x(step.start),h-6);
       ctx.setLineDash([]);
     }
     if (labels && cx-lastLabel>40) {
-      ctx.fillStyle=onPaper ? (selected===i ? "#a03420" : "#45372c")
+      ctx.fillStyle=onPaper ? (selected===i ? colors.accent : colors.ink)
         : selected===i ? "#faf6dc" : color(step.estimate.y,!!score.parsed.spectrum);
       ctx.fillText(step.syllable.iast,cx,h-4,Math.max(26,Math.min(cx,w-cx)*2-3));
       lastLabel=cx;
@@ -57,7 +58,7 @@ export function plot(canvas:Surface, score:Performance, mode:ChartMode, selected
   const pitch = mode==="pitch";
   const times = Math.max(Math.ceil(width),Math.min(18000,score.parsed.timed.length*62));
   const gradient=onPaper ? null : ctx.createLinearGradient(left,0,w-left,0);
-  const ink=gradient ?? "#af4029";
+  const ink=gradient ?? colors.accent;
   const points:number[]=[];
   const upper:number[]=[];
   let low=Infinity, high=0;
@@ -82,7 +83,7 @@ export function plot(canvas:Surface, score:Performance, mode:ChartMode, selected
     points.forEach((v,i)=>forecast.lineTo(x(i/times),y(.5+(v-.5*(low+high))*.82/delta)));
     ctx.font="10px Consolas,monospace";
     ctx.textAlign="left";
-    ctx.fillStyle=onPaper ? "#62574c" : "#b6cbca";
+    ctx.fillStyle=onPaper ? colors.dim : "#b6cbca";
     ctx.fillText(Math.round(2**high)+" Hz",left+2,top+2);
     ctx.fillText(Math.round(2**low)+" Hz",left+2,top+span+4);
   }
@@ -105,16 +106,16 @@ export function plot(canvas:Surface, score:Performance, mode:ChartMode, selected
   if (isBody && editableLane(mode)) {
     ctx.setLineDash([3,5]);
     ctx.lineWidth=1.25;
-    ctx.strokeStyle=onPaper ? "#41352c" : "#ffeac6c9";
+    ctx.strokeStyle=onPaper ? colors.target : "#ffeac6c9";
     ctx.stroke(target);
     ctx.setLineDash([]);
     for (const [i,s] of score.steps.entries()) {
-      const px=x(s.at), py=y(s.target![key]), shade=onPaper ? "#41352c" : color(s.target!.y,!!score.parsed.spectrum);
+      const px=x(s.at), py=y(s.target![key]), shade=onPaper ? colors.target : color(s.target!.y,!!score.parsed.spectrum);
       ctx.strokeStyle=shade;
       line(ctx,px,py,px,y(s.estimate[key]));
-      if (selected===i) disc(ctx,px,py,12,onPaper ? "#41352c20" : shade.replace("rgb(","rgba(").replace(")",",.19)"));
+      if (selected===i) disc(ctx,px,py,12,onPaper ? colors.target+"20" : shade.replace("rgb(","rgba(").replace(")",",.19)"));
       disc(ctx,px,py,selected===i ? 7.5 : 6.5,shade);
-      disc(ctx,px,py,selected===i ? 5.25 : 4.75,onPaper ? paper : "#0c2125");
+      disc(ctx,px,py,selected===i ? 5.25 : 4.75,onPaper ? colors.paper : "#0c2125");
       if (selected===i) disc(ctx,px,py,2.7,shade);
     }
   }
@@ -223,6 +224,7 @@ export class Chart {
     if (w<26 || h<45 || !this.score) return;
     const {x,y,top,span}=dims(w,h);
     const onPaper=!!this.score.parsed.axis;
+    const colors=palette();
     ctx.save();
     ctx.clearRect(0,0,w,h);
     ctx.globalAlpha=this.drawing ? .25 : 1;
@@ -231,22 +233,22 @@ export class Chart {
     if (this.drawing) {
       ctx.beginPath();
       for(const p of this.stroke) ctx.lineTo(x(p.at),y(p.y));
-      ctx.strokeStyle=onPaper ? "#433529" : "#ffdfac";
+      ctx.strokeStyle=onPaper ? colors.target : "#ffdfac";
       ctx.lineWidth=2.3;
       ctx.stroke();
     } else {
-      ctx.fillStyle=onPaper ? "#ad492407" : "rgba(174,226,214,.033)";
+      ctx.fillStyle=onPaper ? colors.accent+"07" : "rgba(174,226,214,.033)";
       ctx.fillRect(x(0),top,x(f.t)-x(0),span);
-      ctx.strokeStyle=onPaper ? "#af4029aa" : "#f7d599ab";
+      ctx.strokeStyle=onPaper ? colors.accent+"aa" : "#f7d599ab";
       line(ctx,x(f.t),top-6,x(f.t),top+span+6);
       if (this.mode!=="pitch") {
         const px=x(f.t),py=y(ordinate(this.mode,f));
-        if(onPaper) disc(ctx,px,py,5.5,paper);
+        if(onPaper) disc(ctx,px,py,5.5,colors.paper);
         else {
           ctx.shadowColor="#ffc176";
           ctx.shadowBlur=8;
         }
-        disc(ctx,px,py,3.7,onPaper ? areaInk : "#ffe1a5");
+        disc(ctx,px,py,3.7,onPaper ? colors.marker : "#ffe1a5");
       }
     }
     ctx.restore();

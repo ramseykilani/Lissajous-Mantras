@@ -26,6 +26,8 @@ body.shape-mode {
   .actions {display:flex;align-items:center;gap:clamp(20px,2vw,38px)}
   .mast button {font:500 15px/1.4 var(--sans);border:0;background:none;color:var(--ink);padding:10px 0}
   .mast button:hover,.mast button[aria-expanded=true] {color:var(--cinnabar);background:none}
+  #theme-toggle {width:40px;min-height:42px;margin-inline:-9px}
+  #theme-toggle .glyph {width:21px;height:21px}
   #menu-button {padding:10px;margin-right:-10px}
   #menu-button svg {width:25px;height:25px}
   main {display:block;height:auto;min-height:0;max-width:none}
@@ -71,9 +73,9 @@ body.shape-mode {
   #elapsed {right:calc(100% + 15px)}
   #length {left:calc(100% + 15px)}
   #seek {margin:0;height:28px;--accent:var(--red);background:none;touch-action:pan-y;border-radius:0}
-  #seek::-webkit-slider-runnable-track {height:2px;background:linear-gradient(to right,var(--accent) var(--value),#705c4845 var(--value))}
+  #seek::-webkit-slider-runnable-track {height:2px;background:linear-gradient(to right,var(--accent) var(--value),var(--track,#705c4845) var(--value))}
   #seek::-webkit-slider-thumb {height:10px;width:10px;margin-top:-4px;border:0;background:var(--accent);box-shadow:none}
-  #seek::-moz-range-track {background:#705c4845;height:2px}
+  #seek::-moz-range-track {background:var(--track,#705c4845);height:2px}
   #seek::-moz-range-thumb {width:10px;height:10px}
   .controls {
     padding:0;display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.6vw,28px);
@@ -156,20 +158,25 @@ body.shape-mode.with-details {
     .mast h1 {font-size:21px;gap:7px}
     .seal {width:30px;height:30px}
     #details .glyph {display:none}
+    .mast #theme-toggle {width:36px;margin-inline:-3px}
     .mantra-title {height:clamp(44px,7svh,62px)}
     #choose {font-size:clamp(30px,4.4svh,39px)}
     .selection {padding-bottom:6px}
     .timeline {margin-top:12px}
   }
 }
-@media(max-width:370px) {
-  body.shape-mode {--gutter:12px}
+/* Four adjacent tap targets, without negative gaps or a clipped menu. */
+@media(max-width:412px) {
+  body.shape-mode {--gutter:clamp(12px,10vw - 20px,18px)}
   .shape-mode {
-    .mast {gap:5px}
-    .mast h1 {font-size:18px;gap:6px}
-    .actions {gap:5px}
-    .mast #library {width:29px}
-    #details {font-size:13px}
+    .mast {gap:4px}
+    .mast h1 {font-size:5vw;gap:6px}
+    .seal {width:min(8vw,30px)}
+    .actions {gap:0;margin-right:-6px}
+    .mast :is(#details,#library,#theme-toggle,#menu-button) {
+      font-size:0;gap:0;margin:0;padding:0;width:min(10.5vw,42px);height:42px;
+    }
+    #details .glyph {display:block}
   }
 }
 @container instrument (width < 720px) {

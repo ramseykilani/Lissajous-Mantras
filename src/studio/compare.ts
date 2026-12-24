@@ -1,4 +1,5 @@
 import { chantingAxis, fullAxis } from "../math/ellipse";
+import { appearanceChanges } from "./appearance";
 import { readSeed } from "./sounds";
 import { button, el, input, pressed, heightPercent } from "../dom";
 import { plot, type ChartMode } from "./chart";
@@ -64,10 +65,12 @@ export function compare(app:Studio,initial=app.design.axis ? "alternate" : "map"
     alive=false;
     document.removeEventListener("visibilitychange",visibility);
     resize.disconnect();
+    appearanceChanges.removeEventListener("change",size);
     cancelAnimationFrame(raf);
     player.dispose();
   });
   document.addEventListener("visibilitychange",visibility);
+  appearanceChanges.addEventListener("change",size);
   const panels=Array.from(el("panel-body").querySelectorAll<HTMLElement>("[data-side]"));
   const selection=select("reference");
   selection.value=initial;

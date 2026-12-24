@@ -30,7 +30,7 @@ export function workspace(app:Studio) {
     for(const node of nodes) move(node,host);
   }
   function mount() {
-    const trigger=button("menu-button");
+    const trigger=button("theme-toggle");
     move(button("library"),trigger.parentElement!,trigger);
     place(el("utterance"),el("active-phone"));
     place(el("compose-actions"),button("hum"),button("compare"));
@@ -127,7 +127,7 @@ export function workspace(app:Studio) {
   for(const popover of [menu,options]) {
     popover.addEventListener("click",event=>{
       const action=(event.target as Element).closest("button,a");
-      if(action && !action.closest("#notation,#landscape,#spectrum-wash")) popover.hidePopover();
+      if(action && !action.closest("#notation,#appearance,#landscape,#spectrum-wash")) popover.hidePopover();
     },true);
   }
   editor.addEventListener("click",event=>{

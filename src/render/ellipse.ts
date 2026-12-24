@@ -8,11 +8,11 @@ export const paper="#fbf3e6";
 
 /** Paint only the interior. No marker, edge stroke, glow, or axis
  * survives the loss of area. The two ends have identical pixels. */
-export function paintArea(ctx:CanvasRenderingContext2D,w:number,h:number,shape:Area,solid=false,ink:string|CanvasPattern=areaInk) {
+export function paintArea(ctx:CanvasRenderingContext2D,w:number,h:number,shape:Area,solid=false,ink:string|CanvasPattern=areaInk,background=paper) {
   ctx.save();
   ctx.clearRect(0,0,w,h);
   if(solid) {
-    ctx.fillStyle=paper;
+    ctx.fillStyle=background;
     ctx.fillRect(0,0,w,h);
   }
   if(shape.area>0 && shape.ax>0 && shape.ay>0) {

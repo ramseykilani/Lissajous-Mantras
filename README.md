@@ -1,6 +1,6 @@
 # Lissajous Mantras
 
-[Open Studio](https://www.ramseykilani.ca/mantras/) · [Live Frequency view](https://www.ramseykilani.ca/mantras/?lens=fourier)
+[Open Studio](https://www.ramseykilani.ca/mantras/) · [Dark mode](https://www.ramseykilani.ca/mantras/?theme=dark) · [Live Frequency view](https://www.ramseykilani.ca/mantras/?lens=fourier)
 
 **Working on the project?** Read the [agent guide](AGENTS.md) and [project intent](PROJECT_INTENT.md) first. The latter records what prompted the experiment and which earlier ideas changed after trying them.
 
@@ -72,7 +72,7 @@ Saved libraries are local to the browser and origin. To move an existing library
 
 ## The two directions
 
-In the local build, Studio shows the moving ink, predicted height on the seated drawing, pronunciation cue and plot together. Select **Details** for the figure, body guide and graph controls. Choose **Frequency** to watch the oval, rotating phase vectors and harmonic spectrum move together. Open the mantra title for the text and presets. The sliders beside Play open the letter, color, landscape, sound and practice settings. The menu beside **Library** includes saving, export and comparisons. See the [Studio guide](STUDIO.md) for the layout and the [illustration notes](src/studio/art/README.md) for the artwork.
+In the local build, Studio shows the moving ink, predicted height on the seated drawing, pronunciation cue and plot together. Select **Details** for the figure, body guide and graph controls. Choose **Frequency** to watch the oval, rotating phase vectors and harmonic spectrum move together. Open the mantra title for the text and presets. Use the moon or sun beside **Library** to change themes. The sliders beside Play open the letter, theme, color, landscape, sound and practice settings. Choose **System** there to follow your device. The menu beside **Library** includes saving, export and comparisons. See the [Studio guide](STUDIO.md) for the layout and the [illustration notes](src/studio/art/README.md) for the artwork.
 
 The AUM plot rises with the point on the back. The wash follows the exact height from deep red to violet. Select the THz reading to [explore visible light](STUDIO.md#visible-light) and sample each landmark. Changing the guide preserves the colors. Turn off **Color by height** for the original vermilion.
 

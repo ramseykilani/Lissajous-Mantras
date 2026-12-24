@@ -1,4 +1,4 @@
-import { paper } from "../render/ellipse";
+import { palette } from "./palette";
 import { paintArea, pigment } from "./ink";
 import { TAU } from "../math/curve";
 import { analyzeField, encode } from "../math/fourier";
@@ -72,7 +72,7 @@ function path(f:Pose, view:View, radius:number, samples:number) {
 
 /** Render the full score once per change of size, view or performance.
  * The highlight and playhead use the exact live pose, not a nearest ring. */
-function background(score:Performance, view:View, canvas:Surface, radius:number) {
+function background(score:Performance, view:View, canvas:Surface, radius:number, colors:ReturnType<typeof palette>) {
   const {w,h,dpr} = canvas;
   const layer = document.createElement("canvas");
   layer.width=Math.round(w*dpr);
@@ -91,7 +91,7 @@ function background(score:Performance, view:View, canvas:Surface, radius:number)
     const t=(i+.5)/count;
     const f=score.pose(t);
     const trace=path(f,view,scale,184);
-    return {trace,t,color:ink ? "#665342" : color(f.focus,!!f.harmonic),depth:project(f,0,view).depth,E:f.ellipse ? Math.sqrt(f.ellipse.area) : f.E};
+    return {trace,t,color:ink ? colors.trace : color(f.focus,!!f.harmonic),depth:project(f,0,view).depth,E:f.ellipse ? Math.sqrt(f.ellipse.area) : f.E};
   });
   if (view.lens==="space") rings.sort((a,b)=>a.depth-b.depth);
   if(!ink) ctx.globalCompositeOperation="lighter";
@@ -119,7 +119,7 @@ function background(score:Performance, view:View, canvas:Surface, radius:number)
       thread.lineTo(scale*p.x,-scale*p.y);
     }
     ctx.lineWidth=.72;
-    ctx.strokeStyle=ink ? "#6c4234" : "#ffe5ac";
+    ctx.strokeStyle=ink ? colors.thread : "#ffe5ac";
     ctx.globalAlpha=score.parsed.spectrum ? .135 : .26;
     ctx.stroke(thread);
   }
@@ -157,13 +157,13 @@ function getFourier(score:Performance):FourierView {
 /** Synchronized live Frequency view: filled oval on the left, rotating complex
  * Fourier epicycles z(t) = area·exp(iπ(½−s)) on the right, and harmonic bars
  * across the bottom. At zero area the oval vanishes and vectors cancel at 0. */
-function drawLiveFourier(ctx:Context,w:number,h:number,score:Performance,f:Pose,solid:boolean,fixedInk=false) {
+function drawLiveFourier(ctx:Context,w:number,h:number,score:Performance,f:Pose,solid:boolean,colors:ReturnType<typeof palette>,fixedInk=false) {
   const shape=f.ellipse!;
   const data=getFourier(score);
   ctx.save();
   ctx.clearRect(0,0,w,h);
   if (solid) {
-    ctx.fillStyle=paper;
+    ctx.fillStyle=colors.paper;
     ctx.fillRect(0,0,w,h);
   }
   const compact=w<340 || h<280;
@@ -173,13 +173,13 @@ function drawLiveFourier(ctx:Context,w:number,h:number,score:Performance,f:Pose,
   const botY=topH+4;
 
   // Subtle panel dividers
-  ctx.strokeStyle="rgba(101,82,64,.11)";
+  ctx.strokeStyle=colors.rule+"1c";
   ctx.lineWidth=1;
   line(ctx,splitX,12,splitX,topH-8);
   line(ctx,12,botY,w-12,botY);
 
   // Panel captions
-  ctx.fillStyle="#62574c";
+  ctx.fillStyle=colors.dim;
   ctx.font=`${compact ? 9 : 10}px ui-monospace, SFMono-Regular, Menlo, monospace`;
   ctx.textBaseline="top";
   ctx.textAlign="left";
@@ -205,7 +205,7 @@ function drawLiveFourier(ctx:Context,w:number,h:number,score:Performance,f:Pose,
   const planeR=Math.max(12,Math.min((rx1-ox)*.86,rh*.43));
 
   // Reference axes and half-plane arcs (Re >= 0 holds all modeled shapes)
-  ctx.strokeStyle="rgba(101,82,64,.25)";
+  ctx.strokeStyle=colors.rule+"40";
   ctx.lineWidth=1;
   line(ctx,rx0+4,oy,rx1-2,oy);
   line(ctx,ox,ry0+2,ox,ry1-2);
@@ -220,7 +220,7 @@ function drawLiveFourier(ctx:Context,w:number,h:number,score:Performance,f:Pose,
   ctx.restore();
 
   if (!compact) {
-    ctx.fillStyle="#62574c";
+    ctx.fillStyle=colors.dim;
     ctx.font="9px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.textAlign="left";
     ctx.textBaseline="bottom";
@@ -239,7 +239,7 @@ function drawLiveFourier(ctx:Context,w:number,h:number,score:Performance,f:Pose,
     if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
   });
   ctx.closePath();
-  ctx.strokeStyle="rgba(49,89,83,.58)";
+  ctx.strokeStyle=colors.phase+"94";
   ctx.lineWidth=1.4;
   ctx.stroke();
 
@@ -255,14 +255,14 @@ function drawLiveFourier(ctx:Context,w:number,h:number,score:Performance,f:Pose,
     if (frequency!==0 && rad>=2) {
       ctx.beginPath();
       ctx.arc(sx,sy,rad,0,TAU);
-      ctx.strokeStyle=i<=1 ? "rgba(175,64,41,.20)" : "rgba(49,89,83,.12)";
+      ctx.strokeStyle=i<=1 ? colors.accent+"33" : colors.phase+"1f";
       ctx.lineWidth=1;
       ctx.stroke();
     }
-    ctx.strokeStyle=frequency===0 ? "#315953" : i===1 ? "#af4029" : "rgba(175,64,41,.55)";
+    ctx.strokeStyle=frequency===0 ? colors.phase : i===1 ? colors.accent : colors.accent+"8c";
     ctx.lineWidth=i<=1 ? 1.8 : 1.1;
     line(ctx,sx,sy,ex,ey);
-    if (i<=2) disc(ctx,ex,ey,2,frequency===0 ? "#315953" : "#af4029");
+    if (i<=2) disc(ctx,ex,ey,2,frequency===0 ? colors.phase : colors.accent);
     px=nx; py=ny;
   }
 
@@ -270,18 +270,18 @@ function drawLiveFourier(ctx:Context,w:number,h:number,score:Performance,f:Pose,
   const z=encode(shape);
   const zx=ox+z.re*planeR, zy=oy-z.im*planeR;
   if (shape.area>0) {
-    disc(ctx,zx,zy,6.5,"rgba(175,64,41,.28)");
-    disc(ctx,zx,zy,3.5,"#af4029");
+    disc(ctx,zx,zy,6.5,colors.accent+"47");
+    disc(ctx,zx,zy,3.5,colors.accent);
   } else {
     ctx.beginPath();
     ctx.arc(ox,oy,4,0,TAU);
-    ctx.strokeStyle="rgba(175,64,41,.65)";
+    ctx.strokeStyle=colors.accent+"a6";
     ctx.lineWidth=1.2;
     ctx.stroke();
   }
 
   // 3. Bottom strip: harmonic spectrum bars (turns per pass)
-  ctx.fillStyle="#62574c";
+  ctx.fillStyle=colors.dim;
   ctx.font=`${compact ? 9 : 10}px ui-monospace, SFMono-Regular, Menlo, monospace`;
   ctx.textBaseline="top";
   ctx.textAlign="left";
@@ -290,7 +290,7 @@ function drawLiveFourier(ctx:Context,w:number,h:number,score:Performance,f:Pose,
     12,botY+7
   );
   ctx.textAlign="right";
-  ctx.fillStyle=data.exactPair ? "rgba(49,89,83,.88)" : "#62574c";
+  ctx.fillStyle=data.exactPair ? colors.phase+"e0" : colors.dim;
   ctx.fillText(data.exactPair ? "z(t) = ½ − ½ e^(2πit)" : "turns / pass",w-12,botY+7);
 
   const bars=data.bars;
@@ -303,7 +303,7 @@ function drawLiveFourier(ctx:Context,w:number,h:number,score:Performance,f:Pose,
   const barW=Math.min(34,Math.max(8,step*.52));
 
   // Baseline
-  ctx.strokeStyle="rgba(101,82,64,.14)";
+  ctx.strokeStyle=colors.rule+"24";
   ctx.lineWidth=1;
   line(ctx,left,barBottom,right,barBottom);
 
@@ -311,7 +311,7 @@ function drawLiveFourier(ctx:Context,w:number,h:number,score:Performance,f:Pose,
     const cx=left+(idx+.5)*step;
     const bh=Math.max(2,(b.amplitude/data.maxAmp)*barH);
     const by=barBottom-bh;
-    const fill=b.frequency===0 ? "#315953" : b.frequency===1 ? "#af4029" : "rgba(49,89,83,.62)";
+    const fill=b.frequency===0 ? colors.phase : b.frequency===1 ? colors.accent : colors.phase+"9e";
     ctx.fillStyle=fill;
     ctx.globalAlpha=.86;
     ctx.fillRect(cx-barW/2,by,barW,bh);
@@ -323,7 +323,7 @@ function drawLiveFourier(ctx:Context,w:number,h:number,score:Performance,f:Pose,
     const ang=TAU*b.frequency*f.t+b.phase;
     ctx.beginPath();
     ctx.arc(cx,pyPhase,pr,0,TAU);
-    ctx.strokeStyle="rgba(101,82,64,.28)";
+    ctx.strokeStyle=colors.rule+"47";
     ctx.lineWidth=1;
     ctx.stroke();
     ctx.strokeStyle=fill;
@@ -331,7 +331,7 @@ function drawLiveFourier(ctx:Context,w:number,h:number,score:Performance,f:Pose,
     line(ctx,cx,pyPhase,cx+Math.cos(ang)*pr,pyPhase-Math.sin(ang)*pr);
 
     // Frequency label (turns / pass)
-    ctx.fillStyle="#332d27";
+    ctx.fillStyle=colors.ink;
     ctx.font=`${compact ? 9 : 10}px ui-monospace, SFMono-Regular, Menlo, monospace`;
     ctx.textAlign="center";
     ctx.textBaseline="top";
@@ -342,23 +342,23 @@ function drawLiveFourier(ctx:Context,w:number,h:number,score:Performance,f:Pose,
   ctx.restore();
 }
 
-export function figure(canvas:Surface,score:Performance,f:Pose,view:View,solid=false) {
+export function figure(canvas:Surface,score:Performance,f:Pose,view:View,solid=false,colors=palette()) {
   const {ctx,w,h,dpr}=canvas;
   if (w<4 || h<4) return;
-  if (f.ellipse && view.lens==="fourier") return drawLiveFourier(ctx,w,h,score,f,solid,view.fixedInk);
-  if (f.ellipse && (view.lens==="orbit" || !f.ellipse.area)) return paintArea(ctx,w,h,f.ellipse,f.focus,view.fixedInk,solid);
+  if (f.ellipse && view.lens==="fourier") return drawLiveFourier(ctx,w,h,score,f,solid,colors,view.fixedInk);
+  if (f.ellipse && (view.lens==="orbit" || !f.ellipse.area)) return paintArea(ctx,w,h,f.ellipse,f.focus,view.fixedInk,solid,colors.paper);
   const r=Math.min(w,h)*.448;
   const scale=drawingScale(score,view,r);
-  const key = [w,h,dpr,view.lens,view.yaw,view.tilt,view.angle].join(",");
+  const key = [w,h,dpr,view.lens,view.yaw,view.tilt,view.angle,colors.paper].join(",");
   let back=cache.get(ctx);
   if (!back || back.key!==key || back.score!==score) {
-    back={...background(score,view,canvas,r),key,score};
+    back={...background(score,view,canvas,r,colors),key,score};
     cache.set(ctx,back);
   }
   ctx.save();
   ctx.clearRect(0,0,w,h);
   if (solid) {
-    ctx.fillStyle=f.ellipse ? paper : "#081518";
+    ctx.fillStyle=f.ellipse ? colors.paper : "#081518";
     ctx.fillRect(0,0,w,h);
   }
   ctx.globalAlpha=f.ellipse ? .35*Math.sqrt(f.ellipse.area) : 1;

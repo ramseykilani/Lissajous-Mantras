@@ -133,6 +133,8 @@ The owner asked to keep the wash and change its color continuously from the lowe
 
 Show the optical frequency and wavelength alongside the drawing. Let a separate ruler inspect even the two silent limits. The selected limits and screen approximation are [display conventions](HYPOTHESIS.md#visible-light-as-a-guide-to-height). Retain the original vermilion wash as an option.
 
+The owner asked for a dark mode after the watercolor design landed. Keep the same instrument in moonlight. Changing the paper and line work should leave the instant, the shape, the single point on the back and the height-derived pigment intact. Keep the landscape optional in both themes.
+
 ## Checks that carry the intent into code
 
 Each live example has a corresponding check in this repository. Use [the local test instructions](README.md#checks) to run them or [compare a production build with the website release](README.md#reproduce-the-published-build).
@@ -142,6 +144,7 @@ Each live example has a corresponding check in this repository. Use [the local t
 | Retire Classic | Old Classic addresses open Studio. Library, Compare, the guide and sound pairs offer Studio controls. Studio backups still import and replay. | `tests/studio.html`, `src/studio/storage.test.ts`, production and portable builds |
 | Follow one pass | The drawing, point, cue and plot share one instant. Changing notation leaves the path intact. Texture stays fixed within the moving oval and its coverage matches a plain fill. | `tests/studio.html` and the [Studio walkthrough](STUDIO.md#find-your-way-around-studio) |
 | Follow color by height | At U the rising plot, body marker and textured wash meet at 0.500 and 586.6 THz. Heart samples 0.540 and 602.8 THz. Changing the guide preserves both readings. A partial reversal retraces the same hues. | `src/studio/light.test.ts`, `tests/studio.html`, [light ruler](STUDIO.md#visible-light) |
+| Switch the paper | Pause at U and switch themes. The wash keeps its pixels, the marker stays at 50% and the time remains paused. Check the same pose in Trail, 3D and Frequency. Reload to confirm the browser remembers the choice. | `src/studio/appearance.test.ts`, `tests/studio.html`, [Studio themes](STUDIO.md#light-and-dark-mode) |
 | [Hide the letters](https://www.ramseykilani.ca/mantras/?view=sweep) | AUM, OM labels and no labels follow one path. No extra pause at the circle or a letter. Both endpoints have zero ink, including the outline, trace and guide dot. | `src/math/sweep.test.ts`, `tests/studio.html` |
 | [Live Frequency & Fourier view](https://www.ramseykilani.ca/mantras/?lens=fourier) | The filled oval, rotating complex phase vectors and harmonic spectrum move in real time together. Two timed complex samples recover the full AUM sweep given its two frequencies. Removing phase changes it. | `src/math/sweep.test.ts`, `src/studio/centers.test.ts`, `tests/studio.html` |
 | [Switch the body guide](https://www.ramseykilani.ca/mantras/?view=maps) | An overlay changes labels and groupings only. On the full rising scale A, U and M land at 2.5%, 50% and 97.5%, vowels rise from `a` (2.5%) to `i` (85%), and chakra bījas ascend `la → va → ra → ya → ha`. The outer limits remain silent. | `src/studio/centers.test.ts`, `src/studio/ellipse.test.ts` |

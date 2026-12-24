@@ -98,7 +98,11 @@ f(h)   = f₀ + h·(f₁ − f₀)                   (f₀ = 32, f₁ = 288 cycl
 P(h)   = |FFT(ψ)[f₀ + 256·h]|²
 ```
 
-Because each frequency bin `k = f₀ + 256·h` maps linearly to body height `h ∈ [0, 1]`, the FFT of `ψ(t)` acts as a direct **height-frequency analyzer**: by the stationary-phase principle, energy concentrates into sharp spectral peaks wherever the mantra dwells or turns around smoothly (`dh/dt = 0`, the peaks and troughs of the shifted half-sine wave). Standalone AUM yields a broad arch across the entire axis peaking near 50%, while multi-syllable mantras light up the primary body heights / chakras energized by the wave—colored continuously by height and independent of which body guide overlay is selected.
+Because each frequency bin `k = f₀ + 256·h` maps linearly to body height `h ∈ [0, 1]`, the FFT of `ψ(t)` acts as a direct **height-frequency analyzer**: by the stationary-phase principle, energy concentrates wherever the wave dwells or turns around smoothly (`dh/dt = 0`).
+
+With body height defined as the Lissajous oscillator’s **horizontal energy share** `h = rₓ² = cos²(πs/2) = (1 + cos(πs))/2`:
+- For standalone `AUM` (`s(t) = 1 − t`), `h(t) = (1 − cos(πt))/2` is a quarter-wavelength-shifted half-sine, spending more time near `A` (`t ≈ 0.101`) and `M` (`t ≈ 0.899`) and moving fastest through `U` (`t = 0.5`).
+- Its velocity `dh/dt = (π/2) sin(πt)` cancels the ellipse area `sin(πt)` identically: `P(h) ∝ area / |dh/dt| = 2/π = constant`—so standalone **Om produces an even, flat white spectrum across every chakra from Root to Crown**, while multi-syllable mantras and bījas carve out sharp, distinct spectral peaks at the specific heights where they dwell.
 
 ### Can two observations stand for OM?
 

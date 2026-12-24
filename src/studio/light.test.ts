@@ -69,7 +69,7 @@ describe("Visible light on Studio’s body axis",()=>{
     const circle=short.pose(.5);
     expect(circle.ellipse).toEqual(aum.pose(.5).ellipse);
     expect(circle.focus).toBeCloseTo(.54,12);
-    expect(lightAt(circle.focus).color).toBe(lightAt(aum.pose(.54).focus).color);
+    expect(lightAt(circle.focus).color).toBe(lightAt(.54).color);
     expect(lightAt(circle.focus).color).not.toBe(lightAt(aum.pose(.5).focus).color);
     const mu=muPaths(design);
     for(let i=0;i<=64;i++){
@@ -101,7 +101,7 @@ describe("Visible light on Studio’s body axis",()=>{
       const file=JSON.stringify({...blank(),pieces:[take]});
       const restored=readNotebook(file).pieces[0];
       expect(restored.scene).toEqual(scene);
-      expect(replay(restored).pose(.35).focus).toBeCloseTo(.35,12);
+      expect(replay(restored).pose(.35).focus).toBeCloseTo(.5-.5*Math.cos(Math.PI*.35),12);
       if(restored.scene.fixedInk) {
         expect(()=>readNotebook(file.replace('"fixedInk":true','"fixedInk":"true"'))).toThrow();
       }

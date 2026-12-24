@@ -162,7 +162,7 @@ describe("Lip contrasts and their inverse",()=>{
       expect(verticality(base)).toBeCloseTo(verticality({...base,rounding:base.referenceRounding}),12);
     }
     for(let i=0;i<=100;i++) {
-      expect(verticality({...getTarget("u"),rounding:i/100})).toBeCloseTo(.375+i/800,12);
+      expect(bodyAt(verticality({...getTarget("u"),rounding:i/100}),fullAxis)).toBeCloseTo(.625-i/800,12);
     }
     expect(getTarget("ma").rounding).toBe(0);
     expect(getTarget("o").rounding).toBe(1);
@@ -177,7 +177,7 @@ describe("Lip contrasts and their inverse",()=>{
     expect(t.id).toBe(p.id);
     expect(t.target.rounding).toBe(p.rounding);
     expect(t.target.referenceRounding).toBe(getTarget(p.id).rounding);
-    const y=1-verticality(t.target);
+    const y=bodyAt(verticality(t.target),fullAxis);
     const pin=readSeed(word,false,fullAxis)!;
     expect(pin.word).toBe(word);
     expect(pin.y).toBeCloseTo(y,12);
@@ -190,17 +190,19 @@ describe("Lip contrasts and their inverse",()=>{
     expect(options.ties.some(x=>x.word===word)).toBe(true);
   });
   it("retraces the correct subarc for each vowel and leaves the full Aum sweep unchanged",()=>{
-    for(const [name,end] of [["無",.4375],["[mɯ]",.375],["मु",.5]] as const) {
+    const aV=verticality(getTarget("a")), mV=verticality(getTarget("ma"));
+    for(const [name,endHeight] of [["無",.5625],["[mɯ]",.625],["मु",.5]] as const) {
       const paths=muPaths({...draft,text:name},name);
-      expect(paths.fraction).toBeCloseTo((end-.025)/.95,12);
-      const stops=[stop(.2,.975),stop(.8,1-end)];
+      const uV=(2*Math.acos(Math.sqrt(endHeight)))/Math.PI;
+      expect(paths.fraction).toBeCloseTo((uV-mV)/(aV-mV),12);
+      const stops=[stop(.2,.975),stop(.8,endHeight)];
       const result=fitAxisSeed(stops,fullAxis);
       expect(result.winner.gap).toBeCloseTo(0,12);
       expect(result.ties.some(t=>t.parts[0].id==="ma" && t.parts[1].id==="u")).toBe(true);
       for(const {word} of result.ties) {
         const m=marks(word);
         expect(m.length,word).toBe(2);
-        expect(m[1].focus,word).toBeCloseTo(1-end,11);
+        expect(m[1].focus,word).toBeCloseTo(endHeight,11);
       }
       for(let n=0;n<=32;n++) {
         const [,mu,back]=paths.at(n/32,true);
@@ -219,24 +221,26 @@ describe("Lip contrasts and their inverse",()=>{
     const old=newRun(chant("Om Gam Ganapataye Namah"));
     old.rule="sweep-2";
     old.points[0].felt="none";
-    old.points=old.points.map(p=>p.id==="nga" ? {...p,id:"anusvara",v:.025} : p);
+    old.points=old.points.map(p=>p.id==="nga" ? {...p,id:"anusvara",v:verticality(getTarget("anusvara"))} : p);
     expect(readRun(old)).toEqual(old);
   });
   it("includes the IPA and the exact baseline adjustment at a CSV landmark",()=>{
     const csv=shapeCSV(chant("Mu"),10).trim().split("\r\n").map(row=>row.split(","));
     const vowel=csv.find(row=>row[2]==="u")!;
-    expect(vowel.slice(csv[0].indexOf("landmark_ipa"),csv[0].indexOf("lip_shift_s")+1)).toEqual(["ɯᵝ","0.5","1","-0.0625"]);
+    const shift=verticality({...getTarget("u"),rounding:.5})-verticality(getTarget("u"));
+    expect(vowel.slice(csv[0].indexOf("landmark_ipa"),csv[0].indexOf("lip_shift_s"))).toEqual(["ɯᵝ","0.5","1"]);
+    expect(Number(vowel[csv[0].indexOf("lip_shift_s")])).toBeCloseTo(shift,12);
     expect(vowel[11]).toBe("0.5625");
   });
 });
 
 describe("Movement inside a syllable",()=>{
   it("keeps each diphthong as one nucleus with the onset and release of the glide",()=>{
-    for(const [label,end] of [["ai",.15],["au",.5]] as const) {
+    for(const [label,endId] of [["ai","i"],["au","u"]] as const) {
       const q=chant(label);
       expect(q.steps).toHaveLength(1);
       const visits=trajectoryVisits(q.parsed);
-      expect(visits.map(p=>p.v)).toEqual([.975,verticality(getTarget(label)),end]);
+      expect(visits.map(p=>p.v)).toEqual([verticality(getTarget("a")),verticality(getTarget(label)),verticality(getTarget(endId))]);
       expect(visits[1].t).toBe(q.steps[0].at);
       for(const p of visits) expect(q.pose(p.t).ellipse!.v).toBeCloseTo(p.v,12);
       expect(q.pose(.7).ellipse!.v).toBeLessThan(q.pose(.3).ellipse!.v);
@@ -249,7 +253,7 @@ describe("Movement inside a syllable",()=>{
       const q=chant(text);
       expect(q.steps).toHaveLength(1);
       expect(q.parsed.timed[1].id).toBe("ai");
-      expect(q.parsed.timed[1].focus).toBeCloseTo(1-verticality(getTarget("ai")),12);
+      expect(q.parsed.timed[1].focus).toBeCloseTo(bodyAt(verticality(getTarget("ai")),fullAxis),12);
       expect(q.parsed.timed[2].focus).toBeCloseTo(.975,12);
       const path=trialPath(newRun(q));
       for(let j=0;j<=1000;j++) {

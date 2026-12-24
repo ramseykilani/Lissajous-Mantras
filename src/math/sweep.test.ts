@@ -23,7 +23,8 @@ describe("The trace and its annotations",()=>{
       const ref=bare(t);
       for(const score of scores) {
         const p=score.pose(t),e=p.ellipse!;
-        maxError=Math.max(maxError,Math.abs(e.v-(1-t)),Math.abs(p.focus-(1-t)),Math.abs(e.area-Math.sin(Math.PI*t)),
+        const expectedFocus=Math.sin(Math.PI*(1-t)/2)**2;
+        maxError=Math.max(maxError,Math.abs(e.v-(1-t)),Math.abs(p.focus-expectedFocus),Math.abs(e.area-Math.sin(Math.PI*t)),
           Math.abs(e.ax-ref.ax),Math.abs(e.ay-ref.ay));
         if(i && i<2000) minArea=Math.min(minArea,e.area);
       }
@@ -180,10 +181,11 @@ describe("A Fourier representation in normalized time",()=>{
       expect(c.peaks.length).toBeGreaterThan(0);
       expect(Math.abs(c.peaks[0].h-expected)).toBeLessThan(.02);
     }
-    // Standalone rising AUM forms a smooth arch peaking near 50%
+    // Standalone rising AUM (h(t) = (1-cos(πt))/2, area = sin(πt)) produces a flat white spectrum across all chakras
     const aum=perform({...base,source:"text",text:"ॐ",axis:{vertical:0,horizontal:1}});
     const aumSpec=carrierFourier(t=>{const p=aum.pose(t);return {focus:p.focus,area:p.ellipse!.area};});
-    expect(Math.abs(aumSpec.peaks[0].h-.5)).toBeLessThan(.06);
+    const interior=aumSpec.power.slice(26,230);
+    expect(Math.min(...interior)/Math.max(...interior)).toBeGreaterThan(.85);
     expect(aumSpec.bandEnergy).toBeGreaterThan(.5);
     // Multi-syllable mantras surface distinct primary height peaks across the body axis
     for (const mantra of ["Om Namah Shivaya","Om Mani Padme Hum"]) {

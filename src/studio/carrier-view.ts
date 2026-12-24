@@ -16,13 +16,7 @@ export function carrierOf(score:Performance) {
   if (!spec) {
     spec=carrierFourier(t=>{
       const p=score.pose(t);
-      if (p.ellipse) {
-        const e=p.ellipse;
-        const r2=e.ax*e.ax+e.ay*e.ay;
-        const pole=Math.pow(Math.max(0,Math.sin(Math.PI*e.v)),.75);
-        return {focus:p.focus,area:r2*pole};
-      }
-      return {focus:p.focus,area:p.E*p.E};
+      return {focus:p.focus,area:p.ellipse ? p.ellipse.area : p.E*p.E};
     });
     cache.set(score,spec);
   }

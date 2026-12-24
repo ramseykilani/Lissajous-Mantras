@@ -1,7 +1,8 @@
 /** A continuous path in the first quadrant of the (width, height) plane.
  * Neither sound names, body regions, nor a pitch table enter this module. */
 export type SweepPoint={t:number;v:number;r?:number};
-export const margin=.025;
+/** Angle inset corresponding to 2.5% horizontal energy share r_x² = sin²(π(1−s)/2). */
+export const margin=(2*Math.asin(Math.sqrt(.025)))/Math.PI;
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 const halfSine=(u:number)=>.5-.5*Math.cos(Math.PI*u);
 

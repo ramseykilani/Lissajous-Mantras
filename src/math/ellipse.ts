@@ -28,6 +28,7 @@ export function moveLimit(axis:BodyAxis,end:keyof BodyAxis,value:number):BodyAxi
   const limit=end==="vertical" ? Math.min(y,axis.horizontal-minimumSpan) : Math.max(y,axis.vertical+minimumSpan);
   return {...axis,[end]:Number(limit.toFixed(12))};
 }
+export const heightLimit = .025;
 export const audibleLimit = margin;
 export const isAxis = (a:BodyAxis) => !!a && [a.vertical,a.horizontal].every(n=>Number.isFinite(n)&&n>=0&&n<=1)
   && Math.abs(a.vertical-a.horizontal)>=minimumSpan-1e-10;
@@ -54,7 +55,7 @@ export function orthogonalHeight(gesture:Gesture) {
   const prana = unit(gesture.prana ?? 0);
 
   // 1. Anunāsika (cranial/nasal chamber): ṅ (88%) → m/ṃ (97.5%)
-  if (nasal >= 0.5) return Math.max(audibleLimit, Math.min(1 - audibleLimit, 0.88 + 0.095 * s));
+  if (nasal >= 0.5) return Math.max(heightLimit, Math.min(1 - heightLimit, 0.88 + 0.095 * s));
 
   // 2. Oral cavity acoustic resonance from sthāna s:
   //    Peaks at hard palate tālu (s = 0.25 → 0.85), drops to deep throat kaṇṭha (s = 0 → 0),
@@ -75,18 +76,29 @@ export function orthogonalHeight(gesture:Gesture) {
 
   // 4. Lip rounding lowers resonance by ⅛ per unit R (u = 50%, [ɯᵝ] = 56.25%, [ɯ] = 62.5%)
   const h = cavity * closureScale + breathLift - (roundingWeight / 2) * R;
-  return Math.max(audibleLimit, Math.min(1 - audibleLimit, h));
+  return Math.max(heightLimit, Math.min(1 - heightLimit, h));
 }
 export function verticality(gesture:Gesture) {
-  return Number((1 - orthogonalHeight(gesture)).toFixed(6));
+  const h = orthogonalHeight(gesture);
+  if (h <= heightLimit) return 1 - margin;
+  if (h >= 1 - heightLimit) return margin;
+  return (2 * Math.acos(Math.sqrt(h))) / Math.PI;
 }
 
+/** Body height follows the Lissajous oscillator's horizontal energy share
+ * r_x² = cos²(πs/2) = (1 + cos(πs))/2 (so vertical energy share is sin²(πs/2)).
+ * For standalone AUM (s(t) = 1 − t), h(t) = (1 − cos(πt))/2 is a quarter-wavelength
+ * shifted half-sine whose derivative dh/dt = (π/2) sin(πt) cancels area = sin(πt),
+ * yielding a flat white stationary-phase Fourier spectrum across all chakras. */
 export function bodyAt(v:number, axis:BodyAxis) {
-  return axis.horizontal+(axis.vertical-axis.horizontal)*unit(v);
+  const s = unit(v);
+  const vy = s === .5 ? .5 : Math.sin(Math.PI * s / 2) ** 2;
+  return axis.horizontal + (axis.vertical - axis.horizontal) * vy;
 }
 export function verticalityAt(height:number, axis:BodyAxis) {
   if (!isAxis(axis)) throw new RangeError("Choose two distinct body positions");
-  return unit((height-axis.horizontal)/(axis.vertical-axis.horizontal));
+  const vy = unit((height - axis.horizontal) / (axis.vertical - axis.horizontal));
+  return vy === .5 ? .5 : (2 * Math.asin(Math.sqrt(vy))) / Math.PI;
 }
 
 export function shapeName(v:number) {

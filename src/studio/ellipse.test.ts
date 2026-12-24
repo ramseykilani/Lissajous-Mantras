@@ -23,9 +23,9 @@ describe("A–U–M as one continuous sweep",()=>{
     const score=shape();
     const [start,a,u,m,end]=score.parsed.timed.map(p=>score.pose(p.t));
     expect([start.ellipse!.area,start.E,start.wave]).toEqual([0,0,0]);
-    expect(a.ay/a.ax).toBeGreaterThan(20);
+    expect(a.ay/a.ax).toBeGreaterThan(6);
     expect(u.ax).toBe(u.ay);
-    expect(m.ax/m.ay).toBeGreaterThan(20);
+    expect(m.ax/m.ay).toBeGreaterThan(6);
     expect([end.ellipse!.area,end.E,Math.abs(end.wave)]).toEqual([0,0,0]);
     for (const f of [a,u,m]) {
       expect(f.E).toBeGreaterThan(0);
@@ -52,7 +52,8 @@ describe("A–U–M as one continuous sweep",()=>{
     expect(backward).toBeLessThan(1e-12);
     expect(score.pose(.000001).E).toBeGreaterThan(0);
     expect(score.pose(.999999).E).toBeGreaterThan(0);
-    expect(score.parsed.timed.map(p=>Number(p.t.toFixed(6)))).toEqual([0,.025,.5,.975,1]);
+    const edge=Number(((2*Math.asin(Math.sqrt(.025)))/Math.PI).toFixed(6));
+    expect(score.parsed.timed.map(p=>Number(p.t.toFixed(6)))).toEqual([0,edge,.5,Number((1-edge).toFixed(6)),1]);
     expect(score.heat.reduce((a,b)=>a+b)).toBeCloseTo(1,12);
   });
   it("makes the underlying guide silent when the aperture is zero, including its room tail",()=>{
@@ -100,7 +101,7 @@ describe("Geometry as a testable body hypothesis",()=>{
     const score=shape(SOUNDS.map(p=>spell([p.id])).join(" "));
     for(const point of score.parsed.timed.slice(1,-1)) {
       const f=score.pose(point.t),raw=getTarget(point.id);
-      expect(f.focus).toBeCloseTo(verticality(raw),12);
+      expect(f.focus).toBeCloseTo(bodyAt(verticality(raw),descending),12);
       const radius=raw.p>=.99 || raw.nasal>=.5 ? 1 : Math.max(.35,Math.min(1,.35+.55*raw.p+.10*raw.ghosa));
       const model=ellipseAt(verticality(raw),radius);
       expect(f.ellipse!.v).toBeCloseTo(model.v,11);
@@ -112,7 +113,7 @@ describe("Geometry as a testable body hypothesis",()=>{
     const ending=(word:string)=>{const s=shape(word);return s.pose(s.parsed.timed.at(-2)!.t).ellipse!.v;};
     expect(ending("aim")).toBeCloseTo(ending("ॐ"),12);
     // Pure orthogonal Sanskrit ordering across vowels, semivowels (oṣṭha→tālu→breath), and stop voicing/aspiration
-    const h=(id:string)=>Number((1-verticality(getTarget(id))).toFixed(4));
+    const h=(id:string)=>Number(bodyAt(verticality(getTarget(id)),up).toFixed(4));
     expect([h("a"),h("o"),h("u"),h("e"),h("i"),h("ma")]).toEqual([.025,.25,.5,.7001,.85,.975]);
     expect(h("va")).toBeLessThan(h("la"));
     expect(h("la")).toBeLessThan(h("ra"));
@@ -129,15 +130,16 @@ describe("Geometry as a testable body hypothesis",()=>{
       const a=base.pose(i/80), b=other.pose(i/80);
       expect(a.ellipse).toEqual(b.ellipse);
       expect(a.pitch).toBe(b.pitch);
-      expect(verticalityAt(b.focus,axis)).toBeCloseTo(a.focus,12);
-      expect(b.focus+bodyAt(a.focus,flipAxis(axis))).toBeCloseTo(.9,12);
+      expect(verticalityAt(b.focus,axis)).toBeCloseTo(a.ellipse!.v,12);
+      expect(b.focus+bodyAt(a.ellipse!.v,flipAxis(axis))).toBeCloseTo(.9,12);
     }
     expect(isAxis({vertical:.5,horizontal:.5})).toBe(false);
   });
   it("reconstructs A–U–M on either axis while reporting equal fits and unattainable targets",()=>{
+    const edge=Number(((2*Math.asin(Math.sqrt(.025)))/Math.PI).toFixed(5));
     for(const axis of [up,descending,{vertical:.41,horizontal:.89}]) {
       const stops=remix(shape("ॐ",axis));
-      expect(stops.map(s=>Number(s.at.toFixed(5)))).toEqual([.025,.5,.975]);
+      expect(stops.map(s=>Number(s.at.toFixed(5)))).toEqual([edge,.5,Number((1-edge).toFixed(5))]);
       const result=fitAxisSeed(stops,axis);
       expect(result.winner.word).toBe("ॐ");
       expect(result.winner.gap).toBeLessThan(1e-12);
@@ -218,8 +220,8 @@ describe("Reports stay separate from predictions",()=>{
     run.points[1].felt=.93;
     expect(suggestedAxis(run)).toEqual(proposal);
     expect(bodyAt(.5,proposal)).toBeCloseTo(.47,12);
-    expect(bodyAt(.975,proposal)).toBeCloseTo(.23,12);
-    expect(bodyAt(.025,proposal)).toBeCloseTo(.71,12);
+    expect(bodyAt(run.points[0].v,proposal)).toBeCloseTo(.23,12);
+    expect(bodyAt(run.points[2].v,proposal)).toBeCloseTo(.71,12);
     expect(readRun(run)).toEqual(run);
     const book={...blank(),runs:[run]};
     expect(merge(book,book).runs).toHaveLength(1);

@@ -29,7 +29,8 @@ describe("The drawn axis and the body hypothesis",()=>{
     let worst=0;
     for(let j=0;j<=1024;j++){
       const t=j/1024,f=shape.pose(t),s=f.ellipse!.v;
-      worst=Math.max(worst,Math.abs(s-(1-t)),Math.abs(f.focus-(.16+.76*t)),
+      const h=.5-.5*Math.cos(Math.PI*t);
+      worst=Math.max(worst,Math.abs(s-(1-t)),Math.abs(f.focus-(.16+.76*h)),
         Math.abs(f.focus-body.pose(t).focus),Math.abs(s-reverse.pose(t).ellipse!.v),
         Math.abs(f.focus+reverse.pose(t).focus-1.08));
     }
@@ -91,7 +92,7 @@ describe("The drawn axis and the body hypothesis",()=>{
     const take=capture(old,perform(old),"Earlier version",1);
     const copy=readNotebook(JSON.stringify({...blank(),pieces:[take]})).pieces[0];
     expect(mapFor(copy.scene)).toBe("sevenths");
-    expect(replay(copy).pose(.25).focus).toBeCloseTo(.75);
+    expect(replay(copy).pose(.25).focus).toBeCloseTo(bodyAt(.75,descending),12);
   });
 });
 
@@ -118,8 +119,8 @@ describe("O and M as observations of a specified two-mode field",()=>{
     const z=(t:number)=>encode(shape.pose(t).ellipse!);
     const [o,m]=omMarks(shape).map(({t})=>({t,z:z(t)}));
     const fit=fitTurningPair(o,m);
-    expect(o.t).toBeCloseTo(.25,12);
-    expect(m.t).toBeCloseTo(.975,12);
+    expect(o.t).toBeCloseTo(1/3,12);
+    expect(m.t).toBeCloseTo(1-verticality(getTarget("ma")),12);
     expect(fit.fixed.re).toBeCloseTo(.5,12);
     expect(fit.turning.re).toBeCloseTo(-.5,12);
     expect(Math.abs(fit.fixed.im)+Math.abs(fit.turning.im)).toBeLessThan(1e-12);
@@ -151,7 +152,8 @@ describe("Mu as a partial reversal",()=>{
     for(const axis of [chantingAxis,flipAxis(chantingAxis),descending]) {
       const comp=muPaths({...design,axis});
       expect(comp.mu.parsed.label).toBe(preset);
-      expect(comp.fraction).toBeCloseTo((.4375-.025)/.95,12);
+      const aV=verticality(getTarget("a")), mV=verticality(getTarget("ma")), uV=verticality({...getTarget("u"),rounding:.5});
+      expect(comp.fraction).toBeCloseTo((uV-mV)/(aV-mV),12);
       const reverse=perform({...design,text:"m u a",axis});
       let max=0;
       for(let i=0;i<=256;i++){
@@ -161,7 +163,7 @@ describe("Mu as a partial reversal",()=>{
         if(i===128) expect(Math.abs(whole.ellipse!.v-b.ellipse!.v)).toBeGreaterThan(.15);
       }
       expect(max).toBeLessThan(1e-12);
-      expect(comp.at(1,true)[1].focus).toBeCloseTo(bodyAt(.4375,axis),12);
+      expect(comp.at(1,true)[1].focus).toBeCloseTo(bodyAt(verticality({...getTarget("u"),rounding:.5}),axis),12);
       expect(comp.at(1,false).every(p=>!p.ellipse!.area)).toBe(true);
     }
   });

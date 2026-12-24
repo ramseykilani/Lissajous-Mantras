@@ -42,8 +42,9 @@ export function suggestedAxis(run:ObservationRun):BodyAxis|undefined {
   if(!isAum(run)) return;
   const [a,,m]=run.points;
   if(typeof a.felt!=="number" || typeof m.felt!=="number") return;
-  const slope=(a.felt-m.felt)/(a.v-m.v);
-  const intercept=m.felt-slope*m.v;
+  const va=Math.sin(Math.PI*a.v/2)**2, vm=Math.sin(Math.PI*m.v/2)**2;
+  const slope=(a.felt-m.felt)/(va-vm);
+  const intercept=m.felt-slope*vm;
   const proposal={vertical:unit(intercept+slope),horizontal:unit(intercept)};
   return isAxis(proposal) && proposal.vertical<proposal.horizontal ? proposal : undefined;
 }

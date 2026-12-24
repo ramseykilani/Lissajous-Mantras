@@ -270,7 +270,8 @@ export function help(app:Studio) {
     <p><strong>Area</strong> shows this instant, <strong>Frequency</strong> shows the filled oval alongside its live rotating complex phase and harmonic frequencies, <strong>Trail</strong> layers the whole pass and <strong>3D</strong> lays it out in time. The 0–1 position s controls the shape. Voice pitch in Hz is optional.</p>
     <p>AUM and OM mark the same movement with three or two letters. Choose None to take away the labels. Om, Ohm, Aum, Oṃ, ओम् and ओं all open ॐ. You can also type everyday spellings such as <em>so ham</em>, <em>om shanti</em>, <em>shreem</em> or chakra bījas (<em>lam, vam, ram, yam, ham</em>).</p>
     <p>Rising AUM is our working anchor. Range lets you try a shorter span. Compare maps places seven chakras, three Daoist dantian and four Hevajra wheels on the same drawing.</p>
-    <p>Fourier shows how frequencies, amplitudes and phases reconstruct the movement. For AUM, try O and M only to recover both components from two moments on their sum. Turning off phase shows what gets lost.</p>
+    <p><strong>Spectrum</strong> beside the body shows the whole pass. Width is relative power at each height. The line follows the marker on the back. Select the curve to explore the carrier FFT.</p>
+    <p><strong>Fourier</strong> under Details shows how frequencies, amplitudes and phases reconstruct the movement. For AUM, try O and M only to recover both components from two moments on their sum. Turning off phase shows what gets lost.</p>
     <button id="help-spectrum">See the rule and change the range</button>
     <h3>Body → Mantra</h3>
     <p>Place points in order along the body. Studio suggests chantable vowels, syllables and sustained hums that minimize the height gap. Feeling helps decide ties, intensity weights the fit, and you can pin any sound to hold it in place.</p>` : `

@@ -18,6 +18,7 @@ import { Studio } from "./studio";
 import { icons } from "./ui";
 import { inkReady } from "./ink";
 import { lightPanel } from "./light-panel";
+import { carrierPanel } from "./carrier-panel";
 
 icons();
 // A path back to the host site without changing the offline and root builds.
@@ -58,6 +59,7 @@ void inkReady.then(()=>app.plotUpdate());
 const view=new URL(location.href).searchParams.get("view");
 if (app.design.spectrum && view==="spectrum") spectrumPanel(app);
 if (app.design.axis && view==="light") lightPanel(app,.5);
+if (app.design.axis && view==="carrier") carrierPanel(app);
 if (app.design.axis && view==="hypothesis") hypothesis(app);
 if (app.design.axis && view==="fourier") fourierPanel(app);
 if (app.design.axis && view==="maps") compareMaps(app);

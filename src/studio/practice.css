@@ -30,12 +30,12 @@ body.shape-mode #panel.session {
   #session-progress-bar div {background:var(--red)}
   .ritual {flex:1 0 220px;position:relative;display:grid;grid-template-columns:minmax(0,1fr)}
   #round-scene {
-    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto;
-    position:absolute;inset:0 0 var(--cue-space);width:var(--pair);margin:auto;
+    display:grid;grid-template-columns:var(--studio-columns);grid-template-rows:minmax(0,1fr) auto;
+    position:absolute;inset:0 0 var(--cue-space);width:min(100%,calc(var(--pair) + 188px));margin:auto;
   }
   #ritual-figure {position:static;width:100%;height:100%;min-height:0;min-width:0}
-  #round-area,#round-height {
-    text-align:center;font:430 clamp(17px,2.5svh,27px)/1.5 var(--serif);
+  #round-area,#round-height,#round-spectrum {
+    text-align:center;font:430 clamp(17px,min(2.5svh,2.2vw),27px)/1.5 var(--serif);
     color:var(--wash-text);font-variant-numeric:tabular-nums;
   }
   #round-track {width:min(100% - 70px,620px);margin:4px auto 8px;flex:none}
@@ -77,10 +77,12 @@ body.shape-mode #panel.session {
 @media(max-width:740px) and (min-height:501px) {
   body.shape-mode #panel.session {
     #round-scene {
-      grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.84fr) auto minmax(0,1fr) auto;
+      grid-template-columns:var(--portrait-columns);grid-template-rows:minmax(0,.84fr) auto minmax(0,1fr) auto;
       width:min(100%,480px);
     }
-    #round-spine {grid-row:3}
+    #ritual-figure,#round-area {grid-column:1/-1}
+    #round-spine,#round-carrier {grid-row:3}
+    #round-area {grid-row:2}
     #round-area {display:flex;gap:14px;align-items:center;justify-content:center}
     #round-light {position:static;transform:none;font-size:13px;padding:0}
     #round-track {width:min(100% - 60px,420px)}
@@ -108,7 +110,7 @@ body.shape-mode #panel.session {
     #panel-body {--cue-space:51px;gap:6px}
     .ritual[data-phase=sound] .cue {flex-wrap:nowrap}
     .ritual[data-phase=sound] #cue-sound {font-size:23px;flex-basis:auto;margin:0 6px 0 0}
-    #round-area,#round-height {font-size:15px}
+    #round-area,#round-height,#round-spectrum {font-size:15px}
     #round-track {width:min(72%,440px)}
   }
 }

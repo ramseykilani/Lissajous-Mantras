@@ -6,7 +6,7 @@ This is a creative instrument. Its coordinates and sound families are design cho
 
 ## Find your way around Studio
 
-Studio opens with Aum. The ink, body marker, pronunciation cue and plot move together. On a phone the drawing sits below the oval. Select the mantra title to edit the text, choose another reading or switch to **Body → Mantra**. Select a letter on the plot to pause there. Drag on the plot or use the playback slider to move through the phrase.
+Studio opens with Aum. The ink, body marker, line on the spectrum, pronunciation cue and timeline move together. On a phone the drawing and spectrum sit side by side below the oval. Select the mantra title to edit the text, choose another reading or switch to **Body → Mantra**. Select a letter on the plot to pause there. Drag on the plot or use the playback slider to move through the phrase.
 
 Try **U**. The ink is a circle at 100% of its maximum area. The point is halfway up the body, near Heart. The rising plot shows height `0.5`. The green circle reads **587 THz · 511 nm**. A quarter and three quarters of the way through, the area is about 71% in both places. One oval is tall and the other is wide. The predicted heights are 25% and 75% on the default rise. The warm and cool ovals have the same paper grain.
 
@@ -23,6 +23,14 @@ The sliders beside Play open **Letters**, **Theme**, **Color by height**, **Land
 Use the moon or sun beside **Library** to switch themes without interrupting the pass. During practice the same button moves to the top left. Open the sliders beside Play and choose **Theme → System** to follow the device again. System is the default. Studio remembers an explicit choice in this browser when local storage is available. You can turn **Landscape** off in either theme.
 
 The night portrait shares the day drawing’s coordinates. At U, both show the same green circle and the same point halfway up the back. Try the switch with **Details → Frequency** open. The diagram changes ink while the oval keeps its color. PNG and GIF exports use the selected paper without the scenery. A saved mantra opens in the reader’s own theme.
+
+### Body spectrum
+
+Select **Spectrum** or the painted curve beside the figure to [inspect the carrier FFT](https://www.ramseykilani.ca/mantras/?view=carrier). Read it from root to crown. The width shows the relative power at that height over a whole pass. The hairline follows the dot on the back. Aum gives a broad crest near the middle. Try a longer mantra to see narrower peaks.
+
+Drag up and down or focus the curve and use the arrow keys to sample all 257 heights. **Strongest peak** finds the maximum and **Current height** returns to the sample nearest the paused marker. **Peak heights** lists distinct local maxima, even when several share a landmark name. A reading of 50% power means half the maximum in this pass. The [carrier calculation](HYPOTHESIS.md#stationary-phase-carrier-wave-fourier-primary-chakras-on-the-main-screen) is a prediction independent of vocal pitch.
+
+The inspector leaves the playhead alone. Close it to resume a running pass. **Details → Fourier** still reconstructs the shape over time. Practice uses the same spectrum and height marker without opening a second set of controls.
 
 ### Visible light
 

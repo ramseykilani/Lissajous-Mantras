@@ -16,6 +16,8 @@
   import { figure } from "../src/studio/figure.ts";
   import { day, night } from "../src/studio/palette.ts";
   import { lightPanel } from "../src/studio/light-panel.ts";
+  import { carrierPanel } from "../src/studio/carrier-panel.ts";
+  import { carrierOf, CarrierView } from "../src/studio/carrier-view.ts";
   import { lightAt, lightLabel, showLight } from "../src/studio/light.ts";
   import { inkReady } from "../src/studio/ink.ts";
   import { paintArea } from "../src/render/ellipse.ts";
@@ -260,6 +262,69 @@
       slider.dispatchEvent(new Event("input"));
       check(reading()==="0.501 587.0 THz 510.7 nm","The ruler samples between named places at a thousandth of the range");
     } finally {host.remove();}
+    // Use different aspect ratios for the art and spectrum to exercise the
+    // real SVG letterboxing. The carrier is static even while its line moves.
+    const fixture=document.createElement("div");
+    fixture.style.cssText="position:absolute;visibility:hidden;top:0;left:0;display:flex;height:250px";
+    fixture.innerHTML='<div style="width:210px;position:relative"></div><div style="width:95px"><canvas style="width:100%;height:100%"></canvas></div>';
+    document.body.append(fixture);
+    const art=fixture.firstElementChild,plot=fixture.lastElementChild;
+    const profileSpine=new Spine(art,false);
+    const profile=new CarrierView(plot,profileSpine);
+    try {
+      profileSpine.update(rise,0,7,"chakras");
+      for(const svg of art.querySelectorAll("svg")) svg.style.cssText="position:absolute;width:100%;height:100%";
+      profile.update(rise,"chakras");
+      const image=plot.querySelector("canvas"),line=plot.querySelector("i");
+      const original=image.toDataURL();
+      const cursor=art.querySelector("[data-cursor]");
+      check([.025,.2,.5,.8,.975].every(t=>{
+        const f=rise.pose(t);
+        profileSpine.draw(f);
+        profile.draw(f,false);
+        const screenY=plot.getBoundingClientRect().top+new DOMMatrix(line.style.transform).f;
+        return !line.hidden && Math.abs(cursor.getScreenCTM().f-screenY)<.01;
+      }),"Carrier line and spine use exactly the same height on a letterboxed drawing");
+      check(image.getContext("2d").getImageData(0,0,image.width,image.height).data.some(v=>v) &&
+        original===image.toDataURL(),"The whole-pass carrier power stays painted while the cursor moves");
+      check([[0,false],[1,false],[.5,true]].every(([t,rest])=>{
+        profile.draw(rise.pose(t),rest);
+        return line.hidden;
+      }),"Only the live spectrum line clears at silent limits and rest");
+      const data=carrierOf(rise);
+      profile.update(rise,"dantian",true);
+      check(carrierOf(rise)===data && data.power.length===257 && image.toDataURL()!==original,
+        "Switching guides and wash reuses all carrier bins");
+    } finally {profile.dispose();fixture.remove();}
+
+    document.body.append(host);
+    let release;
+    try {
+      const studio={score:rise,view:{},centers:"chakras",player:{moment:()=>({t:.5,segment:"sound"})},
+        show:(_,html,kind,close)=>{host.innerHTML=html;release=close;}};
+      carrierPanel(studio);
+      const slider=host.querySelector("#carrier-bin");
+      const value=k=>host.querySelector("#carrier-"+k).textContent;
+      check(slider.value==="128" && value("height")==="50%","Spectrum opens at the paused height sample");
+      host.querySelector("#carrier-peak").click();
+      check(value("power")==="100%" && Number(slider.value)===Math.round(256*carrierOf(rise).peaks[0].h),
+        "Strongest peak selects the actual carrier maximum, independently of guide names");
+      const peaks=[...host.querySelectorAll("#carrier-peaks button")];
+      check(peaks.length>1 && peaks.every(row=>{
+        row.click();
+        return row.getAttribute("aria-pressed")==="true" && value("height")===row.children[1].textContent &&
+          value("power")===row.children[2].textContent;
+      }),"Different peaks near the same landmark stay individually selectable");
+      slider.value="0";
+      slider.dispatchEvent(new Event("input"));
+      const base=value("height");
+      slider.value="256";
+      slider.dispatchEvent(new Event("input"));
+      const crown=value("height");
+      host.querySelector("#carrier-now").click();
+      check(base==="0%" && crown==="100%" && value("height")==="50%" && studio.player.moment().t===.5,
+        "Inspecting the limits leaves the playhead and current height intact");
+    } finally {release?.();host.remove();}
     const rail=document.createElement("div");
     const timed=document.createElement("div");
     let hit;

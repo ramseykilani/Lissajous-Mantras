@@ -5,6 +5,7 @@ import { echoSample, summarizeEcho, type EchoSample } from "./echo";
 import { audioFile, filename } from "./exports";
 import { describeSound, passageLabel, sweepTrack } from "./strip";
 import { Spine } from "./body";
+import { CarrierView } from "./carrier-view";
 import { showLight } from "./light";
 import { landmarks, omCue } from "./readings";
 import { shapeName } from "../math/ellipse";
@@ -95,6 +96,7 @@ function session(app:Studio,settings:Session) {
   const theme=sounds ? button("theme-toggle") : null;
   const drawing='<canvas id="ritual-figure" aria-label="Guided figure"></canvas>';
   let track:ReturnType<typeof sweepTrack>|undefined;
+  let carrier:CarrierView|undefined;
   let raf=0,active=true,started=false,done=false;
   const resize=new ResizeObserver(()=>{if (active) {field=surface(canvas);draw();}});
   const visibility=()=>{
@@ -115,8 +117,10 @@ function session(app:Studio,settings:Session) {
       ${sounds ? `<div id="round-scene">
         ${drawing}
         <div id="round-spine" class="portrait"></div>
+        <div id="round-carrier" class="carrier-plot" aria-hidden="true"><canvas></canvas></div>
         <div id="round-area"><span id="round-size"></span><span class="light-reading" id="round-light"></span></div>
         <div id="round-height"></div>
+        <div id="round-spectrum" role="img">Spectrum</div>
       </div>` : drawing}
       <div class="cue">
         <small id="cue-label"></small>
@@ -146,6 +150,7 @@ function session(app:Studio,settings:Session) {
     document.removeEventListener("visibilitychange",visibility);
     cancelAnimationFrame(raf);
     resize.disconnect();
+    carrier?.dispose();
     track?.dispose();
     mic.stop();
     player.dispose();
@@ -158,6 +163,8 @@ function session(app:Studio,settings:Session) {
   const spine=sounds ? new Spine(el("round-spine"),false) : undefined;
   if(spine) {
     spine.update(score,app.selected,app.view.level,app.centers,app.view.fixedInk);
+    carrier=new CarrierView(el("round-carrier"),spine,el("round-spectrum"));
+    carrier.update(score,app.centers,!!app.view.fixedInk);
     track=sweepTrack(el("round-track"));
     track.update(score,app.omLabels,app.heightPlot,app.view.fixedInk);
   }
@@ -228,6 +235,7 @@ function session(app:Studio,settings:Session) {
     const m=player.moment();
     if(ritual.dataset.phase!==m.segment) ritual.dataset.phase=m.segment;
     const f=score.pose(m.t);
+    carrier?.draw(f,m.segment!=="sound");
     if(m.segment==="rest") field.ctx.clearRect(0,0,field.w,field.h);
     else figure(field,score,f,app.view);
     if (m.segment==="sound" && f.ellipse) {

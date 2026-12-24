@@ -15,16 +15,15 @@ import { workspace } from "./workspace";
 import { appearance } from "./appearance";
 import { showLight } from "./light";
 import { CarrierView } from "./carrier-view";
+import { carrierPanel } from "./carrier-panel";
 import type { Studio } from "./studio";
 
 export function stage(app:Studio) {
   const canvas=el<HTMLCanvasElement>("figure");
   const chart=new Chart(el<HTMLCanvasElement>("chart"));
   const spine=new Spine(el("spine"));
-  const carrierCanvas=document.getElementById("carrier-canvas") as HTMLCanvasElement|null;
-  const carrierCaption=document.getElementById("carrier-caption");
-  const carrier=carrierCanvas && carrierCaption ? new CarrierView(carrierCanvas,carrierCaption) : undefined;
-  if (carrierCaption) carrierCaption.onclick=()=>button("fourier").click();
+  const carrier=new CarrierView(el("carrier"),spine,button("carrier-caption"));
+  button("carrier-caption").onclick=()=>carrierPanel(app);
   const {player,view}=app;
   const lenses=Array.from(el("lenses").querySelectorAll("button"));
   const levels=Array.from(el("resolution").querySelectorAll("button"));
@@ -85,7 +84,7 @@ export function stage(app:Studio) {
     if (app.graphs) chart.draw(f);
     strip.paint(f);
     spine.draw(f);
-    carrier?.draw(f,resting);
+    carrier.draw(f,resting);
     const silent=resting || (f.ellipse && !f.ellipse.area);
     if(f.ellipse) {
       showLight(instrument,reading,silent ? undefined : f.focus,view.fixedInk);
@@ -378,7 +377,7 @@ export function stage(app:Studio) {
     activeIndex=-1;
     chart.update(score,body||app.solo ? app.selected : -1,activeGraph,app.hideLetters ? false : pair ? "om" : true);
     spine.update(score,app.selected,level,axis ? app.centers : undefined,view.fixedInk);
-    carrier?.update(score,app.centers,!!view.fixedInk);
+    carrier.update(score,app.centers,!!view.fixedInk);
     pages.sync();
   }
   return refresh;

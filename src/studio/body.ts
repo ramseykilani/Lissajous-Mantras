@@ -158,7 +158,17 @@ function targetLabels(steps:Performance["steps"],selected:number,map:CenterMap) 
 }
 
 export class Spine {
-  private svg: SVGSVGElement;
+  readonly svg: SVGSVGElement;
+
+  // This incorporates the actual SVG letterboxing, including the narrower
+  // editor layout. A sibling plot can share the two endpoints without
+  // guessing where the drawing sits in its grid cell.
+  screenAxis() {
+    const transform=this.svg.getScreenCTM();
+    if (!transform) return;
+    return {crown:transform.f+top*transform.d,root:transform.f+floor*transform.d};
+  }
+
   private portrait?:SVGSVGElement;
   private cursor!:SVGGElement;
   private markers:Element[]=[];

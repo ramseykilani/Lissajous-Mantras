@@ -76,6 +76,8 @@ In the local build, Studio shows the moving ink, predicted height on the seated 
 
 The AUM plot rises with the point on the back. The wash follows the exact height from deep red to violet. Select the THz reading to [explore visible light](STUDIO.md#visible-light) and sample each landmark. Changing the guide preserves the colors. Turn off **Color by height** for the original vermilion.
 
+The [body spectrum](https://www.ramseykilani.ca/mantras/?view=carrier) stays beside the seated figure in Studio and Practice. Its width shows relative carrier power for a whole pass. The moving line follows the body marker. Select **Spectrum** in Studio to [inspect the peaks](STUDIO.md#body-spectrum) without moving the playhead.
+
 **Mantra → Body** opens with Aum. Drag along the sweep to inspect any moment. Select a marker to pause deliberately or use the arrow keys to inspect its neighbors. **Om & Amen → Compare side by side** opens a separate word comparison. [Aiṃ versus Aim](SOUNDS.md) shows which mappings distinguish the two nasal endings. **Edit as a body path** turns the phrase into a variation and keeps your original text.
 
 [Oṃ maṇi padme hūṃ](https://www.ramseykilani.ca/mantras/?view=mani) opens on rounded O. Choose **Sanskrit** or **Tibetan**, then select **Compare all six syllables** to inspect a vowel. [The pronunciation notes](HYPOTHESIS.md#the-six-syllable-test) distinguish the readings from their predicted positions. A one-second rest follows the whole phrase by default. Change **Between phrases** in Sound settings.

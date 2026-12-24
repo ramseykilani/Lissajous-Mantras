@@ -1,7 +1,7 @@
 import { articulationPath, audibleLimit, verticality } from "../math/ellipse.js";
 import { parseMantra } from "./parse.js";
 import type { ParsedMantra } from "./types.js";
-import { parallels } from "./recitations.js";
+import { parallels, studioCatalogue } from "./recitations.js";
 
 // Display and analysis resolve the same native label in Classic and Studio.
 const languages:Record<string,string>={"Modern Hebrew":"he",Arabic:"ar",English:"en",Japanese:"ja"};
@@ -16,11 +16,19 @@ export type Reading = typeof comparisons[number];
 export function reading(id: string) {
   return comparisons.find(item => item.id === id);
 }
+export const studioComparisons=comparisons.filter(word=>studioCatalogue.some(r=>r.id===word.id))
+  .map(word=>word.id==="aum" ? {...word,name:"Om"} : word);
+
+// Older links used separate IDs for the two written endings.
+export function studioReading(id:string) {
+  const key=id==="om" || id==="om-nasal" ? "aum" : id;
+  return studioComparisons.find(item=>item.id===key);
+}
 export type Pair = [Reading, Reading];
-export function readPair(value: string | null): Pair | undefined {
+export function readPair(value: string | null, lookup=reading): Pair | undefined {
   const keys = value?.split(",");
   if (keys?.length !== 2) return;
-  const a = reading(keys[0]), b = reading(keys[1]);
+  const a = lookup(keys[0]), b = lookup(keys[1]);
   if (a && b) return [a, b];
 }
 

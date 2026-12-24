@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { bodyAt, fullAxis, lipAdjustment, trajectoryVisits, verticality } from "../math/ellipse";
-import { comparisons } from "../phonetics/comparisons";
+import { studioComparisons as comparisons, readPair, studioReading } from "../phonetics/comparisons";
 import { lipPhones } from "../phonetics/notation";
 import { parseMantra } from "../phonetics/parse";
-import { catalogue, namedRecitation, profileFor, proxyText } from "../phonetics/recitations";
+import { studioCatalogue as catalogue, namedRecitation, profileFor, proxyText } from "../phonetics/recitations";
 import { getTarget } from "../phonetics/registry";
 import { sources } from "../phonetics/sources";
 import { axisSequences, axisSounds, axisSpelling, fitAxisSeed } from "./axis-fit";
@@ -31,21 +31,24 @@ const readings:Record<string,string>={
   elohim:"e lo ˈhim",bismillah:"bis mil ˈlaːh","sat-nam":"sət̪ naːm",gate:"ɡɐ t̪eː ɡɐ t̪eː",
   ehyeh:"eh ˈje",shanti:"ɕaːn̪ t̪i",mu:"mɯᵝ",maat:"mɑ ʔɑːt","wu-wei":"u˧˥ weɪ̯˧˥",
   "ein-sof":"en sof",abraxas:"a ˈvra ksas",
-  om:"oːm","om-nasal":"oːm",aim:"aɪ̯m",amen:"ɑː ˈmɛn","amen-he":"a ˈmen",
+  aim:"aɪ̯m",amen:"ɑː ˈmɛn","amen-he":"a ˈmen",
   amin:"ʔaː ˈmiːn","a-un":"a ɯᵝɴ",shalom:"ʃa ˈlom",salam:"sa ˈlaːm",
   "mu-rounded":"mu","mu-unrounded":"mɯ","amen-ay":"eɪ̯ ˈmɛn"
 };
 describe("Pronunciation across the entire catalogue",()=>{
   it("covers every displayed card, including repeated cards, and all alternate readings",()=>{
-    expect(cards.length).toBe(43);
-    expect(new Set(cards.map(([,label])=>label)).size).toBe(39);
+    expect(cards.length).toBe(41);
+    expect(new Set(cards.map(([,label])=>label)).size).toBe(37);
     expect(catalogue.map(r=>r.id).sort()).toEqual(Object.keys(readings).sort());
     expect(new Set(catalogue.map(r=>r.label)).size).toBe(catalogue.length);
     for(const [name,label] of cards) {
       expect(profileFor(label),name).toBeTruthy();
-      // Om is also the exercise title. Its literal comparison uses the native spelling.
-      expect(chant(name).parsed.label,name).toBe(name==="Om" ? "ॐ" : label);
+      expect(chant(name).parsed.label,name).toBe(label);
     }
+  });
+  it("opens legacy Om links with the single Studio entry",()=>{
+    expect(comparisons.filter(r=>r.name==="Om")).toHaveLength(1);
+    expect(readPair("om,om-nasal",studioReading)?.map(r=>r.model)).toEqual(["ॐ","ॐ"]);
   });
   it.each(catalogue)("maps $id through every syllable, correctly paced and reproducible",reading=>{
     const q=chant(reading.label);

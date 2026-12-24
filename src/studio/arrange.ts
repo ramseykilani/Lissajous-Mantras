@@ -8,7 +8,7 @@ import { profileFor, tibetanMani } from "../phonetics/recitations";
 import { maniSelector } from "./mani-panel";
 import { readingSelector } from "./pronunciation";
 import { soundShelf } from "../sound-pairs";
-import { readPair } from "../phonetics/comparisons";
+import { readPair, studioReading } from "../phonetics/comparisons";
 import { display, esc, fader, icon, seconds, select, toast } from "./ui";
 import type { Studio } from "./studio";
 
@@ -124,7 +124,7 @@ export function arrange(app:Studio) {
   const updateReading=maniSelector(app);
   const tabs = Array.from(el("preset-tabs").querySelectorAll("button"));
   const query=new URL(location.href).searchParams;
-  const pair=readPair(query.get("pair"));
+  const pair=readPair(query.get("pair"),app.design.axis ? studioReading : undefined);
   const use=(word:string)=>{
     if (app.solo) app.toggleSolo();
     app.edit(d=>{d.source="text";d.text=word;},true,0);
@@ -238,7 +238,7 @@ export function arrange(app:Studio) {
       text.rows=(d.text!==tibetanMani && d.text.length>16) || d.text.includes("\n") ? 2 : 1;
       const unknown=app.score.parsed.unknown;
       el("warning").textContent=unknown.length ? "Unrecognized symbols · "+unknown.join(" ")+(app.score.parsed.label==="ॐ" ? ". Showing A–U–M." : "") :
-        !text.value.trim() ? "Using the default ॐ." : d.axis && /^oh?m$/i.test(text.value.trim()) ? "OM and AUM label one sweep. Type /om/ for a sustained o then m." : "";
+        !text.value.trim() ? "Using the default ॐ." : "";
       return;
     }
     el("point-options-title").textContent=d.axis ? "Timing" : "Depth & timing";

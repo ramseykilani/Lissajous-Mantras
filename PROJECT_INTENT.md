@@ -89,7 +89,7 @@ The later 0–1 spectrum proposal asked whether one coordinate could relate soun
 
 > “That AUM is just a more detailed map to help people though but that OM is a more simple one that plots the trajectory essentially.”
 
-The original request for **one flat fill** was about preserving the area. A shaded bubble suggests lighting and curvature unrelated to felt area. The later visual clarification below allows pigment variation within that same two-dimensional boundary. The AUM, OM and unlettered views must agree frame by frame. The original Om comparison card still offers a deliberately different pronunciation with a sustained O.
+The original request for **one flat fill** was about preserving the area. A shaded bubble suggests lighting and curvature unrelated to felt area. The later visual clarification below allows pigment variation within that same two-dimensional boundary. The AUM, OM and unlettered views must agree frame by frame. The owner clarified that Studio has one **ॐ Om** entry. Standalone Om, Ohm, Aum, Oṃ, Oṁ, ओम्, ओं and ओँ all open that same full sweep. Preserve the opening vowel of longer recitations and explicit phonetic input such as [om].
 
 The owner asked whether the two Fourier components themselves could be O and M. Treat this as a question to test. In the current encoding the fixed and rotating terms both contribute throughout. O and M can instead identify two timed observations of the sum. They recover the whole curve if we already know the two frequencies and retain magnitude and phase. Record those assumptions so a later representation can challenge them.
 

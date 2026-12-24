@@ -97,7 +97,7 @@ describe("The drawn axis and the body hypothesis",()=>{
 
 describe("O and M as observations of a specified two-mode field",()=>{
   it("uses two labels on the same trajectory, distinct from phonetic /om/",()=>{
-    for(const text of ["Om","Ohm","AUM","ॐ","a u m"]) {
+    for(const text of ["Om","Ohm","AUM","ॐ","a u m","A-U-M","ओम्","ओं","ओँ","Oṃ","Oṁ","om\u0323","Auṃ"]) {
       const score=perform({...design,text});
       expect(canReadOm(score)).toBe(true);
       expect(landmarks(score,false).map(p=>p.iast)).toEqual(["a","u","m"]);
@@ -107,7 +107,7 @@ describe("O and M as observations of a specified two-mode field",()=>{
       expect(score.parsed.timed).toHaveLength(5);
       expect(score.heat).toEqual(shape.heat);
     }
-    for(const text of ["ओम्","/om/","oṃ","am","aum namaḥ śivāya","मू"]) {
+    for(const text of ["/om/","am","aum namaḥ śivāya","मू"]) {
       const score=perform({...design,text});
       expect(canReadOm(score)).toBe(false);
       expect(()=>omMarks(score)).toThrow();
@@ -137,7 +137,7 @@ describe("O and M as observations of a specified two-mode field",()=>{
     expect(()=>fitTurningPair({t:0,z:z(0)},{t:1,z:z(1)})).toThrow();
   });
   it("two samples cannot recover an arbitrary word",()=>{
-    const literalOm=perform({...design,text:"ओम्"});
+    const literalOm=perform({...design,text:"/om/"});
     const {samples}=analyzeField(t=>literalOm.pose(t).ellipse!);
     const z=(t:number)=>encode(literalOm.pose(t).ellipse!);
     const fit=fitTurningPair({t:.25,z:z(.25)},{t:.975,z:z(.975)});

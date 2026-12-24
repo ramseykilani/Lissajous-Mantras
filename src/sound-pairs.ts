@@ -3,7 +3,7 @@ import { heightPercent } from "./dom.js";
 import { Drone } from "./audio.js";
 import { trackFor, type Frame } from "./math/curve.js";
 import { focusName } from "./render/locations.js";
-import { comparisons, endingTime, explainPair, readPair, reading, type Pair, type Reading } from "./phonetics/comparisons.js";
+import { comparisons, studioComparisons, studioReading, endingTime, explainPair, readPair, reading, type Pair, type Reading } from "./phonetics/comparisons.js";
 import { parseMantra } from "./phonetics/parse.js";
 import type { ParsedMantra } from "./phonetics/types.js";
 import { locate, loop } from "./studio/sequence";
@@ -27,33 +27,34 @@ const shortcuts = [
   ["amen,amin", "Amen · Āmīn"], ["om,shalom", "Om · Shalom"],
 ];
 const native = (word:Reading) => `<bdi lang="${word.lang}">${word.native}</bdi>`;
-const names = comparisons.map(word =>
-  `<option value="${word.id}">${word.name} · ${word.language}</option>`).join("");
+function choices(actions:Actions) {
+  return actions.ellipse?.() ? studioComparisons : comparisons;
+}
 
 /** Shared by Classic and Studio. Only "Use" commits a reading to the editor.
  * Both columns use the same map, independent of the running editor. */
 export function soundShelf(host:HTMLElement, actions:Actions) {
+  const words=choices(actions);
   host.classList.add("sound-shelf");
   host.innerHTML = `<button class="pair-open" aria-haspopup="dialog">Compare side by side <span aria-hidden="true">⇄</span></button>
-    <p class="word-detail" hidden></p><div class="sound-cards">${comparisons.map(word =>
+    <p class="word-detail" hidden></p><div class="sound-cards">${words.map(word =>
       `<button data-word="${word.id}" title="${word.note}"><span>${word.name}</span>${word.name === word.native ? "" : native(word)}<small>${word.language}</small></button>`
     ).join("")}</div><p>Approximate sounds across languages. Similar sounds can have different meanings and origins.</p>`;
   let chosen:Reading|undefined;
   const cards = [...host.querySelectorAll<HTMLButtonElement>("[data-word]")];
   cards.forEach(card => card.onclick = () => actions.use(reading(card.dataset.word!)!.model));
   function highlight(model:string) {
-    chosen = comparisons.find(item => item.model === model);
+    chosen = words.find(item => item.model === model);
     const detail=host.querySelector<HTMLElement>(".word-detail")!;
     detail.hidden=!chosen;
-    detail.textContent=chosen?.id==="om" && actions.ellipse?.()
-      ? "Om · This spelling sustains O before M. To mark the whole sweep with two letters, choose Aum and switch its labels to OM."
-      : chosen ? chosen.name+" · "+chosen.note : "";
+    detail.textContent=chosen ? chosen.name+" · "+chosen.note : "";
     for (const card of cards) card.setAttribute("aria-pressed", String(card.dataset.word === chosen?.id));
   }
   function open(pair?:Pair) {
     if (!pair) {
+      const lookup=actions.ellipse?.() ? studioReading : reading;
       const reference = chosen?.id === "aim" ? "ai-nasal" : "aum";
-      pair = [reading(reference)!, chosen && chosen.id !== "aum" ? chosen : reading("ai-nasal")!];
+      pair = [lookup(reference)!, chosen && chosen.id !== "aum" ? chosen : lookup("ai-nasal")!];
     }
     showComparison(pair,actions);
   }
@@ -62,6 +63,9 @@ export function soundShelf(host:HTMLElement, actions:Actions) {
 }
 
 function showComparison(initial:Pair, actions:Actions) {
+  const lookup=actions.ellipse?.() ? studioReading : reading;
+  const names=choices(actions).map(word =>
+    `<option value="${word.id}">${word.name} · ${word.language}</option>`).join("");
   const modal = document.createElement("dialog");
   modal.className = "sound-pair";
   modal.setAttribute("aria-labelledby","pair-title");
@@ -71,7 +75,7 @@ function showComparison(initial:Pair, actions:Actions) {
       </select>` : '<span class="pair-model">Classic map</span>'}
       <button aria-label="Close comparison" class="pair-close" autofocus>×</button></div>
     <div class="pair-choices">${shortcuts.map(([key,label]) =>
-      `<button data-pair="${key}">${label}</button>`).join("")}</div>
+      `<button data-pair="${key}">${actions.ellipse?.() ? label.replace("Aum","Om") : label}</button>`).join("")}</div>
     <div class="pair-columns">${["Left","Right"].map(side =>
       `<div class="pair-side">
         <select aria-label="${side} word">${names}</select>
@@ -125,7 +129,7 @@ function showComparison(initial:Pair, actions:Actions) {
     let buttons:HTMLButtonElement[] = [];
     let w = 0, h = 0;
     select.onchange = () => {
-      pair[i] = reading(select.value)!;
+      pair[i] = lookup(select.value)!;
       loadPair();
     };
     use.onclick = () => modal.close(pair[i].id);
@@ -234,7 +238,7 @@ function showComparison(initial:Pair, actions:Actions) {
   match.onclick = () => { quiet=0; aligned = !aligned; run(false); };
   timeline.oninput = () => seek(Number(timeline.value));
   modal.querySelectorAll<HTMLButtonElement>("[data-pair]").forEach(button => button.onclick = () => {
-    pair = readPair(button.dataset.pair!)!;
+    pair = readPair(button.dataset.pair!,lookup)!;
     loadPair();
   });
   find(".pair-close").onclick = () => modal.close();
@@ -248,7 +252,7 @@ function showComparison(initial:Pair, actions:Actions) {
     document.removeEventListener("visibilitychange",visibility);
     void context?.close().catch(()=>{});
     modal.remove();
-    const selected = reading(modal.returnValue);
+    const selected = lookup(modal.returnValue);
     if (selected) actions.use(selected.model);
     restore();
   };

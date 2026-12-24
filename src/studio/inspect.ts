@@ -269,7 +269,7 @@ export function help(app:Studio) {
     <h3>One continuous movement</h3>
     <p>Letters are landmarks on a path you can follow in your mind or aloud. In AUM a tall, narrow shape opens through a circle, grows wide and disappears. Its area represents the feeling. Both ends are the same absence.</p>
     <p><strong>Area</strong> shows this instant, <strong>Frequency</strong> shows the filled oval alongside its live rotating complex phase and harmonic frequencies, <strong>Trail</strong> layers the whole pass and <strong>3D</strong> lays it out in time. The 0–1 position s controls the shape. Voice pitch in Hz is optional.</p>
-    <p>AUM and OM mark the same movement with three or two letters. Choose None to take away the labels. Type /om/ to model a sustained O followed by M, or type everyday spellings such as <em>so ham</em>, <em>om shanti</em>, <em>shreem</em> or chakra bījas (<em>lam, vam, ram, yam, ham</em>).</p>
+    <p>AUM and OM mark the same movement with three or two letters. Choose None to take away the labels. Om, Ohm, Aum, Oṃ, ओम् and ओं all open ॐ. You can also type everyday spellings such as <em>so ham</em>, <em>om shanti</em>, <em>shreem</em> or chakra bījas (<em>lam, vam, ram, yam, ham</em>).</p>
     <p>Rising AUM is our working anchor. Range lets you try a shorter span. Compare maps places seven chakras, three Daoist dantian and four Hevajra wheels on the same drawing.</p>
     <p>Fourier shows how frequencies, amplitudes and phases reconstruct the movement. For AUM, try O and M only to recover both components from two moments on their sum. Turning off phase shows what gets lost.</p>
     <button id="help-spectrum">See the rule and change the range</button>

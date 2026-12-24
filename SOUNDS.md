@@ -8,23 +8,22 @@ Studio starts with the [A–U–M hypothesis](HYPOTHESIS.md). Letters mark posit
 
 | Studio reading | Sequence | Shape | Starting body prediction |
 | --- | --- | --- | --- |
-| ॐ, `Aum`, `Om` or `Ohm` | a · u · m | Tall oval, circle, wide oval | 2.5% → 50% → 97.5% |
+| ॐ, Om, Ohm, Aum, Oṃ, Oṁ, ओम्, ओं or ओँ | a · u · m | Tall oval, circle, wide oval | 2.5% → 50% → 97.5% |
 | The same sweep with OM labels | o · m | Same path, two marked moments | 25% → 97.5% |
-| ओम् or `/om/` | o · m | Tall oval, wide oval | 25% → 97.5% |
-| ओं or `oṃ` | o · ṃ | Tall oval, wide oval | 25% → 97.5% |
+| Explicit IPA `/om/` | o · m | Tall oval, wide oval | 25% → 97.5% |
 | ऐं or `aiṃ` | ai · ṃ | Tall oval gliding through wide oval | 44% (glides 2.5% → 85%) → 97.5% |
 | ऐम् or `aim` | ai · m | Tall oval gliding through wide oval | 44% (glides 2.5% → 85%) → 97.5% |
 | World Mu · 無 [mɯᵝ] | m · compressed u | Wide oval stepping down above the circle | 97.5% → 56.25% |
 | Unrounded [mɯ] | m · unrounded u | Stays higher above the circle | 97.5% → 62.5% |
 | Rounded मु [mu] | m · u | Wide oval to circle | 97.5% → 50% |
 
-The figures show the positions of landmarks, excluding the silent limits. **OM** labels O at a quarter of the full sweep. In the literal reading ओम् the voice starts near O and the modeled trajectory covers a shorter interval. [Match Mu and reversed Aum](https://www.ramseykilani.ca/mantras/?view=mu) to inspect their overlap. The [working hypothesis](HYPOTHESIS.md) explains the acoustic resonance and lip-rounding model.
+The figures show the positions of landmarks, excluding the silent limits. **OM** labels O at a quarter of the full sweep. In the phonetic input [om] the voice starts near O and the modeled trajectory covers a shorter interval. [Match Mu and reversed Aum](https://www.ramseykilani.ca/mantras/?view=mu) to inspect their overlap. The [working hypothesis](HYPOTHESIS.md) explains the acoustic resonance and lip-rounding model.
 
 The table gives **marker positions**. The Sanskrit diphthong `ai` glides from open `a` at 2.5% up to bright `i` at 85%, with its single intermediate marker at 44%, followed by the closing `[m]` hum at 97.5%. Because standalone AUM preserves constant speed while other phrases use phonetic beat pacing, [Aum and Aiṃ](https://www.ramseykilani.ca/mantras/?pair=aum,ai-nasal) share the same closing `[m]` hum at the crown while tracing distinct vowel heights and timings.
 
 The [complete pronunciation audit](PRONUNCIATION.md) covers all four tabs. Compare the [English Amen variants](https://www.ramseykilani.ca/mantras/?mantra=Amen&set=om) or the [Mu lip gestures](https://www.ramseykilani.ca/mantras/?mantra=Mu&set=world).
 
-The comparison card labeled **Om** uses the written ओम् to preserve the O–M reading. In the text box, standalone `Om` selects the contemplative A–U–M reading. In this model the last **m** has the same shape in Aim and Om. The chosen final-hum reading of **ṃ** shares the closure of **m**. A contextual nasal such as [ŋ] before g has a different place. Limiting the axis changes the predicted heights and preserves that equality.
+Studio uses a single ॐ Om entry for all standalone spellings. In this model the last **m** has the same shape in Aim and Om. The chosen final-hum reading of **ṃ** shares the closure of **m**. A contextual nasal such as [ŋ] before g has a different place. Limiting the axis changes the predicted heights and preserves that equality.
 
 [Compare the two readings of Oṃ maṇi padme hūṃ](https://www.ramseykilani.ca/mantras/?view=mani). Both begin on a rounded O. The [reading notes](HYPOTHESIS.md#the-six-syllable-test) explain why Sanskrit *pad* and Tibetan *pe* have different paths.
 

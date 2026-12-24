@@ -78,7 +78,7 @@ body = H + s(V − H)</pre>
     </details>
     <details><summary>Om, Aum and the original observation ${icon("down")}</summary>
       <p>The ${source("om")} discusses Om in three parts. The continuous movement from tall to round to wide comes from a personal meditation.</p>
-      <p>A and U can combine into O in Sanskrit. The OM button uses two landmarks on the same path. It leaves the guide unchanged. For a sustained O followed by M, enter ओम् or /om/. ${source("sandhi")}</p>
+      <p>A and U can combine into O in Sanskrit. The OM button uses two landmarks on the same path. It leaves the guide unchanged. Om, Ohm, Aum, Oṃ, ओम् and ओं all open ॐ. ${source("sandhi")}</p>
     </details>
   `,"shape-panel");
   let next={...shape};

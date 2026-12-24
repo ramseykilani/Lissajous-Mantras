@@ -42,6 +42,8 @@ export function* axisSequences(n:number):Generator<Atom[]> {
 export function axisSpelling(parts:Atom[]) {
   if(parts.some(p=>p.refined)) return "["+parts.map(p=>p.phone).join("")+"]";
   const ids=parts.map(p=>p.id);
+  // Reserve standalone Om spellings for the full sweep.
+  if(ids.length===2 && ids[0]==="o" && (ids[1]==="ma" || ids[1]==="anusvara")) return "[om]";
   return ids.join(" ")==="a u ma" ? "ॐ" : spell(ids);
 }
 

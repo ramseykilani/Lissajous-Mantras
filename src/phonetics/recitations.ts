@@ -42,7 +42,7 @@ export const japaneseMu="無";
 export const aum:Recitation={
   id:"aum",label:"ॐ",reading:"aum",language:"Sanskrit",
   parts:[part("aum","ɐum","Open the jaw, round the lips through u and close into m in one movement.")],
-  note:"The A–U–M exercise follows one continuous movement. The OM labels mark the same path. Choose ओम् for a sustained o followed by m.",
+  note:"The A–U–M exercise follows one continuous movement. The OM labels mark the same path.",
   sources:["mandukya","sanskrit"],aliases:["aum"]
 };
 export const sanskrit:Recitation={
@@ -250,6 +250,7 @@ export const parallels:Recitation[]=[aum,{
 }];
 
 export const catalogue=[...new Set([...mantras,...bija,...world,...parallels,unroundedMu,roundedMu,englishAy])];
+export const studioCatalogue=catalogue.filter(r=>r.id!=="om" && r.id!=="om-nasal");
 const byLabel=new Map(catalogue.map(r=>[r.label,r]));
 export function profileFor(label:string) { return byLabel.get(label); }
 export const proxyText=(reading:Recitation)=>reading.parts.map(p=>p.spelling).join(" ");

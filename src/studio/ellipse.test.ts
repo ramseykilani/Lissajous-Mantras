@@ -86,10 +86,8 @@ describe("A–U–M as one continuous sweep",()=>{
   });
   it("accepts the contemplative spellings, keeping explicitly phonetic readings separate",()=>{
     const ids=(value:string)=>shape(value).parsed.timed.slice(1,-1).map(p=>p.id);
-    for(const text of ["AUM","Om","ohm","ॐ","a u m"]) expect(ids(text)).toEqual(["a","u","ma"]);
-    expect(ids("ओम्")).toEqual(["o","ma"]);
+    for(const text of ["AUM","Om","ohm","ॐ","a u m","ओम्","ओं","oṃ"]) expect(ids(text)).toEqual(["a","u","ma"]);
     expect(ids("/om/")).toEqual(["o","ma"]);
-    expect(ids("oṃ")).toEqual(["o","anusvara"]);
     expect(ids("Om namaḥ").slice(0,2)).toEqual(["o","anusvara"]);
     expect(ids("ॐ नमः").slice(0,2)).toEqual(["o","anusvara"]);
     expect(ids("aum namaḥ").slice(0,3)).toEqual(["a","u","ma"]);

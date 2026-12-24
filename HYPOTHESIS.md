@@ -100,7 +100,7 @@ C₀ = zO − C₁ q(tO)
 z(t) = C₀ + C₁ q(t)
 ```
 
-The result is exactly `C₀ = ½` and `C₁ = −½`. Any two distinct phases of this model suffice. Taking the two silent limits would fail because their phases in q coincide. Letters alone, two unlabelled heights, or two area values alone do not supply these data. The 256-sample transform independently checks which frequencies occur. The two-point fit is also checked between samples. Applying the same two-term assumption to literal ओम् fails. Its partial sweep starts near O.
+The result is exactly `C₀ = ½` and `C₁ = −½`. Any two distinct phases of this model suffice. Taking the two silent limits would fail because their phases in q coincide. Letters alone, two unlabelled heights, or two area values alone do not supply these data. The 256-sample transform independently checks which frequencies occur. The two-point fit is also checked between samples. Applying the same two-term assumption to the explicit phonetic sequence [om] fails. Its partial sweep starts near O.
 
 **OM** can label the full standalone sweep. The spelling **ओम्** or **/om/** asks for a trajectory starting near O. An Om inside a longer phrase starts on one rounded vowel. [Sound readings](SOUNDS.md) lists the landmarks.
 

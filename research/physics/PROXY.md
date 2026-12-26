@@ -1,0 +1,58 @@
+# Can one microphone recover a useful contrast between the head pickups?
+
+This is an exploratory follow-up to [CLOSURE](CLOSURE.md) and [READINGS](READINGS.md). A look at the four existing [Su-śrotā](https://huggingface.co/datasets/prathoshap/sushrota-sanskrit-asr-data) alignment conditions revealed a complete **rank ordering of six onset means** in three. The statistic was *predicted temple minus forehead in dB* at the first character time, with the phone-specific French calibration. Both Ś and Ṣ gave the order. The sign was noticed after seeing the data. It is the reverse of the B contrast in the closure experiment. Both pickups are on the head. Physical height, vertical direction and the experience of a sound are unobserved. The temple is lower than the forehead. There is no independent argument that a higher value on this axis should mean a higher felt location.
+
+The in-house comparisons of French contact recordings, the Sanskrit counts and the observed ranks, including the failed as-written and pooled-timing cases, were already known when writing this note. The checks below ask whether the observed pattern survives, and whether it could even put all the sounds in their regions on one linear scale.
+
+## Freeze the comparison
+
+* Reconstruct the original [airborne regression](bridge.py) on the six initial [VibraVox](https://doi.org/10.1016/j.specom.2025.103238) test shards. For each 40 ms window, x consists of 40 log mel bands, with frame level and each band's active-utterance median removed. Fit standardized ridge regression with penalty 1. The six outputs are sentence-centered forehead/throat F and temple/throat T in 80–1,000, 80–300 and 300–1,000 Hz bands. The leading observation uses D = T − F for the broad band. Subtracting the two regressions is equivalent to directly fitting this difference. Check numerical identity with the frozen coefficients.
+* Evaluate predicted D, F and T against the 18 separate validation speakers, with no refit. Inspect all events, /a u m/, /l v ʁ j ʃ/ and /l v j/. Compare error with predicting zero, within-speaker medians, contrasts and order in measured versus predicted data. Compare /m n/, /b d ɡ/, /p t k/ and /v z/ as place and manner controls. Repeat after withholding /l v ʁ j ʃ/ from training. Also withhold /a u m/ as a separate control. Repeat the all-phone fit with predictors whose mel centers are at most 1,000 Hz, at most 3,500 Hz, or above 1,000 Hz. These are overlapping sensitivity checks.
+* Aggregate the four Sanskrit readings by normalized text and letter as in [sanskrit_stats.py](sanskrit_stats.py). Inspect all recorded phases and controls with the frozen fits. Include the in-the-wild split excluding normalized texts already seen in the scholar sample. A missing class cannot give a complete ordering. Also test onset-free selection in the masked condition, and the word boundary, long duration, explicit final M and anusvāra subsets. In these measurements the time is assigned by the speech model. It does not identify the physical start of a sound.
+* Re-estimate the uncertainty of the broad D onset result by resampling entire French training speakers and Sanskrit texts, separately and jointly. Use 2,000 draws, keeping within-person and within-text correlations. Reuse sufficient statistics for the ridge fit. Report resampled rank frequency, paired intervals and missing draws. These intervals are conditional on the speech model and observed samples. Unknown speaker overlap within Sanskrit and repeated use of the discovery data limit inference.
+* Test [independent Sanskrit letter lessons](SPATIAL.md) previously cached for the acoustic comparison. Inspect la, va, ra, ya, ha with neither spelling-based alignment nor a final hum. Include the control groups in the same lessons. Use the previous onset thresholds and durations with 40 ms frames centered 5 ms apart starting from the detected onset frame center. Compare subtracting the median in each clip with a single median over all active lesson frames. The second convention changes the intercept for every class equally. No acquisition of new recordings.
+* Quantify the search including both signs, all three recorded bands, F, T and D, both calibration timings, all seven phases, four script readings and all calibration variants. Count the orders attainable across the full family, and how often other permutations can be obtained. These are dependent settings on the same sounds. They cannot provide an independent p-value.
+* For a strong negative control ask if **any** increasing affine calibration could even put these class means inside their nearest Studio regions. If x increases strictly, the condition for a common slope b > 0 and intercept a is that the intervals [Lᵢ − b xᵢ, Uᵢ − b xᵢ) for a overlap. For each i < j this requires (Lⱼ − Uᵢ)/(xⱼ − xᵢ) < b < (Uⱼ − Lᵢ)/(xⱼ − xᵢ). Use an unbounded lower limit for Root, allowing clipping, and the usual upper limit for Brow. Report feasibility only. The scoring guide never enters the fit or features. A feasible calibration alone would give no independent reason to use it. This test concerns means at a single instant, separate from the whole-pass Fourier test.
+
+## Follow-up to one case from the full screen
+
+The signed screen returned one mathematically feasible six-class assignment for Ś. It occurred at the **nasal** anchor with homorganic spellings, the phone-specific French alignment, predictors through 3.5 kHz and the upper-band (300–1,000 Hz) F estimate. The L-to-V and R-to-Y differences were each below 0.04 dB. This observation is already selected on the known answers. Test this exact combination without changing any parameters. Repeat the resampling and French validation for that estimator. Check the original spelling, other readings, word position, duration, agreement filtering and the in-the-wild sample. Separately inspect trials whose scripted nasal is still M in the homorganic condition, since the following text can change the identity requested by the aligner. All such checks are exploratory.
+
+## What survived
+
+Run `python proxy_control.py` after [the published comparison export](../export.mjs), `spoken.py`, `bridge.py`, `replication.py` and `variants.py`. The program needs the numeric caches produced by their prerequisites too. It uses the published [Sanskrit letter lessons linked in the acoustic protocol](SPATIAL.md) only via the existing spoken cache, checked against its recorded hashes. The resulting `proxy_control.json` contains aggregates. Calibration channel indices give F, T and D. Rows in the phone comparisons are measured then estimated. Sanskrit text means are indexed by the ordered characters in `labels`.
+
+**The surrogate reverses important contrasts before crossing languages.** On all 23,936 independent French events the broad D estimate correlated 0.558 with measured D and reduced squared error by 37.6% versus predicting zero. On /l v j/ alone it correlated 0.248 and increased squared error by 20.9%. Predictions for /a u m/ gave a correlation of only 0.079 and increased squared error by 3.8%. For /a/ to /m/ the same calibration's measured and estimated D means both moved downward in this group. The sign chosen from the seed order therefore also lacks support as a common rising axis.
+
+| French contrast in D | Measured mean and 95% interval, dB | Predicted mean and 95% interval, dB | Same sign within a person |
+| --- | ---: | ---: | ---: |
+| /v/ minus /l/ | −2.02 [−3.10, −0.95] | +3.51 [2.87, 4.19] | 4/18 |
+| /j/ minus /v/ | +3.43 [2.07, 4.81] | −0.72 [−1.26, −0.15] | 7/18 |
+| /j/ minus /l/ | +1.41 [0.83, 2.21] | +2.79 [2.07, 3.39] | 15/18 |
+
+All speakers' per-class medians were taken before paired differences. Intervals are 5,000 speaker resamples conditional on the frozen regression. Withholding /l v ʁ j ʃ/ from training leaves the first two estimated signs reversed (+3.65 and −0.74 dB). Pronunciations, language, microphones and speech styles differ further in Sanskrit. No contact sensors were present in the Sanskrit sources.
+
+**Order, spacing and transfer disagree.** Each row below uses the same French per-phone calibration. The alignment alternatives reuse the same Sanskrit recordings. The last column gives counts of successful six-Ś orders in 2,000 joint resamples of calibration speakers and evaluation texts.
+
+| Script condition | L | V | R | Y | H | Ś | Ṣ | Six-Ś order |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| As written | −0.27 | 0.64 | 0.21 | 1.12 | 2.85 | 10.60 | 8.64 | 291 |
+| M substituted | −0.34 | 0.36 | 0.51 | 1.25 | 2.96 | 9.71 | 8.43 | 1,022 |
+| Homorganic | −0.15 | 0.22 | 0.34 | 1.13 | 2.91 | 9.75 | 8.50 | 714 |
+| Onset masked | −0.23 | 0.39 | 0.51 | 1.54 | 2.86 | 9.64 | 8.16 | 1,007 |
+
+For example, the M-substituted row covers 82, 80, 135, 184, 67, 48 and 20 distinct texts per letter. V and R differ by only 0.15 dB with a joint resampling interval [−0.69, 0.96]. The broad D ordering failed at every other sampled phase under the main fit. It failed at the onset under the pooled French timing correction too. The independent in-the-wild condition with M substitution had only 4, 4, 8, 7 and 3 texts in the first five classes. Its estimated means were 1.37, 0.74, 0.46, 2.56 and 2.64 dB. Both sibilants were absent. The sparse sample cannot support the order. In the separate spoken alphabet lessons the reference window gave 0.82, 1.56, 3.05, 1.86 and 4.80 dB using per-clip centering. The five-class order occurred in 0/9 windows using per-clip centering and 3/9 with a common baseline.
+
+Even the clear-looking M-substituted row cannot reach all six regions on one increasing affine scale. To put V below 0.25 and Y at or above 0.43 requires a slope above 0.202 units per dB given their 0.890 dB separation. To put H at or above 0.62 and Ś below 0.9375 requires a slope below 0.0471 given their 6.752 dB separation. No joint resample of the onset statistic permitted a common six-region calibration for either sibilant in any of the four conditions. The interval check agreed with 728 independent linear programs on synthetic examples.
+
+**The one feasible case from a large search fails further checks.** The 6,048 signed combinations per target set come from 6 calibrations × 2 timings × 4 script conditions × 7 phases × 3 bands × 3 channels × 2 signs. The count includes repeated measurements of the same speech samples and does not represent independent validation.
+
+| Target sequence | Ordered settings | Settings admitting a linear scale | Distinct orders reached | Distinct orders admitting a linear scale |
+| --- | ---: | ---: | ---: | ---: |
+| L V R Y H | 125 | 11 | 120/120 | 120/120 |
+| L V R Y H Ś | 120 | 1 | 546/720 | 382/720 |
+| L V R Y H Ṣ | 116 | 0 | 606/720 | 453/720 |
+
+The exceptional nasal time produced estimated values −1.027, −0.992, −0.699, −0.664, −0.489, −0.245 dB. Only 142/2,000 joint resamples preserved that order and 59/2,000 admitted a linear scale. Every adjacent difference had a 95% interval spanning zero. Restricting to observations whose nasal constraint remained M gave −0.904, −0.986, −0.632, −0.644, −0.189, −0.246 dB, reversing three comparisons. This estimator increased squared error by 57.2% versus zero on held-out French /l v ʁ j ʃ/. Its A, U and M estimates compressed a measured 4.78 dB mean A-to-M change into 0.10 dB.
+
+No model in this experiment has demonstrated six localized sweeps or an independent way to place the seventh. A future decisive test would need simultaneous calibrated measurements on the actual pronunciations, an external way to connect those observations to bodily location, and independent test speakers. The high rank count alone is insufficient.

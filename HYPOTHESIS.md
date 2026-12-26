@@ -87,7 +87,7 @@ The two full-sweep frequencies are 0 and 1 **turns per pass**, or bins 0 and 1/2
 
 Inspect the shape recovered from the inverse. For a partial path with radius multiplier `ρ`, area is `ρ² sin(πs)`. Recover `ρ` by taking the square root of that ratio. A partial reconstruction can exceed the allowed range or fall outside the modeled half-plane. The inspector labels that case instead of fabricating a shape.
 
-### Stationary-phase carrier-wave Fourier (primary chakras on the main screen)
+### The carrier spectrum in Studio
 
 While the trajectory Fourier transform of `z(t)` decomposes rhythmic **turns per pass** (0 and +1 for standalone AUM), Studio also displays a **stationary-phase carrier-wave Fourier spectrum** right beside the seated body on the primary screen (`src/math/fourier.ts`, `carrierFourier`).
 
@@ -98,11 +98,11 @@ f(h)   = f₀ + h·(f₁ − f₀)                   (f₀ = 32, f₁ = 288 cycl
 P(h)   = |FFT(ψ)[f₀ + 256·h]|²
 ```
 
-Because each frequency bin `k = f₀ + 256·h` maps linearly to body height `h ∈ [0, 1]`, the FFT of `ψ(t)` acts as a direct **height-frequency analyzer**: by the stationary-phase principle, energy concentrates wherever the wave dwells or turns around smoothly (`dh/dt = 0`).
+Each frequency bin `k = 32 + 256h` is labelled with the height used in the encoding. Stationary phase gives a useful approximation to spectral density in the interior of a smooth, increasing sweep. Near endpoints, for repeated visits and where the derivative vanishes, the finite transform can show extra peaks or interference. Regional power here means a sum of squared Fourier magnitudes divided by the sum in the displayed band.
 
-With body height defined as the Lissajous oscillator’s **horizontal energy share** `h = rₓ² = cos²(πs/2) = (1 + cos(πs))/2`:
-- For standalone `AUM` (`s(t) = 1 − t`), `h(t) = (1 − cos(πt))/2` is a quarter-wavelength-shifted half-sine, spending more time near `A` (`t ≈ 0.101`) and `M` (`t ≈ 0.899`) and moving fastest through `U` (`t = 0.5`).
-- Its velocity `dh/dt = (π/2) sin(πt)` cancels the ellipse area `sin(πt)` identically: `P(h) ∝ area / |dh/dt| = 2/π = constant`—so standalone **Om produces an even, flat white spectrum across every chakra from Root to Crown**, while multi-syllable mantras and bījas carve out sharp, distinct spectral peaks at the specific heights where they dwell.
+On a full-radius sweep the normalized horizontal share `h = rₓ²/(rₓ²+rᵧ²) = cos²(πs/2)` is the proposed body position.
+- For standalone `AUM`, `s(t) = 1 − t` and `h(t) = (1 − cos(πt))/2`. Angular speed is constant. The height changes fastest through U at half time, and more slowly near A and M at approximately .101 and .899 of the pass.
+- The ratio `area / (dh/dt) = 2/π` is constant throughout the interior. Integrated **area per unit height** is exactly uniform. The actual finite **carrier spectrum** has equal leading peaks near 2.73% and 97.27% for full Om. It is also distinct from the exact two-component trajectory above. Compare the two [numerical observables](research/physics/DIRECT.md).
 
 ### Can two observations stand for OM?
 
@@ -119,7 +119,7 @@ z(t) = C₀ + C₁ q(t)
 
 The result is exactly `C₀ = ½` and `C₁ = −½`. Any two distinct phases of this model suffice. Taking the two silent limits would fail because their phases in q coincide. Letters alone, two unlabelled heights, or two area values alone do not supply these data. The 256-sample transform independently checks which frequencies occur. The two-point fit is also checked between samples. Applying the same two-term assumption to the explicit phonetic sequence [om] fails. Its partial sweep starts near O.
 
-**OM** uses the same `A–U–M` sweep (`2.5% → 50% → 97.5%`) wherever Sanskrit `Om` (`ॐ` / `oṃ`) appears—both standalone and opening longer Sanskrit mantras (*oṃ namaḥ śivāya*, *oṃ maṇi padme hūṃ*, *oṃ gaṃ gaṇapataye namaḥ*, *oṃ namo bhagavate vāsudevāya*), flowing continuously into the next syllable with no gap between words. The literal spellings **ओम्**, **ओं** or **/om/** remain available to compare a trajectory starting near `o` (`25%`). [Sound readings](SOUNDS.md) lists the landmarks.
+Standalone `ॐ`, `Om`, `Oṃ`, `ओं` and `ओम्` all select the same A–U–M sweep in this edition. Choose the explicit phonetic input `/om/` to compare a sequence through `o` at 25% and `m` at 97.5%. See the [alias checks](src/studio/centers.test.ts). In the named Sanskrit readings the opening A, U and M landmarks are part of a continuous phrase with its own pacing. See [recitation checks](src/studio/recitations.test.ts).
 
 ### The six-syllable test
 
@@ -127,14 +127,14 @@ The result is exactly `C₀ = ½` and `C₁ = −½`. Any two distinct phases of
 
 | Reading | Six syllables | Syllable nucleus heights on the full scale |
 | --- | --- | --- |
-| [Sanskrit](https://www.ramseykilani.ca/mantras/?view=mani) | oṃ · ma · ṇi · pad · me · hūṃ | 50% (a→u→m), 2.5%, 85%, 2.5%, 70%, 50% |
-| [Tibetan practice](https://www.ramseykilani.ca/mantras/?view=mani&reading=tibetan) | om · ma · ni · pe · mé · hung | 25%, 2.5%, 85%, 70%, 70%, 50% |
+| [Sanskrit](https://www.ramseykilani.ca/mantras/?view=mani) | oṃ · ma · ṇi · pad · me · hūṃ | 50% (a→u→m), 2.5%, 12.5%, 2.5%, 6.25%, 50% |
+| [Tibetan practice](https://www.ramseykilani.ca/mantras/?view=mani&reading=tibetan) | om · ma · ni · pe · mé · hung | 25%, 2.5%, 12.5%, 6.25%, 6.25%, 50% |
 
-The source establishes the readings. **The percentages are predictions of our rule.** Notice how Sanskrit `oṃ` opens through the exact same `a → u → m` sweep as standalone `Om` (compressed into the opening of the continuous wave), while Tibetan *om* starts on rounded `o` (25%). The front vowels `i` (85%, brow) and `e` (70%, throat) rise high in the upper body; in Sanskrit, *ma* and *pad* drop back to short open `a` (2.5%) before rising to `e` (70%) in *me*, while Tibetan *pe* lifts directly to `e` (70%) and carries into *mé* (70%), finishing on velar `ṅ` (94%) instead of labial `m` (97.5%).
+The sources document readings. The heights come from this edition’s [place and nasality rule](src/math/ellipse.ts). Tibetan `om` starts its marked sequence at `o`. The Sanskrit and Tibetan endings also differ. The Tibetan practice proxy ends on velar `ṅ` at 50% and the Sanskrit reading on a labial hum at 97.5%.
 
 ## How other sounds enter the experiment
 
-**Guiding principle — pure parameter-free Pāṇini *Śikṣā* math (zero fitted constants).** Rather than fitting constants to match expected chakras or using a hand-authored lookup table, Studio derives every sound’s rising body height `h ∈ [0.025, 0.975]` directly from Pāṇini’s orthogonal *sthāna* (`L`: `0` *kaṇṭha*, `¼` *tālu*, `½` *mūrdha*/*kaṇṭha-oṣṭha*, `¾` *danta*, `1` *oṣṭha*; `⅛` *kaṇṭha-tālu*) and *anunāsika* (`nasal ∈ {0, 1}`), anchored strictly on rising A–U–M (`a = 0`, `u = ½`, `m = 1`):
+**Place and nasality model.** Studio gives the [Sanskrit inventory](src/phonetics/registry.ts) numeric place values L. These run from 0 for the throat through ¼ for the palate, ½ for retroflex, ¾ for dental and 1 for labial. Mixed places use intermediate values. The phonetic categories motivate the inputs. Their spacing, the choice of equal coefficients, the lip term and the 2.5% inset are modeling decisions. They are not physical laws attributed to Pāṇini. No chakra coordinate enters the following forward equation.
 
 ```text
 h = clamp((L + nasal) / 2 − (R − R₀) / 8, 0.025, 0.975)
@@ -143,10 +143,10 @@ s = (2 / π) · arccos(√h)
 
 - The lip-rounding term `−(R − R₀) / 8` is identically `0` for all Sanskrit reference sounds (`R = R₀`) and activates only when an explicit IPA reading varies lip rounding (e.g., Japanese compressed `[mɯᵝ]` = `56.25%` and unrounded `[mɯ]` = `62.5%` vs. rounded Sanskrit `[mu]` = `50%`).
 
-| Sound | Pāṇini `(L, nasal)` | Derived `h` | Shape `s = (2/π) arccos(√h)` |
+| Sound | Model inputs `(L, nasal)` | Derived `h` | Shape `s = (2/π) arccos(√h)` |
 | --- | --- | ---: | ---: |
 | A (`a/ā`), K/G | `(0, 0)` | 2.5% | 0.899 |
-| E (`e`), AI (`ai`) | `(⅛, 0)` | 6.25% | 0.840 |
+| E (`e`), AI (`ai`) | `(⅛, 0)` | 6.25% | 0.839 |
 | I (`i/ī`), C/J, Y, Ś | `(¼, 0)` | 12.5% | 0.770 |
 | O (`o/au`), Ṛ, Ṭ/Ḍ, R, Ṣ | `(½, 0)` | 25.0% | 0.667 |
 | Ḷ, T/D, L, S | `(¾, 0)` | 37.5% | 0.580 |
@@ -154,13 +154,13 @@ s = (2 / π) · arccos(√h)
 | Ṅ, Ñ, Ṇ, N | `(0..¾, 1)` | 50% · 62.5% · 75% · 87.5% | 0.500 → 0.230 |
 | M / ṃ | `(1, 1)` | 97.5% | 0.101 |
 
-**Open empirical test (`i` vs. `u`):** Pure linear Pāṇini places palatal `i` (*tālu*, `¼`) at `12.5%` and `e` at `6.25%`, below `u` (`50%`). If sustained interoceptive practice consistently feels `i` *higher* than `u` (toward the brow, matching front-cavity acoustic resonance $F_2$), that observation directly challenges linear *sthāna* without having baked in fitted constants ahead of time.
+**Open empirical question.** The rule places palatal `i` at 12.5% and `e` at 6.25%, below `u` at 50%. Repeated independent reports of a higher `i` than `u` would challenge this ordering. A microphone reading of a vowel formant cannot settle the location of the sensation.
 
 A naming detail matters when reading the code. In the Studio implementation, `target.s` is Sanskrit *sthāna* **L**, `orthogonalHeight(target)` computes `h`, `verticality(target)` returns `s = (2/π) arccos(√h)`, and `bodyAt(s, axis)` maps `s` back to `h = cos²(πs/2)`.
 
 ### Sanskrit *prayatna* radius modulation
 
-Using Pāṇini’s orthogonal openness (*ābhyantara prayatna* `p ∈ [0, 1]`) and nasal resonance (*anunāsika*):
+Studio assigns openness `p` and a nasal indicator for the selected reference reading. These numbers are model parameters.
 
 ```text
 ρ = 1                  if p ≥ 0.99 (vivṛta vowel) or nasal = 1 (anunāsika)
@@ -175,7 +175,7 @@ Standalone **AUM** (`ॐ`, `AUM`, `Om`, `Ohm`, `a u m`) and its exact time-rever
 
 All other unpinned phrases flow continuously as one unbroken wave with no gaps between words:
 
-- **Smooth shifted half-sine turns:** Between turning points (where direction reverses, so velocity passes smoothly through zero), `s(t)` follows a quarter-wavelength-shifted half-sine `s_a + (s_b − s_a)·(1 − cos(πu))/2`. Through multi-knot monotonic runs (such as `a → u → m` at the start of a mantra, or `a → ḥ → ś → i`), Fritsch–Butland monotone cubic Hermite tangents pass through every landmark smoothly without pausing, sharpening corners, or overshooting. Because the curve is $C^1$-smooth, high-frequency corner noise disappears from the Fourier spectrum.
+- **Turns and glides.** Between knots with zero slopes, use `sₐ + (sᵦ − sₐ)(1 − cos(πu))/2`. Through monotone runs, Fritsch–Butland cubic Hermite tangents let intermediate landmarks pass without pauses or overshoot. Smoothing the motion can still leave substantial higher Fourier components.
 - **Phonetic beat pacing:** Sustained vowels and closing hums carry the rhythm while quick stops pass briskly:
   - Long vowels (`ā, ī, ū, ṝ, ḹ, e, o, ai, au`): weight `2.0`
   - Closing nasal hums (`m, ṃ, ṅ, n, ñ, ṇ` in coda): weight `1.5`
@@ -185,24 +185,24 @@ All other unpinned phrases flow continuously as one unbroken wave with no gaps b
   - Stops (`p, b, t, d, k, g, c, j`): `0.25` plain / `0.35` aspirated
   - Silent fade boundaries: `0.45`
 
-**A moving nucleus.** [Sanskrit ai and au](https://prakrit.info/vrddhi/grammar/chapter-1/) glide continuously inside one syllable from open `a` (2.5%) toward `i` (85%) or `u` (50%), passing the single labeled midpoint (`ai` 44%, `au` 25%) without adding an extra syllable. Because `aiṃ` rises through bright `i` (85%) under phonetic pacing, `aiṃ` and `aim` share the exact same `[m]` crown hum as `aum` while tracing a distinct vowel trajectory and harmonic spectrum.
+**A moving nucleus.** [Sanskrit ai and au](https://prakrit.info/vrddhi/grammar/chapter-1/) are modeled as single syllable nuclei. The `ai` path goes from open `a` (2.5%) through the label at 6.25% and toward `i` at 12.5%. The `au` path passes 25% toward `u` at 50%. A final labial hum can then take either to 97.5%. The shape and the pacing still differ from standalone AUM.
 
-To open and close a partial sweep, extend the initial and final directions by up to 0.025. At an interior end the radius goes to zero smoothly over the extension. A single fixed position opens and closes in place with `ρ = sin(πt)`. If a body draft supplies explicit times, those times take precedence.
+A partial sweep extends its end directions by up to `margin = 2 asin(√.025)/π` in angular coordinate s. This corresponds to 2.5% of height only at a pole. At an interior end the radius goes to zero smoothly over the extension. A stationary vowel opens and closes in place with `ρ = sin(πt)`. Explicit times in a body draft override phonetic pacing.
 
 ## Mapping to the body and back
 
 Let `V` and `H` be the proposed heights approached near s = 1 and s = 0. Body heights run from 0 at the base to 1 at the crown.
 
 ```text
-height = H + s(V − H)
-s      = (height − H) / (V − H)
+height = H + sin²(πs/2)(V − H)
+s      = (2/π) asin(√((height − H) / (V − H)))
 ```
 
-The **shape** covers the entire interval by construction. The **body** can cover any chosen subinterval. Replacing height with its reflection leaves every shape, Fourier coefficient, and optional pitch glide unchanged.
+The body limits can describe a subinterval. Changing those limits leaves the shape and its trajectory coefficients intact. It changes the encoded height and can therefore change the carrier spectrum. The inverse above assumes a height within distinct limits.
 
-Fresh work uses the whole [upward scale](https://www.ramseykilani.ca/mantras/?range=full) as the **settled basis** of the project. With `V = 0` and `H = 1`, height equals `1 − s`. For standalone AUM this gives `height(t) = t` throughout: A, U and M land at **2.5%, 50% and 97.5%**. The O mark is at 25%. The 0% and 100% limits are silent. A shorter phrase uses its actual landmarks on this same scale without any per-word rescaling.
+Studio uses the [full upward scale](https://www.ramseykilani.ca/mantras/?range=full) by default. The direction is settled. The true extent is an open question. With `V=0` and `H=1`, standalone AUM gives `height(t) = (1 − cos(πt))/2`. A, U and M occur at 2.5%, 50% and 97.5% of **height**. The O mark is at 25%. Both limits have zero visible area. A shorter phrase uses its own landmarks on the same scale.
 
-Rising Om aligns with both ancient textual accounts and the owner’s interoceptive experience. In [this translation of the Bhāgavata Purāṇa, 11.14.34](https://vedabase.io/en/library/sb/11/14/34/), the breath ascends to the heart and Om continues upward. A [modern nāda exercise](https://www.devvratyoga.com/learning-resources/nadanusandhana/) and [Ramakrishna Math guidance](https://www.rkml.org/downloads/wm24may13.pdf#page=1) likewise direct attention from the lower body through the middle toward the head. Rather than debating contrary directions for Om, we take rising Om as the foundation and use it to extrapolate to all other sounds.
+Rising Om aligns with both ancient textual accounts and the owner’s interoceptive experience. In [this translation of the Bhāgavata Purāṇa, 11.14.34](https://vedabase.io/en/library/sb/11/14/34/), the breath ascends to the heart and Om continues upward. A [modern nāda exercise](https://www.devvratyoga.com/learning-resources/nadanusandhana/) and [Ramakrishna Math guidance](https://www.rkml.org/downloads/wm24may13.pdf#page=1) likewise direct attention from the lower body through the middle toward the head. We take rising Om as the basis for exploring other sounds.
 
 The earlier [belly-to-head span](https://www.ramseykilani.ca/mantras/?range=chant) maps every s into 16–92%. It remains available explicitly. **Range** preserves the rising orientation and keeps the two limits at least five percentage points apart. Opening a descending design for editing keeps its extent and restores the upward basis.
 
@@ -224,7 +224,7 @@ Previously we drew seven equal bins at their midpoints. The first and last dots 
 
 ### Visible light as a guide to height
 
-Studio uses the same height `h = H + s(V − H)` for the rising plot, the body marker and the watercolor. This display convention assigns equal changes of optical frequency to equal changes in height. No center name or guide enters the calculation. The [limits of visibility vary](https://cie.co.at/eilvterm/17-21-003). We use the [380–780 nm interval](https://cie.co.at/publications/cie-disk-d002-rel-13) and the [vacuum speed of light](https://physics.nist.gov/cuu/Constants/Value/c.html).
+Studio uses the same height `h = H + sin²(πs/2)(V − H)` for the rising plot, the body marker and the watercolor. This display convention assigns equal changes of optical frequency to equal changes in height. No center name or guide enters the calculation. The [limits of visibility vary](https://cie.co.at/eilvterm/17-21-003). We use the [380–780 nm interval](https://cie.co.at/publications/cie-disk-d002-rel-13) and the [vacuum speed of light](https://physics.nist.gov/cuu/Constants/Value/c.html).
 
 ```text
 c       = 299792.458 nm · THz
@@ -240,15 +240,15 @@ The frequency midpoint is 586.6 THz, or 511.0 nm. A scale linear in wavelength w
 
 ### Does Mu go the other way?
 
-[Compare Mu](https://www.ramseykilani.ca/mantras/?view=mu) with AUM and its exact time reverse. For [Zen Mu](https://www.mountaincloud.org/shukman-case-1-gateless-gate-joshus-dog-mu/), the nearest short Sanskrit form is मु. [Japanese vowel descriptions](https://ielp.ehe.osu.edu/files/2025/09/IPA_Japanese.pdf#page=3) allow lip compression or an unrounded realization. [Sanskrit u](https://vishvasa.github.io/sanskrit/vyAkaraNam/whitney/06_Chapter_II_PRONUNCIATION/) is rounded. We retain the same base gesture and vary only R. Because rounding lengthens the vocal tract and lowers resonance while unrounding raises it, relaxing the lips keeps Mu higher above the circle (closer to `m`), whereas fully rounded Sanskrit `[mu]` reaches farthest back down to the 50% circle:
+[Compare Mu](https://www.ramseykilani.ca/mantras/?view=mu) with AUM and its exact time reverse. For [Zen Mu](https://www.mountaincloud.org/shukman-case-1-gateless-gate-joshus-dog-mu/), the nearest short Sanskrit form is मु. [Japanese vowel descriptions](https://ielp.ehe.osu.edu/files/2025/09/IPA_Japanese.pdf#page=3) allow lip compression or an unrounded realization. [Sanskrit u](https://vishvasa.github.io/sanskrit/vyAkaraNam/whitney/06_Chapter_II_PRONUNCIATION/) is rounded. We retain the same base gesture and vary only R. The numerical lip weight predicts the following positions. Testing this sign and size requires evidence independent of the choice of coefficient.
 
 | Selected reading | R | s at the vowel | Full-axis height | Fraction of AUM retraced |
 | --- | ---: | ---: | ---: | ---: |
-| Japanese 無 [mɯᵝ], compressed | 0.5 | 0.4375 | 56.25% | 43.42% |
-| Japanese [mɯ], unrounded | 0 | 0.375 | 62.5% | 36.84% |
+| Japanese 無 [mɯᵝ], compressed | 0.5 | 0.4601 | 56.25% | 43.42% |
+| Japanese [mɯ], unrounded | 0 | 0.4196 | 62.5% | 36.84% |
 | Sanskrit मु [mu], rounded | 1 | 0.5 | 50% | 50% |
 
-The denominator is the marked AUM span, 0.975 − 0.025. Divide the distance from m to the vowel by that span. These fractions describe distance along s, excluding the two fades. None reaches O at 0.75 or A at 0.975.
+The denominator is the marked AUM height span, 0.975 − 0.025. Divide the distance in h from m to the vowel by that span. The percentages exclude the two fades. None reaches the O mark at 25% or A at 2.5%.
 
 See the [complete pronunciation audit](PRONUNCIATION.md) for the selected readings, approximation limits and sources.
 
@@ -258,6 +258,45 @@ The inverse recovers a continuous coordinate within the chosen limits. Finding w
 
 The body bars accumulate the filled area over time in 256 spatial samples. Grouping into 3 or 7 bands leaves the path unchanged. The ink follows the exact predicted height between samples. The guide uses a separate voice model. Its power follows the area at constant articulatory strength. Optional pitch glide rises with `1 − s` and stays independent of the body range. The pitch, color and body assignments are projections and do not measure an internal physical signal.
 
+### Offline bīja experiment after release 5658ead
+
+Run `npm test -- tests/bija.test.ts` from the research checkout. Studio still uses the linear place/nasality rule. The 16–68% onset prediction belongs to the older calibrated table. The current five whole-pass dominant peaks cluster near the base. Those peaks are different quantities from the onset heights.
+
+**Candidate.** Restrict this trial to three simple gestures with at most one oral constriction, at the start. Use the existing reading and times. For an oral consonant (openness below 1, nasal flag off) let L be inventory place. For labiodentals [ʋ v f] use the midpoint of dental and labial because both participate. Test distance from dental contact on the existing audible span, h = ε + (1 − 2ε)|L − L_dental|, ε = 0.025. Convert h back to shape with Studio’s inverse. Leave open vowels and nasals alone. This is a hypothesis about an ordinal coordinate, not a physical length. Dental as origin, equal place spacing, the midpoint and the span mapping are modeling choices made with the desired order known.
+
+**Motion.** Reuse the existing path including radius. On the first interval replace local time u with 1 − (1 − u)³. On the second use u³. Apply only around an initial oral constriction. This gives zero first and second clock derivatives at contact without inserting a hold. After the vowel the clock is unchanged. Test the quadratic alternative too. Standalone Om has no oral constriction under this definition. Its original path, times and spectrum survive without an extra name check. No carrier weights change. The guide enters only after picking the global peak.
+
+| Strongest peak (% of height) | Laṃ | Vaṃ | Raṃ | Yaṃ | Haṃ |
+|---|---:|---:|---:|---:|---:|
+| Published | 3.91 | 3.91 | 3.91 | 3.52 | 2.34 |
+| Dental distance only | 2.34 | 3.52 | 3.91 | 3.91 | 4.30 |
+| Cubic timing only | 37.50 | 49.22 | 24.22 | 11.72 | 2.73 |
+| Together, coarse place | 2.73 | 25.78 | 25.78 | 49.22 | 73.83 |
+| Together, labiodental midpoint | 2.73 | 14.06 | 25.78 | 49.22 | 73.83 |
+
+**Challenge it.** At 1,024 samples, cross carrier spans 128, 256, 384 with independent 0.9×, 1× and 1.1× scalings of the first two landmark times. All five nearest regions agree in 27/27 combinations for cubic and 20/27 for quadratic. These are sensitivity checks on known cases. Raṃ lies only 0.78 percentage points above the 25% boundary by default. Distinct heights do not imply distinct experiences. Laṃ and its vowel share height while radius changes. Check whether the slower consonant and quicker release feel plausible, especially for a brief r. Try unfamiliar controls before looking at predictions. The same cubic rule groups taṃ, daṃ and saṃ near 2.73%, śaṃ near 49.22%, and paṃ and kaṃ near 99.22% because the final hum dominates. Compare a labial glide with lip-to-teeth [ʋ]. If these groupings or timing fail, revisit the rule before extending it to connected speech. No evidence here establishes physiological resonance.
+
+
+**Illustration sensitivity check.** Transfer the five colored vowel classes in the supplied Sanskrit Academy diagram to the inventory places as a proxy. Approximate dot centers are in the offline test. Keep timing, dental reference, labiodental midpoint and carrier fixed. Normalized cumulative distances between successive centers give places 0, .256, .550, .8595, 1. Peaks become 2.73%, 8.98%, 31.25%, 59.38%, 83.98% in table order. Horizontal position gives 2.73%, 6.64%, 39.45%, 73.05%, 87.89%. Om stays identical. The five-way match depends on the spatial scale. These illustration coordinates are uncalibrated. A stronger test would derive locations and timing from independent recordings of the chosen reading before looking at the body guide.
+
+### Seven-position investigation • supersedes the five-peak trial
+
+[Owner’s clarification](PROJECT_INTENT.md) and [full analysis](research/README.md). The live edition stays on the released equations. The cubic clock was selected with the expected answers known. It predicts a much later release than independent [tongue recordings](https://doi.org/10.5281/zenodo.2273898) and does not confine the full sound to a small range. Do not use its five matching peaks as validation.
+
+The hypothesis has three parts. Om rises with endpoints still to be determined. The other seeds may trace shorter local sweeps. All seven regions, including Brow and Crown, matter. Different [readings of the upper pair](research/UPPER-SOURCES.md) imply different observations. An empty signal has no peak. A shared Om cannot acquire two distinct unique peaks just from a change of label.
+
+**Baseline constraint.** For measured time fraction `t` write `H(t) = (1 − cos πt)/2`. Current Om has height `h = H(t)` and unit-normalized filled area `A = sin πt`. A monotone rescaling `h = a + (b − a) H(t)` preserves that area. The actual short syllables in Studio all share the same modeled vowel near .025 and hum near .975. Consequently they already traverse at least .95 before considering the outer limits. A smoother onset or a lower peak leaves that obstruction in place. Even allowing arbitrary earlier complex samples with the same energy, keeping the present path from the vowel onward excludes a majority of power in the assigned region in all [prefix checks](research/physics/PREFIX.md).
+
+**Exploratory syllable hypothesis.** Treat the initial oral constriction as establishing a reference frame that lasts for the entire syllable. Put the labiodental halfway between dental and labial and use distance from the dental point on the five equally spaced place classes. Bisect neighboring distinct distances for the *complete* inventory, extend the outside edges by half a gap, clip, then apply the ordinary .025 margins. Within the interval [L,R] let `h = L + (R−L) H(t)`, `r = sin πt`, `A = 2r²√(h(1−h))`. The inverse aspect, area and Fourier transform retain their usual meanings. Om still follows the baseline. This question applies to a single oral onset, simple vowel and nasal ending. Treat a cluster or a vowel on its own as outside this model. No seed name or body marker enters that calculation.
+
+This hypothesis gives five local concentrations with area-derived spectra. It identifies Yaṃ with Śaṃ and Raṃ with Ṣaṃ. The same place cannot resolve those Brow alternatives. A decaying influence inferred from [PB2007](https://doi.org/10.5281/zenodo.6390598) fails to maintain localization. The dental choice and persistence require independent justification. Test for different outcomes on place-matched consonants, and measure whether their differences persist into the vowel and hum. See the [continuous errors](research/physics/GRADED.md), [specificity check](research/physics/SPECIFICITY.md) and [control subtraction](research/physics/CONTRAST.md).
+
+**What the present signal rules out.** The [time-window analysis](research/physics/WINDOWS.md) excludes all shared nonnegative envelopes for the five current signals on the studied 1,024 samples. The [ending calculation](research/physics/SUFFIX.md) fixes the openings of the four semivowels and excludes a shared continuation even if we choose its entire waveform. Changing the relative positions of the sounds can evade these conditions. Neither calculation measures physiology.
+
+**A conditional prediction for Om.** `dh/dt = (b−a)πA/2`. The area integrated across a height interval is proportional to its length. For three equal durations the final third begins at `a + .75(b−a)`. Its area-weighted center is `(a + 7b)/8`. At full range this is exactly .875, the existing Brow marker. For any limits that enter Root and Crown, the last third covers all of Brow, giving it a share `.60/(b−a)` of the final third’s area. Its Fourier share is a separate calculation. Change the duration of the hum to five of eleven seconds or use seven equal bands to challenge the interpretation. Whole-Om power and the final part give very different answers. See the [direct comparison](research/physics/DIRECT.md).
+
+The [research lab](research/lab/index.html) is a separate, silent experiment. Its timing masks retain original oscillator phase and never change the primary chart. The prerelease tests in `tests/seven-sweeps.test.ts` verify the original Om at every carrier sample, exact guide independence, alternate endpoints, ties and silent limits. No new mapping is selected for Studio on the basis of target agreement.
+
 ## How to test the map in practice
 
 The primary test is direct interoceptive practice on sounds beyond A–U–M: look at what the mathematical map predicts for another sound, take that sound into silent or voiced practice, and notice whether what arises in the body matches the map.
@@ -265,10 +304,10 @@ The primary test is direct interoceptive practice on sounds beyond A–U–M: lo
 | Trial | Prediction under the current rule | What would call the rule into question |
 | --- | --- | --- |
 | AUM with three, two or no labels | The encoded path and 2-term Fourier spectrum (`½ − ½ e^{2πit}`) are identical. | A change in the rendered path points to an implementation error. A change in felt movement with the same path suggests the labels themselves matter to the person. |
-| Front vs. back vowels (`a, o, u, e, i`) | Vowels ascend from Root to Brow (`a 2.5% → o 25% → u 50% → e 70% → i 85%`), with closed hums at the crown (`m/ṃ 97.5%`). | Consistently feeling `i` or `e` lower than `u`, or `o` higher than `u`, would call the acoustic vowel ordering into question. |
-| Chakra bījas (`laṃ, vaṃ, raṃ, yaṃ, haṃ`) | Onsets step upward through the torso (`16% → 22% → 34% → 56% → 68%`), each opening into `a` and rising into the crown hum. | Feeling a different relative order across those five onsets would challenge the chakra-bīja alignment. |
+| Front and back vowels | The current marks for `a, e, i, o, u` are 2.5%, 6.25%, 12.5%, 25% and 50%. | Consistent independent reports of `i` above `u` challenge this order. |
+| Laṃ, Vaṃ, Raṃ, Yaṃ and Haṃ | Studio's initial marks are 37.5%, 50%, 25%, 12.5% and 2.5%. Each passes through 2.5% for the vowel and 97.5% for the hum. | Compact, separate whole-syllable paths would challenge the shared landmarks. Compare the seven-position alternative above, including Brow and Crown. |
 | Mu with compressed, unrounded, and rounded lips | Unrounding raises height: `[mu]` reaches 50% (circle), `[mɯᵝ]` reaches 56.25%, and `[mɯ]` reaches 62.5%. | Feeling unrounded `[mɯ]` drop *lower* than rounded `[mu]` would invert the lip-rounding sign; feeling no difference would challenge adding the lip term. |
-| *Oṃ maṇi padme hūṃ* (Sanskrit vs. Tibetan) & *So Haṃ* | Sustained vowels and hums hold the rhythm while `ṇi/ni` rises to 85% and `me/pe` sits at 70%; Sanskrit *pad* drops to 2.5% while Tibetan *pe* stays high at 70%. | Feeling *pad* and *pe* move identically, or feeling stops dominate the rhythm, would challenge the height and beat-weight rules. |
+| *Oṃ maṇi padme hūṃ* in two readings | The current `i` and `e` nuclei reach 12.5% and 6.25%. The Sanskrit `pad` nucleus is at 2.5% and Tibetan `pe` at 6.25%. The final nasal places also differ. | Consistently experiencing these nuclei or endings in the opposite order would challenge the assumed place scale. |
 | Body → Mantra suggestions | Chantable syllables and hums cover 0–100% cleanly without bare stops. | Practicing a suggested syllable and reliably feeling it in a different region points to where the sound table needs revision. |
 
 1. **Explore a sound beyond A–U–M.** Enter a mantra or sound, inspect its filled oval, rising/falling body line, and live **Frequency** view together.
@@ -277,7 +316,7 @@ The primary test is direct interoceptive practice on sounds beyond A–U–M: lo
 
 ## Readings and preserved editions
 
-The [Māṇḍūkya Upaniṣad, verse 8](https://www.franpritchett.com/00indciv/04upan/txt_mandukya_upan.html) discusses Om in terms of A, U and M. The geometry comes from a personal observation. Studio uses that three-part reading for `ॐ`, `Aum`, `Om` and `Ohm`. Enter `ओम्` or `/om/` to compare O followed by M, and `oṃ` for the nasal mark.
+The [Māṇḍūkya Upaniṣad, verse 8](https://www.franpritchett.com/00indciv/04upan/txt_mandukya_upan.html) discusses Om in terms of A, U and M. The geometry comes from a personal observation. Studio uses that three-part reading for `ॐ`, `Aum`, `Om` and `Ohm`. Enter `/om/` for the distinct two-phoneme comparison.
 
 [Previous outline release](https://6d351b6f-lissajous-mantras.kilani-ramsey.workers.dev/) · [Previous Spectrum](https://www.ramseykilani.ca/mantras/?map=spectrum) · [Earlier Studio](https://www.ramseykilani.ca/mantras/?map=legacy) · [Classic archive](https://github.com/ramseykilani/Lissajous-Mantras/tree/dd8e1b202f22bab25909a46a131b6325ca12769b/classic)
 

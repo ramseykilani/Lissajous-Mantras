@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Seven sweeps · Lissajous Mantras</title>
+<link rel="stylesheet" href="./paper.css">
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="20" rx="17" ry="17"/><ellipse cx="20" cy="20" rx="17" ry="8"/><ellipse cx="20" cy="20" rx="8" ry="17"/></svg>Lissajous Mantras <span>Research</span></div>
+    <nav><a href="#timing">Test all seven</a><a href="#assumptions">Model settings</a><a href="#evidence">Evidence</a><button id="save">Save CSV <span>↓</span></button></nav>
+  </header>
+  <section class="intro">
+    <div><h1>Seven sweeps</h1><p>How much of the body map does each sound travel?</p></div>
+    <div class="choices" id="models" role="group" aria-label="Model">
+      <button value="published">Studio</button><button value="cubic">Cubic</button>
+      <button value="local" aria-pressed="true">Local</button><button value="measured">Fading influence</button>
+    </div>
+  </section>
+  <p class="note" id="note"></p>
+  <section id="sheet">
+    <div class="plate">
+      <div class="toolbar">
+        <div class="choices" id="views" role="group" aria-label="Plot">
+          <button value="power" aria-pressed="true">Spectrum</button>
+          <button value="path">Motion</button><button value="share">Power by region</button>
+        </div>
+        <label class="small">Guide
+          <select id="guide"><option value="studio">Seven chakras</option><option value="equal">Equal bands</option><option value="even">Even markers</option></select>
+        </label>
+      </div>
+      <div id="plot" role="group" aria-label="Select a sound to inspect"></div>
+      <div class="foot"><p id="legend"></p><p id="tally" aria-live="polite"></p></div>
+    </div>
+    <aside aria-label="Selected sound">
+      <div class="selected"><h2 id="activeName">Om</h2><span id="ipa"></span><span id="height"></span></div>
+      <div class="preview">
+        <div id="portrait"></div>
+        <canvas id="shape" width="420" height="420" aria-label="Changing aspect and area"></canvas>
+      </div>
+      <div class="transport">
+        <button id="play" aria-label="Play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2 18 10 5 18Z"/></svg></button>
+        <div class="scrub">
+          <svg id="line" viewBox="0 0 300 72" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <input id="phase" type="range" min="0" max="1000" value="500" aria-label="Position in the pass">
+        </div>
+        <span id="time">50%</span>
+      </div>
+      <dl id="numbers"></dl>
+    </aside>
+  </section>
+  <section class="range">
+    <div><h2>Om’s limits</h2><p id="rangeNote"></p></div>
+    <div class="sliders">
+      <label>Low <output id="startValue" for="start"></output><input id="start" type="range" min="0" max="95" value="0"></label>
+      <label>High <output id="endValue" for="end"></output><input id="end" type="range" min="5" max="100" value="100"></label>
+    </div>
+    <div class="options">
+      <div class="choices" id="spans" role="group" aria-label="Om presets">
+        <button value="0,100">Full</button><button value="16,92">16–92%</button><button value="0,95">0–95%</button>
+      </div>
+      <label class="check"><input id="shared" type="checkbox">Scale every sound with Om</label>
+    </div>
+  </section>
+  <details id="timing">
+    <summary>Where is Om’s final hum? · Test all seven regions</summary>
+    <div class="splitStudy">
+      <article class="humplot">
+        <div class="humhead">
+          <h3>Change the duration of M</h3>
+          <select id="durationPick" aria-label="Choose the duration of M"></select>
+        </div>
+        <p id="durationLine"></p>
+        <div id="humgraph" role="img" aria-label="Regional power versus the duration of M">
+          <span class="axis100">100%</span><span class="axis50">50%</span><span class="axis0">0%</span>
+          <svg id="durationChart" viewBox="0 0 500 150" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+        <input type="range" id="duration" value="333" min="50" max="1000" step="1" aria-label="Final portion of Om">
+        <div class="humticks"><span>5% of pass</span><output for="duration" id="durationValue">33.3%</output><span>100%</span></div>
+        <div class="humkey">
+          <span id="humPower"></span><span id="lastPower"></span><span id="humArea"></span>
+          <button id="durationCSV">Duration data ↓</button>
+        </div>
+      </article>
+      <section class="readings" aria-live="polite">
+        <h3>Can one rule cover all seven?</h3>
+        <p id="lowerSummary"></p>
+        <div><strong id="separateTitle"></strong><b id="separateFlag"></b></div>
+        <p id="separateReason"></p>
+        <div><strong id="combinedTitle"></strong><b id="combinedFlag"></b></div>
+        <p id="combinedReason"></p>
+        <p class="fine">Both tests require the first five to pass and Om to cross every region. The second asks whether the final portion has its area center and most of both its area and power in the sixth region. Disappearance is silent.</p>
+      </section>
+    </div>
+    <p class="guideFine">Moving the slider changes the analysis window only. The estimates for <a href="https://upasanayoga.org/SG-Tutor.htm">Aruna</a> and <a href="https://commons.wikimedia.org/wiki/File:Om.ogg">Dutta</a> use changes in two spoken Oṃ examples. Neither recording has a verified time for the start of M. The figures describe the model. The listener’s experience remains an open question.</p>
+    <div class="timings">
+      <div>
+        <h3>One curve, different timings</h3>
+        <p>With Studio markers, Om can reach Crown while most of the last third’s power sits in Brow. Here each row measures a different portion of the same pass. The first uses all of Om. The others keep only the time allotted to M.</p>
+        <p>Compare <a href="https://lakshminarayanlenasia.com/articles/Vijnanabhairava.pdf#page=73">three equal parts</a>, <a href="https://www.jcdr.net/article_fulltext.aspx?id=21111&amp;issn=0973-709x&amp;issue=6&amp;page=VC07+-+VC12&amp;volume=19&amp;year=2025">3 + 3 + 5 seconds</a>, a half-pass control and <a href="https://pubmed.ncbi.nlm.nih.gov/21654968/">5 + 10 seconds</a>. Durations are proportions here.</p>
+      </div>
+      <div>
+        <table><caption><span id="tailGuide">Studio markers</span> <span id="tailLimits"></span></caption>
+          <thead><tr id="tailHead"></tr></thead>
+          <tbody id="tailRows"></tbody>
+        </table>
+        <p id="thirdCenter"></p>
+        <p class="fine">Time counts each instant equally. Area gives larger ovals more weight. Power comes from a Fourier transform with earlier samples muted. Cutting the curve changes the spectrum. Try Equal bands above. The same last third can favor the seventh band instead.</p>
+      </div>
+    </div>
+  </details>
+  <details id="atlas">
+    <summary>Compare all 4,656 rising Om ranges</summary>
+    <div class="map">
+      <div class="mapintro">
+        <label>Assumption to check<select id="condition"></select></label>
+        <h2 id="rangeCount" aria-live="polite"></h2><p id="rangeReason"></p>
+        <p>Each square represents a start and end, at least five percentage points apart. Green pairs meet the condition. The dot follows the sliders. Select a square to try it.</p>
+        <p class="mapnote">Counts use Studio’s seven markers. Changing the display guide leaves these counts fixed.</p>
+      </div>
+      <figure>
+        <figcaption>End</figcaption><span>100%</span><span>5%</span>
+        <div class="chart"><canvas width="576" height="576" id="placements" tabindex="0" aria-label="Interactive range diagram"></canvas><i id="rangeDot"></i></div>
+        <div class="ticks">0% <b>Start</b> 95%</div>
+      </figure>
+      <div class="mapresults">
+        <h3>Among these pairs</h3><dl id="rangeCounts"></dl>
+        <p id="rangeChoice" aria-live="polite"></p>
+        <div class="stepper"><button id="prevPair">← Previous</button><button id="nextPair">Next pair →</button></div>
+        <a href="#sheet">Inspect this pass ↑</a>
+      </div>
+    </div>
+  </details>
+  <details id="assumptions">
+    <summary>Model settings</summary>
+    <p>Change the articulation rule or the clock. The guide only scores a finished curve. Disabled controls do not affect this model. Fading influence always uses Studio’s oval area.</p>
+    <div class="inputs">
+      <label>Reading at Brow<select id="sixth"><option value="palatal">Śaṃ · palatal</option><option value="retroflex">Ṣaṃ · retroflex</option></select></label>
+      <label>Carrier intervals<select id="bins"><option>128</option><option selected>256</option><option>384</option></select></label>
+      <label>Place spacing<select id="spacing"><option value="ordinal">Class order</option><option value="arc">Illustration · arc</option><option value="horizontal">Illustration · horizontal</option><option value="vowel">Measured /a/</option><option value="closure">MRI · lip closure</option><option value="custom">Adjust teeth to lips</option></select></label>
+      <label>Reference<select id="origin"><option value="dental">Teeth</option><option value="throat">Throat</option><option value="palatal">Palate</option><option value="retroflex">Retroflex</option><option value="labial">Lips</option><option value="labiodental">Teeth and lips</option><option value="studio">Half the place coordinate</option></select></label>
+      <label>Neighborhood<select id="width"><option value="bisect">Midpoints</option><option value="nearest">Nearest spacing</option><option value="fixed">One class step</option></select></label>
+      <label>Motion<select id="mode"><option value="local">Local aspect</option><option value="fade">Stronger taper</option><option value="full">Full aspect</option><option value="project">Studio path inside interval</option><option value="travel">Distance traveled</option></select></label>
+      <label>Clock<select id="clock"><option value="cosine">Half cosine</option><option value="acceleration">Minimum acceleration</option><option value="jerk">Minimum jerk</option></select></label>
+      <label>Studio motion <output id="mixValue" for="mix">0%</output><input id="mix" type="range" value="0" min="0" max="100" step="10"></label>
+    </div>
+    <div id="tract">
+      <div>
+        <h3>How far are the teeth from the lips?</h3>
+        <label for="gap">Fraction of the tract <output id="gapNumber" for="gap">25%</output></label>
+        <input id="gap" type="range" min="10" max="400" step="1" value="250">
+        <div class="choices" id="gapPresets" aria-label="Compare oral distances">
+          <button value="ordinal">Class order</button>
+          <button value="vowel">Vowel /a/</button>
+          <button value="closure">Lip closure</button>
+        </div>
+      </div>
+      <div>
+        <div id="tractMarks" aria-hidden="true"><span>Throat</span><span>Lips</span></div>
+        <div id="tractLine" aria-hidden="true"></div>
+        <p id="tractInfo"></p>
+        <p id="tractHits" aria-live="polite"></p>
+      </div>
+      <p class="tractCredit">The <a href="https://www.isca-archive.org/interspeech_2013/maeda13_interspeech.pdf#page=4">vowel estimate</a> comes from one French speaker. At closure, <a href="https://doi.org/10.5281/zenodo.18931763">MRI contours</a> give a proxy across 13 English speakers. The model still assumes three equal intervals behind the teeth. The illustration uses its own spacing.</p>
+    </div>
+    <div class="before">
+      <label class="check"><input id="refined" type="checkbox" checked>Labiodentals halfway from teeth to lips</label>
+      <label class="check"><input id="inset" type="checkbox" checked>2.5% margins</label>
+      <label class="check"><input id="reverse" type="checkbox">Mirror the place scale</label>
+      <button id="reset">Restore defaults</button>
+    </div>
+  </details>
+  <details id="inventory">
+    <summary>Other sounds with the same vowel and nasal ending</summary>
+    <p>All 28 simple oral onsets use the same rule. Repeated results show where the model loses a distinction. Percentages give each sound’s lowest and highest positions.</p>
+    <div id="others"></div>
+  </details>
+  <section id="evidence">
+    <h2>What held up in testing?</h2>
+    <article>
+      <h3 id="searchCount"></h3>
+      <p>Distinct motion predictions that put the first five short sweeps in their proposed regions. The search compared articulation, timing and width with the associations already known.</p>
+      <p id="controlCount"></p>
+      <p>The strongest challenge to the local rule comes from <a href="https://doi.org/10.5281/zenodo.6390598">measured articulation</a>. With the default settings and the French example’s decay, none of the five keeps a majority of power in its proposed region.</p>
+    </article>
+    <article>
+      <h3>How wide is a sound?</h3>
+      <div id="sounds" aria-label="Spectral diameter relative to Oṃ"></div>
+      <p>Typical changes in the <a href="https://upasanayoga.org/SG-Tutor.htm">reader’s voice</a>, relative to Oṃ at 1.00. Counts show the available examples from one speaker. Some sounds reach further than Oṃ.</p>
+    </article>
+    <article>
+      <h3 id="ratioDelta"></h3>
+      <p>Change from /a/ to /m/ in forehead vibration relative to throat in the <a href="https://huggingface.co/datasets/Cnam-LMSSC/vibravox">French validation sample</a>.</p>
+      <p id="deltaCI"></p>
+      <p>These results use fixed tests. Adjusting the illustration above leaves the measurements unchanged.</p>
+    </article>
+    <details class="explanation">
+      <summary>How to read these comparisons</summary>
+      <div class="prose">
+      <article><h3>Movement and power</h3>
+      <p>The vertical scale is a proposed body coordinate. A signal built from height and oval area produces the drawn spectrum. Its peaks describe the drawing. Vocal pitch and measured tissue vibrations have different units.</p>
+      <p>Each short sweep needs a smaller span than Om, more than half its in-band power in the proposed region, and every bin within 1% of peak power in that region. The guide scores the finished curve.</p>
+      <p>Om has a broad rising path. For this timing and shape the spectrum mirrors around the midpoint. A coarse frequency grid can sample one crest closer than the other. Read the listed peaks as samples.</p></article>
+      <article><h3>Brow and Crown</h3>
+      <p>One <a href="https://www.kumarainstitute.com/bija-mantras/">seven-sound practice</a> uses Sham at Brow and Om at Crown. The local model treats ś like y or ṣ like r. Changing the reading under Model settings shows the collision. A <a href="https://www.unicode.org/L2/L2015/15307-chakra-symbols.pdf#page=2">nasalized vowel</a> and the cluster kṣ fall outside the single-onset rule.</p>
+      <p>Another tradition places <a href="https://www.wisdomlib.org/hinduism/book/shat-cakra-nirupana-english/d/doc1144856.html">Om at Brow</a> with <a href="https://www.wisdomlib.org/hinduism/book/shat-cakra-nirupana-english/d/doc1144867.html">many letters at Crown</a>. A silent interval has zero power. Compare <a href="https://lakshminarayanlenasia.com/articles/Vijnanabhairava.pdf#page=73">navel to mouth</a> and <a href="https://www.swamiji.tv/video/4520/meditation-with-aum">navel to Crown</a> in Om’s range diagram.</p></article>
+      <article><h3>Testing the assumptions</h3>
+      <p>Repeated <a href="https://doi.org/10.5281/zenodo.2273898">tongue movements</a> favored a half cosine over the delayed cubic release. A local interval’s dental origin and width remain open questions.</p>
+      <p>The bars compare the 90th percentile of distances between 17 spectral frames, using 40 ms windows and level-normalized log-mel power. Each bar uses the median for its spelling from A. K. Aruna’s reading exercises. They measure a change in voice quality across an utterance. Neither isolated speech nor contact sensors establish a felt location.</p></article>
+      </div>
+    </details>
+  </section>
+  <footer>Local research edition <span>•</span> Silent playback <span>•</span> No personal data collected</footer>
+</main>
+<script type="module" src="./lab.ts"></script>
+</body>
+</html>

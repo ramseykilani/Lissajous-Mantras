@@ -1,0 +1,87 @@
+#editor:not(.browsing) #text-edit[hidden] + #repertoire {display:none}
+
+/* The instrument shortcut shows just the index. The title also gives
+   access to the text, pronunciation choices and body path editor. */
+.shape-mode {
+  #editor.browsing :is(.sources,#path-edit,#text-edit,#undo,#redo) {display:none}
+  #chooser[open]:has(.browsing,#text-edit:not([hidden])) {width:min(540px,100vw)}
+  #editor:where(.browsing,:has(#text-edit:not([hidden]))) .scroll {
+    --heading:56px;
+    padding-top:0;
+    scroll-padding-top:calc(var(--heading) + 147px);
+  }
+  #editor:where(.browsing,:has(#text-edit:not([hidden]))) .section-head {
+    position:sticky;top:0;z-index:3;height:var(--heading);margin:0 0 8px;padding-top:12px;
+    background:var(--sheet);
+  }
+  #editor.browsing .scroll {--heading:70px}
+  #editor.browsing .section-head {margin:0;padding-top:20px}
+  #editor #remix {font-size:13px;margin-block:0 6px;padding:6px}
+  #editor #mantra[rows="3"] {font-size:21px}
+  #preset-tools {
+    position:sticky;top:var(--heading);z-index:2;background:var(--sheet);
+    padding-block:9px 0;
+  }
+  #preset-search {
+    display:flex;align-items:center;gap:10px;min-height:44px;
+    padding:2px 6px 2px 13px;border:1px solid var(--line);border-radius:10px;
+    color:var(--dim);background:var(--sheet);
+  }
+  #preset-search:focus-within {border-color:var(--cinnabar);box-shadow:0 0 0 1px var(--cinnabar)}
+  #find-mantra {
+    flex:1;width:100%;background:none;padding:6px 0;border:0;outline:none;
+    font:400 16px/1.4 var(--sans);
+  }
+  #find-mantra::placeholder {color:var(--muted);font-size:14px;opacity:1}
+  #find-mantra::-webkit-search-cancel-button {display:none}
+  #clear-search {width:36px;height:36px;flex:none}
+  #preset-tabs {margin:6px 0 0;gap:6px}
+  #preset-tabs button {min-height:40px;font-size:14px}
+  #preset-tabs button[aria-pressed=true] {border-bottom-width:2px}
+  #preset-overview {padding:2px 0 0}
+  #preset-overview small {font-size:13px}
+  #toggle-collections {color:var(--rust);font-size:13px;padding:8px 0}
+  #presets {display:block}
+  #presets details {border-top:1px solid var(--line);padding-bottom:0}
+  #presets details[open] {padding-bottom:8px}
+  #presets summary {
+    display:flex;align-items:center;gap:10px;padding:14px 3px;white-space:normal;
+    text-align:left;list-style:none;color:var(--dim);
+  }
+  #presets summary::-webkit-details-marker {display:none}
+  #presets summary strong {font:600 14px/1.4 var(--sans);flex:1;color:inherit}
+  #presets summary small {font-size:12px;font-variant-numeric:tabular-nums}
+  #presets details[open] summary {color:var(--rust)}
+  #presets details[open] .glyph {transform:rotate(180deg)}
+  #presets button {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;
+    width:100%;min-height:52px;gap:3px 12px;padding:10px 12px;overflow-wrap:anywhere;
+  }
+  #presets button span {font:450 20px/1.25 var(--serif)}
+  #presets button span::first-letter {text-transform:uppercase}
+  #presets button small {text-align:right;font:400 12px/1.4 var(--sans)}
+  #presets button :is(bdi,em) {
+    grid-column:1/-1;min-width:0;display:block;
+    font:400 15px/1.5 var(--sans);color:var(--dim);
+  }
+  #presets button em {font:italic 17px/1.3 var(--serif)}
+  #presets button[aria-pressed=true] {padding-right:34px}
+  #presets button[aria-pressed=true]::after {top:12px;right:12px}
+  #no-presets {text-align:center;padding:24px 6px}
+  #no-presets button {margin:8px auto 0}
+}
+@media(max-width:460px) {
+  .shape-mode #preset-tabs button {font-size:13px}
+  .shape-mode #presets button small {max-width:100px}
+}
+@media(max-width:355px) {
+  .shape-mode #preset-tabs {gap:2px}
+  .shape-mode #preset-tabs button {font-size:12px}
+  .shape-mode #find-mantra::placeholder {font-size:12px}
+}
+@media(max-height:520px) {
+  .shape-mode #editor:not(.browsing):has(#text-edit:not([hidden])) .section-head {position:static}
+  .shape-mode #editor:not(.browsing) #preset-tools {top:0}
+  .shape-mode #editor.browsing .scroll {--heading:46px}
+  .shape-mode #editor.browsing .section-head {padding-top:4px}
+}

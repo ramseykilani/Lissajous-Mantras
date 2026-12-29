@@ -8,6 +8,8 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: { studio: "index.html" },
+      // Cache the growing text, IPA and source catalogue independently of the player.
+      output: { manualChunks: { readings: ["./src/phonetics/recitations.ts", "./src/phonetics/sources.ts"] } },
     },
   },
 });

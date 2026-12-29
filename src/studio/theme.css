@@ -45,7 +45,7 @@ html:not(.dark):has(body.shape-mode) {background:#fbf3e6;color-scheme:light}
   .group.light-group {background:none}
   .group.light-group button[aria-pressed=true] {background:var(--choice,#a64c2f10);border-color:transparent;color:var(--rust)}
   .glyph {width:20px;height:20px;stroke-width:1.55}
-  #to-editor,#to-stage {visibility:hidden;position:absolute;pointer-events:none}
+  #to-editor,#to-stage {visibility:hidden;position:absolute;left:0;pointer-events:none}
   #toast {background:#382f26;border-color:transparent;color:var(--sheet);box-shadow:0 6px 16px #33231120}
 }
 @media(prefers-reduced-motion:reduce) {

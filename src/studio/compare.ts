@@ -1,4 +1,5 @@
 import { chantingAxis, fullAxis } from "../math/ellipse";
+import { languageTag } from "../phonetics/recitations";
 import { appearanceChanges } from "./appearance";
 import { readSeed } from "./sounds";
 import { button, el, input, pressed, heightPercent } from "../dom";
@@ -49,7 +50,7 @@ export function compare(app:Studio,initial=app.design.axis ? "alternate" : "map"
       <section data-side="${i}">
         <div class="row"><h3 id="name-${i}"></h3><small id="read-${i}"></small></div>
         <canvas id="orbit-${i}" aria-label="Figure ${letter}"></canvas>
-        <div class="card-phrase"><strong id="dev-${i}" lang="sa"></strong><em id="name-phrase-${i}"></em></div>
+        <div class="card-phrase"><strong id="dev-${i}" dir="auto"></strong><em id="name-phrase-${i}"></em></div>
         <div class="mini-graph"><canvas id="plot-${i}" aria-label="Trajectory ${letter}"></canvas><i></i></div>
       </section>`).join("")}
     </div>
@@ -110,6 +111,7 @@ export function compare(app:Studio,initial=app.design.axis ? "alternate" : "map"
     el("comparison-note").textContent=note;
     scores.forEach((score,i)=>{
       el("dev-"+i).textContent=score.parsed.label;
+      el("dev-"+i).lang=languageTag(score.parsed.label);
       el("name-phrase-"+i).textContent=score.parsed.romanization;
     });
     load(t);

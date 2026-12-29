@@ -1,37 +1,11 @@
-import { readPhones, spell, type Phone } from "./notation.js";
+import { finalMah, hum, initialOm, longVa, part, shortNa, ya, type ReadingPart, type Recitation } from "./reading.js";
+import { arabicPrayers, christianPrayers, hebrewPrayers, jainPrayers, satNam, sikhPrayers, taiyi } from "./prayers.js";
+import { eastAsianChants, paliChants, tibetanChants } from "./buddhist.js";
+import { buddhistMantras, hinduMantras } from "./sanskrit.js";
 import type { SourceKey } from "./sources.js";
+export type { Recitation, ReadingPart } from "./reading.js";
 
-/** Each entry chooses a spoken reading. Heights never enter this catalogue.
- * Keep a syllable together even if its vowel moves or a coda adjoins the
- * next onset. Map the same IPA phones through the same Sanskrit basis. */
-export type ReadingPart = {
-  spelling:string; name:string; ipa:string; cue:string; phones:Phone[];
-};
-export type Recitation = {
-  id:string; label:string; reading:string; language:string; parts:ReadingPart[];
-  note:string; sources:SourceKey[]; aliases?:string[];
-};
-
-function part(name:string,ipa:string,cue:string,ending?:"anusvara"|"visarga"):ReadingPart {
-  const unknown=new Set<string>();
-  const phones=readPhones(ipa,unknown);
-  if(unknown.size || !phones.length) throw new Error("Unknown phone in "+ipa);
-  if(ending) {
-    // Preserve the Sanskrit sign when its chosen realization is [m] or [h].
-    const last=phones.at(-1)!;
-    if(last.symbol!==(ending==="anusvara" ? "m" : "h")) throw new Error("Check the ending of "+name);
-    phones[phones.length-1]={symbol:last.symbol,id:ending};
-  }
-  return {name,ipa,cue,phones,spelling:spell(phones.map(p=>p.id))};
-}
-
-const initialOm=part("oṃ","ɐum","Open the jaw, round the lips through u and close into m in one movement.");
 const nasalOm=part("oṃ","oːm","Begin on one long rounded o. Close the lips into a hum.","anusvara");
-const shortNa=part("na","n̪ɐ","Touch the teeth with the tongue and release into a short a.");
-const finalMah=part("maḥ","mɐh","Release m into a short a and let a soft breath follow.","visarga");
-const longVa=part("vā","ʋaː","Bring the lower lip near the upper teeth. Open into long ā.");
-const ya=part("ya","jɐ","Glide into a short a. Keep the two sounds connected.");
-const hum=part("hūṃ","ɦuːm","Breathe into a long rounded ū and finish with a hum.","anusvara");
 const nasalNote="This reading closes ṃ with a hum. Other recitations may nasalize the vowel.";
 const seed=(id:string,label:string,syllable:ReadingPart,ref:SourceKey,aliases:string[],note=nasalNote):Recitation=>({
   id,label,reading:syllable.name,language:"Sanskrit",parts:[syllable],note,aliases,sources:[ref,"sanskrit","nasal"]
@@ -129,13 +103,13 @@ export const unroundedMu:Recitation={
   id:"mu-unrounded",label:"[mɯ]",reading:"mu",language:"Japanese",
   parts:[part("mu","mɯ","Release the hum with the lips relaxed. Keep the tongue high.")],
   note:"An unrounded reading for comparison. Japanese [ɯ] can also have lip compression.",
-  sources:["mu","uvowel"],aliases:["mɯ","/mɯ/"]
+  sources:["mu","uvowel"],aliases:["mɯ","/mɯ/","Mu · unrounded"]
 };
 export const roundedMu:Recitation={
   id:"mu-rounded",label:"मु",reading:"mu",language:"Sanskrit",
   parts:[part("mu","mu","Release the hum into a short rounded u.")],
   note:"Use the rounded Sanskrit vowel as a reference for comparison with Japanese 無.",
-  sources:["sanskrit","uvowel"]
+  sources:["sanskrit","uvowel"],aliases:["Mu · rounded"]
 };
 
 export const world:Recitation[]=[{
@@ -152,8 +126,7 @@ export const world:Recitation[]=[{
   sources:["bismillah"],aliases:["بسم الله","بسم اللّٰه","بِسْمِ اللَّهِ","bismillah","bismi llah"]
 },{
   id:"sat-nam",label:"ਸਤਿ ਨਾਮੁ",reading:"Sat Nām",language:"Punjabi",
-  parts:[part("sat","sət̪","Use a short central vowel and touch the teeth for t."),
-    part("nām","naːm","Let the tongue release n into long ā, then close the lips.")],
+  parts:satNam,
   note:"This follows the recited Sat Naam form. The written final short vowel signs are silent here. Recitation schools can differ.",
   sources:["sat","punjabi","dental"],aliases:["sat nam","sat naam","ਸਤ ਨਾਮ","ਸਤਿਨਾਮ","ਸਤਿਨਾਮੁ"]
 },{
@@ -208,7 +181,7 @@ export const englishAy:Recitation={
   id:"amen-ay",label:"Ay-men",reading:"Amen",language:"English",
   parts:[part("ay","eɪ̯","Glide from e toward i."),englishAmen.parts[1]],
   note:"An alternative English reading with a moving first vowel. The final syllable is unchanged.",
-  sources:["amen"]
+  sources:["amen"],aliases:["Amen · ay-men"]
 };
 export const parallels:Recitation[]=[aum,{
   id:"om",label:"ओम्",reading:"om",language:"Sanskrit",
@@ -250,17 +223,32 @@ export const parallels:Recitation[]=[aum,{
   sources:["salam"],aliases:["سَلَام","salam","salaam"]
 }];
 
-export const catalogue=[...new Set([...mantras,...bija,...world,...parallels,unroundedMu,roundedMu,englishAy])];
+export const catalogue=[...new Set([...mantras,...bija,...world,...parallels,
+  ...hinduMantras,...buddhistMantras,...paliChants,...tibetanChants,...eastAsianChants,
+  ...arabicPrayers,...christianPrayers,...hebrewPrayers,...jainPrayers,...sikhPrayers,taiyi,
+  unroundedMu,roundedMu,englishAy])];
 export const studioCatalogue=catalogue.filter(r=>r.id!=="om" && r.id!=="om-nasal");
 const byLabel=new Map(catalogue.map(r=>[r.label,r]));
+const byId=new Map(catalogue.map(r=>[r.id,r]));
+export function recitation(id:string) {
+  const r=byId.get(id);
+  if(!r) throw new Error("Unknown recitation "+id);
+  return r;
+}
 export function profileFor(label:string) { return byLabel.get(label); }
+const languageTags:Record<string,string>={
+  Sanskrit:"sa","Sanskrit comparison":"sa",Tibetan:"bo","Modern Hebrew":"he",Arabic:"ar",Punjabi:"pa",
+  Japanese:"ja",Mandarin:"zh",Korean:"ko","Modern Greek":"el",English:"en","Pāli":"pi",Prakrit:"pra",
+  "Ecclesiastical Latin":"la","Aramaic · meditation reading":"arc","Egyptological convention":"egy",
+};
+export const languageTag=(label:string)=>languageTags[profileFor(label)?.language ?? ""] ?? "und";
 export const proxyText=(reading:Recitation)=>reading.parts.map(p=>p.spelling).join(" ");
 
 const key=(s:string)=>s.trim().normalize("NFC").toLowerCase().replace(/’/gu,"'")
   .replace(/[\s‐‑–—-]+/gu," ").replace(/[.!।॥]+$/u,"").trim();
 const titles=new Map<string,Recitation>();
 for(const r of catalogue) {
-  for(const title of [r.label,r.reading,...(r.aliases??[])]) {
+  for(const title of [r.label,r.reading,...(r.title ? [r.title] : []),...(r.aliases??[])]) {
     // A standalone Mu title selects the Japanese comparison. A Sanskrit
     // syllable or a bracketed IPA transcription retains its own gesture.
     if(key(title)==="mu" && r!==mu || key(title)==="amen" && r!==englishAmen) continue;

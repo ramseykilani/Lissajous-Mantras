@@ -119,7 +119,7 @@
 .mast .site-home {display:inline-flex;color:inherit;background:none;padding:0;border:0}
 .mast .site-home:hover {color:var(--mint)}
 /* Keep both published readings adjacent to the input. */
-#text-edit #presets.phrases {grid-template-columns:minmax(0,1fr)}
+#repertoire #presets.phrases {grid-template-columns:minmax(0,1fr)}
 #presets.phrases button {white-space:normal;overflow-wrap:anywhere;text-align:left}
 #mani-reading:not([hidden]) {display:grid;gap:7px;margin:12px 0 4px}
 #mani-reading .group {display:grid;grid-template-columns:1fr 1fr}
@@ -153,11 +153,16 @@
 #alternate-readings:not([hidden]),.lip-choices {
   display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:5px;margin:6px 0 10px;
 }
+#alternate-readings:has(> :nth-child(4)) {
+  grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;
+}
 #alternate-readings button,.lip-choices button {
   display:flex;flex-direction:column;min-width:0;gap:2px;
   padding:7px 1px;color:var(--muted);font-size:clamp(11px,1.1vw,13px);font-weight:400;
 }
 #alternate-readings button span,.lip-choices button span {font:18px/1.4 "Segoe UI",system-ui,sans-serif;color:var(--ink)}
+#alternate-readings:has(> :nth-child(4)) button span {font-size:16px}
+#alternate-readings:has(> :nth-child(4)) [aria-pressed=true] span {color:var(--mint)}
 #alternate-readings [aria-pressed=true],.lip-choices button[aria-pressed=true] {
   background:color-mix(in srgb,var(--mint) 9%,transparent);color:var(--mint);border-color:#6ba796;
 }
@@ -168,7 +173,9 @@
 .mu-panel .mu-samples small {display:block;white-space:normal;min-height:1.45em}
 #panel-body .reading-notes {border-left:2px solid var(--mint);padding:0 0 0 14px}
 #panel-body .reading-notes p {margin:6px 0 9px}
-.reading-sources {font-size:13px;line-height:1.7}
+.reading-sources {display:flex;flex-wrap:wrap;gap:3px 14px;font-size:13px;line-height:1.7}
+#panel .reading-sources .citation {display:flex;align-items:center;gap:2px;overflow-wrap:anywhere}
+#panel .reading-sources .glyph {width:1em;height:1em}
 #panel-body .reading-math {min-width:0;max-width:100%}
 #panel-body .reading-math summary {white-space:normal;line-height:1.4}
 .reading-math .results-scroll {overflow-x:auto}

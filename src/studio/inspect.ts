@@ -1,6 +1,7 @@
 import { testKnot } from "./trials";
 import { button, el, heightPercent, input, pressed } from "../dom";
 import { cycleCount, position } from "../math/curve";
+import { languageTag } from "../phonetics/recitations";
 import { perform } from "./score";
 import { canReadOm } from "./readings";
 import { readingNotes } from "./pronunciation";
@@ -13,7 +14,7 @@ import { display, esc, fader, icon, noteName, seconds, toast } from "./ui";
 
 export function phrase(score: Studio["score"]) {
   const p=score.parsed;
-  return `<div class="phrase"><div dir="auto">${esc(p.label)}</div>
+  return `<div class="phrase"><div dir="auto" lang="${languageTag(p.label)}">${esc(p.label)}</div>
     <em>${esc(p.romanization)}</em> <span>/${esc(p.ipa)}/</span></div>`;
 }
 const details = (s:Syllable) => `<span>${s.aspiration===1?"Aspirated":"Soft air"} · ${s.voice?"Voiced":"Unvoiced"} · ${pct(s.openness)} open</span>`;
@@ -264,7 +265,8 @@ export function help(app:Studio) {
     <p>Follow the ink, the moving point on the back and the pronunciation cue together. They show one instant. Area compares the shape to a full circle. Height follows the point from the base to the crown. For AUM the height rises as the shape position s falls.</p>
     <p>Select the THz reading to explore visible light. The wash follows the exact height between landmarks. Change the map to compare names at the same height. Turn off <strong>Color by height</strong> for a steady vermilion wash.</p>
     <p>Drag across the plot or select a letter to pause there. <strong>Details</strong> opens the controls for the figure, body landmarks and graphs without interrupting the pass.</p>
-    <p>Select the title to change the mantra or edit a path. The sliders beside Play open the letter, landscape, sound and practice controls. The menu beside Library includes comparisons, saving and exports.</p>
+    <p>Open <strong>Mantras</strong> or tap the magnifying glass to browse by tradition. Search by name, spelling, script or language. Select a reading to use it. Tap the current title to edit it or open <strong>Pronunciation</strong> for syllables, cues and sources.</p>
+    <p>The sliders beside Play open the letter, landscape, sound and practice controls. The menu beside Library includes comparisons, saving and exports.</p>
     <h3>One continuous movement</h3>
     <p>Letters are landmarks on a path you can follow in your mind or aloud. In AUM a tall, narrow shape opens through a circle, grows wide and disappears. Its area represents the feeling. Both ends are the same absence.</p>
     <p><strong>Area</strong> shows this instant, <strong>Frequency</strong> shows the filled oval alongside its live rotating complex phase and harmonic frequencies, <strong>Trail</strong> layers the whole pass and <strong>3D</strong> lays it out in time. The 0–1 position s controls the shape. Voice pitch in Hz is optional.</p>

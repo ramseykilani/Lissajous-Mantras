@@ -85,9 +85,13 @@ export function sweepTrack(rail:HTMLElement,hold?:(point:TimedTarget)=>void) {
     const width=rail.clientWidth,height=rail.clientHeight;
     if(!width) return;
     const placed:{x:number;y:number}[]=[];
+    // In a long verse even well-spaced letters can sit over the next turn
+    // of the curve. Keep outer labels, with the rest available on inspection.
+    const crowded=labels.size>8 && width<labels.size*16;
     for(const b of labels.values()){
       const x=parseFloat(b.style.left)*width/100,y=parseFloat(b.style.top)*height/100;
-      const dense=placed.some(a=>Math.abs(a.x-x)<40 && Math.abs(a.y-y)<27);
+      const dense=(crowded && Math.min(y,height-y)>8) ||
+        placed.some(a=>Math.abs(a.x-x)<40 && Math.abs(a.y-y)<27);
       b.classList.toggle("compact",dense);
       if(!dense) placed.push({x,y});
     }

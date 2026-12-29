@@ -270,7 +270,7 @@ export function stage(app:Studio) {
   button("expand").onclick=()=>expanded(!document.body.classList.contains("expanded"));
   document.addEventListener("keydown",e=>{
     if (app.open || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;
-    if (e.code==="Space" && !(e.target instanceof HTMLButtonElement)) {
+    if (e.code==="Space" && !(e.target instanceof HTMLButtonElement) && !(e.target instanceof Element && e.target.closest("summary"))) {
       e.preventDefault(); button("play").click();
     }
     if (e.key==="Escape") {

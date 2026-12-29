@@ -1,4 +1,5 @@
 import { button, download, input } from "../dom";
+import { languageTag, profileFor } from "../phonetics/recitations";
 import { compare } from "./compare";
 import { merge, readNotebook, type Notebook } from "./storage";
 import type { Studio } from "./studio";
@@ -7,9 +8,9 @@ import { esc, icon, stamp, toast } from "./ui";
 
 export function save(app:Studio) {
   const {parsed}=app.score;
-  const title=parsed.romanization.slice(0,60);
+  const title=profileFor(parsed.label)?.title ?? parsed.romanization.slice(0,60);
   app.show("Save composition",`
-    <div class="phrase"><strong lang="sa">${esc(parsed.label)}</strong><em>${esc(parsed.romanization)}</em></div>
+    <div class="phrase"><strong dir="auto" lang="${languageTag(parsed.label)}">${esc(parsed.label)}</strong><em>${esc(parsed.romanization)}</em></div>
     <label class="stack">Name<input type="text" id="piece-name" value="${esc(title)}" maxlength="80" autocomplete="off"></label>
     <small>Keep this performance and its editable composition on this browser. Each save creates a new entry.</small>
     <div class="row"><button id="to-library">Library</button><button class="accent" id="keep">Save</button></div>

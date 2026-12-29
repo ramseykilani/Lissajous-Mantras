@@ -14,6 +14,13 @@ Sound & pacing, the Chanting guide and Practice.
 Use the menu beside Library for the body path editor, comparisons,
 exports and help.
 
+Open Mantras or tap the magnifying glass on a phone.
+Choose Hindu, Buddhist or Other and open a collection. Search by name,
+script or language. Try Gayatri, Tibetan Tara, Pali or Waheguru.
+In Buddhist, search for Vasudara or Kurukulle to see four readings of
+each. Select the current title to switch endings or languages.
+Choose a result to use it. The Library holds your saved compositions.
+
 A, U and M mark one continuous sweep.
 A narrow filled shape grows round, widens and disappears. Both limits
 have zero area. Pick AUM, OM or None to change labels. Drag the graph
@@ -32,24 +39,20 @@ The continuous view removes the named regions.
 
 Fourier rebuilds the movement from frequencies, amplitudes and phases.
 For Aum, try O and M only to fit the two terms from two timed shapes.
-In World, choose Does Mu reverse Aum? to compare the paths.
+In Buddhist, choose Does Mu reverse Aum? to compare the paths.
 Switch between Japanese [mɯᵝ] and [mɯ], then try rounded Sanskrit [mu].
-Choose Pronunciation under any preset for the reading, sources and
+Select the current title, then Pronunciation for the reading, sources and
 proposed positions. Open Pronunciation.md for the full reading list.
-Use Test without hints to compare personal marks with and without the
-lip adjustment. Older observations keep their original predictions.
 For Om Mani Padme Hum, switch between Sanskrit and Tibetan. Compare
 all six syllables to inspect the same vowel position in each reading.
-Both begin with rounded o. Sanskrit pad becomes pe in this Tibetan reading.
+Sanskrit begins with A–U–M. Tibetan begins with rounded o.
+Sanskrit pad becomes pe in this Tibetan reading.
 
 One second of rest follows a full pass, including a solo selection.
 Change Between phrases in Sound & pacing to adjust or remove it.
 
-Test without hints lets you try a word in your mind or aloud. Draw the
-whole path or mark individual sounds before seeing the predictions.
-Compare the two rising ranges on the same report. My observations
-keeps Aum separate from tests on new words. Saving is
-optional. A saved drawing can also become a Body → Mantra draft.
+Try a word in your mind or aloud. On long verses, select a dot on the
+plot or use the arrow keys to inspect one sound at a time.
 
 Om & Amen compares words. Choose Compare side by side, then Aiṃ · Aim
 and Match endings to isolate the nasal mark. In Studio you can change

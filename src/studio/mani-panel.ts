@@ -58,14 +58,14 @@ function compareReadings(app:Studio) {
     return `<span>${i+1}</span>`+buttons.join("");
   }).join("");
   app.show("One mantra, two readings",`
-    <p>Both start with rounded <b>o</b>. The short <b>a</b> in Sanskrit <i>ma</i> returns in <i>pad</i>. In the Tibetan reading here, <i>pad</i> becomes <i>pe</i>.</p>
+    <p>The Sanskrit guide opens with <b>A–U–M</b>. The Tibetan guide starts on a rounded <b>o</b>. The short <b>a</b> in Sanskrit <i>ma</i> returns in <i>pad</i>. In the Tibetan reading here, <i>pad</i> becomes <i>pe</i>.</p>
     <div class="mani-table">
       <span></span><strong>Sanskrit</strong><strong>Tibetan</strong>
       ${cells}
     </div>
     <small>Select a syllable to pause on its vowel. Each percentage predicts the vowel’s height on your current body range. The path between vowels includes the consonants.</small>
     <details><summary>How the sounds are mapped ${icon("down")}</summary>
-      <p>The Sanskrit reading begins with ओं (oṃ). The separate A–U–M exercise spreads the opening into a full sweep. That expansion would add an extra A to this mantra.</p>
+      <p>In Sanskrit, ॐ follows the same continuous A–U–M movement as standalone Om. It flows straight into <i>ma</i> without a rest.</p>
       <p><b>Sanskrit</b> · ${esc(sanskrit.reading)}<br>${esc(proxyText(sanskrit))}</p>
       <p><b>Tibetan</b> · ${esc(tibetan.reading)}<br>${esc(proxyText(tibetan))}</p>
       <p>We use the second line as a Sanskrit approximation for each reading. The Tibetan guide uses n in place of ṇ, pe instead of pad and a final ng [ŋ]. The brackets give broad pronunciation cues. Recitations vary, especially in vowel length, nasal release and tone.</p>

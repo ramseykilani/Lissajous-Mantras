@@ -108,7 +108,7 @@ With body height defined as the Lissajous oscillator’s **horizontal energy sha
 
 Try [O and M only](https://www.ramseykilani.ca/mantras/?labels=om&view=fourier). The shorter reading has a linguistic motivation. [Sanskrit vowel combination](https://learnsanskrit.org/guide/core/vowel-combinations/) can merge a and u into o. The [Māṇḍūkya Upaniṣad, 8–12](https://www.franpritchett.com/00indciv/04upan/txt_mandukya_upan.html) reads Om through A, U and M and associates them with waking, dreaming and deep sleep. Neither source specifies the geometry.
 
-OM gives two landmarks on the same sweep. Both Fourier terms are present at **both** marks and everywhere between. Suppose we already know the allowed frequencies are zero and one turn per pass. At the O marker take the complex shape `zO` at `tO = 0.25`. At M take `zM` at `tM = 0.975`. Both times follow from the articulation rule below. Solve the two equations for the two unknown complex coefficients.
+OM gives two landmarks on the same sweep. Both Fourier terms are present at **both** marks and everywhere between. Suppose we already know the allowed frequencies are zero and one turn per pass. At the O marker take the complex shape `zO` at `tO = 1/3`. At M take `zM` at `tM ≈ 0.898917`. Both times follow from the articulation rule below. Solve the two equations for the two unknown complex coefficients.
 
 ```text
 q(t) = exp(2πit)
@@ -127,10 +127,10 @@ The result is exactly `C₀ = ½` and `C₁ = −½`. Any two distinct phases of
 
 | Reading | Six syllables | Syllable nucleus heights on the full scale |
 | --- | --- | --- |
-| [Sanskrit](https://www.ramseykilani.ca/mantras/?view=mani) | oṃ · ma · ṇi · pad · me · hūṃ | 50% (a→u→m), 2.5%, 85%, 2.5%, 70%, 50% |
-| [Tibetan practice](https://www.ramseykilani.ca/mantras/?view=mani&reading=tibetan) | om · ma · ni · pe · mé · hung | 25%, 2.5%, 85%, 70%, 70%, 50% |
+| [Sanskrit](https://www.ramseykilani.ca/mantras/?view=mani) | oṃ · ma · ṇi · pad · me · hūṃ | 50% (a→u→m), 2.5%, 12.5%, 2.5%, 6.25%, 50% |
+| [Tibetan practice](https://www.ramseykilani.ca/mantras/?view=mani&reading=tibetan) | om · ma · ni · pe · mé · hung | 25%, 2.5%, 12.5%, 6.25%, 6.25%, 50% |
 
-The source establishes the readings. **The percentages are predictions of our rule.** Notice how Sanskrit `oṃ` opens through the exact same `a → u → m` sweep as standalone `Om` (compressed into the opening of the continuous wave), while Tibetan *om* starts on rounded `o` (25%). The front vowels `i` (85%, brow) and `e` (70%, throat) rise high in the upper body; in Sanskrit, *ma* and *pad* drop back to short open `a` (2.5%) before rising to `e` (70%) in *me*, while Tibetan *pe* lifts directly to `e` (70%) and carries into *mé* (70%), finishing on velar `ṅ` (94%) instead of labial `m` (97.5%).
+The sources document readings. **The percentages are predictions of the current rule.** In Studio, Sanskrit `oṃ` opens with the same `a → u → m` movement as standalone Om, compressed into the first syllable. Tibetan *om* starts on rounded `o` (25%). The short vowel in Sanskrit *ma* returns in *pad* (2.5%). Tibetan *pe* leads directly into *mé* (6.25%). Both final vowels are rounded. The Tibetan guide ends on velar [ŋ] (50%) and the Sanskrit guide on labial [m] (97.5%).
 
 ## How other sounds enter the experiment
 
@@ -185,22 +185,22 @@ All other unpinned phrases flow continuously as one unbroken wave with no gaps b
   - Stops (`p, b, t, d, k, g, c, j`): `0.25` plain / `0.35` aspirated
   - Silent fade boundaries: `0.45`
 
-**A moving nucleus.** [Sanskrit ai and au](https://prakrit.info/vrddhi/grammar/chapter-1/) glide continuously inside one syllable from open `a` (2.5%) toward `i` (85%) or `u` (50%), passing the single labeled midpoint (`ai` 44%, `au` 25%) without adding an extra syllable. Because `aiṃ` rises through bright `i` (85%) under phonetic pacing, `aiṃ` and `aim` share the exact same `[m]` crown hum as `aum` while tracing a distinct vowel trajectory and harmonic spectrum.
+**A moving nucleus.** [Sanskrit ai and au](https://prakrit.info/vrddhi/grammar/chapter-1/) glide continuously within one syllable from open `a` (2.5%) toward `i` (12.5%) or `u` (50%). Each has one intermediate marker (`ai` 6.25%, `au` 25%). The chosen readings of `aiṃ` and `aim` share their glide and closing [m]. Compare them with `aum` to isolate the different vowel path and pacing.
 
-To open and close a partial sweep, extend the initial and final directions by up to 0.025. At an interior end the radius goes to zero smoothly over the extension. A single fixed position opens and closes in place with `ρ = sin(πt)`. If a body draft supplies explicit times, those times take precedence.
+To open and close a partial sweep, extend the initial and final directions in shape position by up to `(2/π) arcsin(√0.025) ≈ 0.1011`. This is the shape distance between silence and the 2.5% height landmark on the full range. At an interior end the radius goes to zero smoothly over the extension. A single fixed position opens and closes in place with `ρ = sin(πt)`. If a body draft supplies explicit times, those times take precedence.
 
 ## Mapping to the body and back
 
 Let `V` and `H` be the proposed heights approached near s = 1 and s = 0. Body heights run from 0 at the base to 1 at the crown.
 
 ```text
-height = H + s(V − H)
-s      = (height − H) / (V − H)
+height = V + (H − V) cos²(πs/2)
+s      = (2/π) arccos(√((height − V) / (H − V)))
 ```
 
 The **shape** covers the entire interval by construction. The **body** can cover any chosen subinterval. Replacing height with its reflection leaves every shape, Fourier coefficient, and optional pitch glide unchanged.
 
-Fresh work uses the whole [upward scale](https://www.ramseykilani.ca/mantras/?range=full) as the **settled basis** of the project. With `V = 0` and `H = 1`, height equals `1 − s`. For standalone AUM this gives `height(t) = t` throughout: A, U and M land at **2.5%, 50% and 97.5%**. The O mark is at 25%. The 0% and 100% limits are silent. A shorter phrase uses its actual landmarks on this same scale without any per-word rescaling.
+Fresh work uses the whole [upward scale](https://www.ramseykilani.ca/mantras/?range=full) as the **settled basis** of the project. With `V = 0` and `H = 1`, height equals `cos²(πs/2)`. For standalone AUM this gives `height(t) = (1 − cos(πt))/2`. A, U and M land at **2.5%, 50% and 97.5%**. The O mark is at 25%. The 0% and 100% limits are silent. A shorter phrase uses its actual landmarks on this same scale without any per-word rescaling.
 
 Rising Om aligns with both ancient textual accounts and the owner’s interoceptive experience. In [this translation of the Bhāgavata Purāṇa, 11.14.34](https://vedabase.io/en/library/sb/11/14/34/), the breath ascends to the heart and Om continues upward. A [modern nāda exercise](https://www.devvratyoga.com/learning-resources/nadanusandhana/) and [Ramakrishna Math guidance](https://www.rkml.org/downloads/wm24may13.pdf#page=1) likewise direct attention from the lower body through the middle toward the head. Rather than debating contrary directions for Om, we take rising Om as the foundation and use it to extrapolate to all other sounds.
 
@@ -224,7 +224,7 @@ Previously we drew seven equal bins at their midpoints. The first and last dots 
 
 ### Visible light as a guide to height
 
-Studio uses the same height `h = H + s(V − H)` for the rising plot, the body marker and the watercolor. This display convention assigns equal changes of optical frequency to equal changes in height. No center name or guide enters the calculation. The [limits of visibility vary](https://cie.co.at/eilvterm/17-21-003). We use the [380–780 nm interval](https://cie.co.at/publications/cie-disk-d002-rel-13) and the [vacuum speed of light](https://physics.nist.gov/cuu/Constants/Value/c.html).
+Studio uses the same height `h = V + (H − V) cos²(πs/2)` for the rising plot, the body marker and the watercolor. This display convention assigns equal changes of optical frequency to equal changes in height. No center name or guide enters the calculation. The [limits of visibility vary](https://cie.co.at/eilvterm/17-21-003). We use the [380–780 nm interval](https://cie.co.at/publications/cie-disk-d002-rel-13) and the [vacuum speed of light](https://physics.nist.gov/cuu/Constants/Value/c.html).
 
 ```text
 c       = 299792.458 nm · THz
@@ -244,11 +244,11 @@ The frequency midpoint is 586.6 THz, or 511.0 nm. A scale linear in wavelength w
 
 | Selected reading | R | s at the vowel | Full-axis height | Fraction of AUM retraced |
 | --- | ---: | ---: | ---: | ---: |
-| Japanese 無 [mɯᵝ], compressed | 0.5 | 0.4375 | 56.25% | 43.42% |
-| Japanese [mɯ], unrounded | 0 | 0.375 | 62.5% | 36.84% |
+| Japanese 無 [mɯᵝ], compressed | 0.5 | 0.4601 | 56.25% | 45.00% |
+| Japanese [mɯ], unrounded | 0 | 0.4196 | 62.5% | 39.92% |
 | Sanskrit मु [mu], rounded | 1 | 0.5 | 50% | 50% |
 
-The denominator is the marked AUM span, 0.975 − 0.025. Divide the distance from m to the vowel by that span. These fractions describe distance along s, excluding the two fades. None reaches O at 0.75 or A at 0.975.
+Divide the distance in shape position from m to the vowel by the marked AUM span in that same coordinate, about 0.8989 − 0.1011. These fractions exclude the silent fades. None reaches O at s = ⅔ or A at s ≈ 0.8989.
 
 See the [complete pronunciation audit](PRONUNCIATION.md) for the selected readings, approximation limits and sources.
 
@@ -265,10 +265,10 @@ The primary test is direct interoceptive practice on sounds beyond A–U–M: lo
 | Trial | Prediction under the current rule | What would call the rule into question |
 | --- | --- | --- |
 | AUM with three, two or no labels | The encoded path and 2-term Fourier spectrum (`½ − ½ e^{2πit}`) are identical. | A change in the rendered path points to an implementation error. A change in felt movement with the same path suggests the labels themselves matter to the person. |
-| Front vs. back vowels (`a, o, u, e, i`) | Vowels ascend from Root to Brow (`a 2.5% → o 25% → u 50% → e 70% → i 85%`), with closed hums at the crown (`m/ṃ 97.5%`). | Consistently feeling `i` or `e` lower than `u`, or `o` higher than `u`, would call the acoustic vowel ordering into question. |
-| Chakra bījas (`laṃ, vaṃ, raṃ, yaṃ, haṃ`) | Onsets step upward through the torso (`16% → 22% → 34% → 56% → 68%`), each opening into `a` and rising into the crown hum. | Feeling a different relative order across those five onsets would challenge the chakra-bīja alignment. |
+| Front vs. back vowels (`a, o, u, e, i`) | The rule gives `a` 2.5%, `o` 25%, `u` 50%, `e` 6.25% and `i` 12.5%. | Consistently feeling `i` or `e` higher than `u` would challenge the place-based vowel ordering. |
+| Chakra bījas (`laṃ, vaṃ, raṃ, yaṃ, haṃ`) | The five onsets start at 37.5%, 50%, 25%, 12.5% and 2.5%. Each opens into `a` and rises into the hum. | Feeling a consistent ascent across the five onsets would challenge the place-based order. |
 | Mu with compressed, unrounded, and rounded lips | Unrounding raises height: `[mu]` reaches 50% (circle), `[mɯᵝ]` reaches 56.25%, and `[mɯ]` reaches 62.5%. | Feeling unrounded `[mɯ]` drop *lower* than rounded `[mu]` would invert the lip-rounding sign; feeling no difference would challenge adding the lip term. |
-| *Oṃ maṇi padme hūṃ* (Sanskrit vs. Tibetan) & *So Haṃ* | Sustained vowels and hums hold the rhythm while `ṇi/ni` rises to 85% and `me/pe` sits at 70%; Sanskrit *pad* drops to 2.5% while Tibetan *pe* stays high at 70%. | Feeling *pad* and *pe* move identically, or feeling stops dominate the rhythm, would challenge the height and beat-weight rules. |
+| *Oṃ maṇi padme hūṃ* (Sanskrit and Tibetan) | The vowel in *ṇi/ni* reaches 12.5%. Sanskrit *pad* returns to 2.5% and Tibetan *pe* reaches 6.25%. The last nasal stays at 50% in Tibetan and rises to 97.5% in Sanskrit. | Feeling identical paths at *pad* and *pe*, or in the two nasal releases, would challenge these predictions. |
 | Body → Mantra suggestions | Chantable syllables and hums cover 0–100% cleanly without bare stops. | Practicing a suggested syllable and reliably feeling it in a different region points to where the sound table needs revision. |
 
 1. **Explore a sound beyond A–U–M.** Enter a mantra or sound, inspect its filled oval, rising/falling body line, and live **Frequency** view together.

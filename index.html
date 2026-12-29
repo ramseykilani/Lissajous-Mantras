@@ -49,13 +49,14 @@
       <button class="plain icon" id="help" data-icon="help" title="How it works" aria-label="How it works"></button>
     </div>
     <div class="shape-only actions">
+      <button id="browse-mantras" data-icon="search" aria-label="Browse mantras" aria-haspopup="dialog" aria-controls="chooser" title="Browse mantras and chants">Mantras</button>
       <button id="details" aria-label="Details" aria-controls="stage" aria-expanded="false" data-icon="plot" title="Show or hide map and graph controls">Details</button>
       <button id="theme-toggle" aria-label="Switch to dark mode" data-icon="moon"></button>
       <button id="menu-button" popovertarget="studio-menu" data-icon="menu" aria-label="Studio menu" title="Studio menu"></button>
     </div>
   </header>
   <div id="studio-menu" class="shape-only sheet" popover>
-    <button id="edit-phrase" data-icon="type">Choose mantra</button>
+    <button id="edit-phrase" data-icon="search">Browse mantras</button>
     <button id="edit-path" data-icon="path">Create body path</button>
     <div id="compose-actions"></div>
     <div id="record-actions"></div>
@@ -150,10 +151,26 @@
             <button id="mani-compare" class="plain highlight" aria-haspopup="dialog">Compare all six syllables ⇄</button>
           </div>
           <button id="remix" class="full" data-icon="path">Edit as a body path</button>
-          <div id="preset-tabs" aria-label="Preset categories" role="group">
-            <button aria-pressed="true">Mantras</button><button title="Seed sounds">Bīja</button><button>World</button><button>Om &amp; Amen</button>
+        </section>
+        <section id="repertoire" aria-label="Mantras and chants">
+          <div id="preset-tools">
+            <div id="preset-search" class="shape-only">
+              <span data-icon="search"></span>
+              <input type="search" id="find-mantra" dir="auto" autocomplete="off" spellcheck="false" enterkeyhint="search"
+                aria-label="Search mantras and chants" aria-controls="presets" placeholder="Search by name, script or language">
+              <button id="clear-search" class="plain icon" aria-label="Clear search" data-icon="close" hidden></button>
+            </div>
+            <div id="preset-tabs" aria-label="Preset categories" role="group"></div>
+            <div id="preset-overview" class="shape-only row">
+              <small id="preset-count" role="status"></small>
+              <button id="toggle-collections" class="plain" aria-controls="presets">Expand all</button>
+            </div>
           </div>
           <div id="presets"></div>
+          <div id="no-presets" hidden>
+            <p>No matching readings. Try another spelling or a different tradition.</p>
+            <button id="reset-presets" class="plain highlight">Show all readings</button>
+          </div>
           <button id="compare-nasals" class="plain highlight" aria-haspopup="dialog" hidden>Compare Aiṃ and Aim ⇄</button>
           <button id="compare-mu" class="shape-only plain highlight" aria-haspopup="dialog">Does Mu reverse Aum? ⇄</button>
           <div id="sound-words" hidden></div>

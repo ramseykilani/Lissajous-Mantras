@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "pronunciation": "node scripts/pronunciation.mjs",
     "portable": "node scripts/build-portable.mjs",
     "test": "vitest run"
   },

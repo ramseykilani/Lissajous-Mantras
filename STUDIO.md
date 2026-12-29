@@ -8,7 +8,7 @@ This is a creative instrument. Its coordinates and sound families are design cho
 
 Studio opens with Aum. The ink, body marker, line on the spectrum, pronunciation cue and timeline move together. On a phone the drawing and spectrum sit side by side below the oval. Select the mantra title to edit the text, choose another reading or switch to **Body → Mantra**. Select a letter on the plot to pause there. Drag on the plot or use the playback slider to move through the phrase.
 
-Try **U**. The ink is a circle at 100% of its maximum area. The point is halfway up the body, near Heart. The rising plot shows height `0.5`. The green circle reads **587 THz · 511 nm**. A quarter and three quarters of the way through, the area is about 71% in both places. One oval is tall and the other is wide. The predicted heights are 25% and 75% on the default rise. The warm and cool ovals have the same paper grain.
+Try **U**. The ink is a circle at 100% of its maximum area. The point is halfway up the body, near Heart. The rising plot shows height `0.5`. The green circle reads **587 THz · 511 nm**. A quarter and three quarters of the way through, the area is about 71% in both places. One oval is tall and the other is wide. The predicted heights are about 14.6% and 85.4% on the default rise. The warm and cool ovals have the same paper grain.
 
 | 20% up · 644 nm | 50% up · 511 nm | 80% up · 423 nm |
 | --- | --- | --- |
@@ -17,6 +17,26 @@ Try **U**. The ink is a circle at 100% of its maximum area. The point is halfway
 Open **Details** to change the figure, landmarks or plot in place. The closest name is highlighted beside the figure. The number below it is the continuous predicted height. Try another guide at U and check that the point stays put. Switch to **Shape s** to see why the same oval moves down the shape scale as its body prediction rises. Close **Details** to keep following it with fewer controls.
 
 The sliders beside Play open **Letters**, **Theme**, **Color by height**, **Landscape**, **Sound & pacing**, **Chanting guide** and **Practice**. Turn off **Landscape** for plain paper. The outer corners button expands the view. The menu beside **Library** includes the body path editor, **Hum**, **Compare**, saving, export and help.
+
+### Find a reading
+
+Open **Mantras** at the top or tap the magnifying glass on a phone. You can also use **Browse mantras** in the menu. Browsing leaves your text, body path and playback alone. Close the list and reopen it to pick up where you left off. Choose a reading to put it on the instrument. **Undo** restores the previous composition.
+
+Tap the current title to open the editor. The text area is your composition. The same searchable list sits below the editor controls. **Library** still holds your own saved work.
+
+- **All** contains one entry per reading. Expand a collection or use **Expand all**. The numbers count readings. **Collapse all** brings back the headings.
+- **Hindu** groups breath practice, verses, invocations, Mahāvākyas and bījas. Try `Gayatri`, `Om Namah Shivaya` or `Hare Krishna`.
+- **Buddhist** includes the Maṇi and Tārā readings, sūtras, Vajrayāna, Pāli and East Asian practice. Try `Tara` to see the three readings together, or `Tibetan Tara` for just one. Open **Pure Land** to compare Japanese, Korean, Mandarin and Sanskrit forms.
+- **Other** groups Sikh, Jain, Islamic, Christian, Jewish, Bahá’í and Daoist practices under their own names. Historical and phonetic comparisons have a separate heading.
+- **Bīja** is a shortcut to Om and the seed sounds. **Om & Amen** keeps the side-by-side comparisons.
+
+Under **Buddhist → Vasudhārā & Kurukullā**, search for `Vasudara` or `Kurukulle` to see four readings of each. Try `Tibetan Kurukulle` for the soha ending or `Om Kurukulle Hrih Svaha` for the Sanskrit formula. Open the current title to switch versions. Under **Short invocations** you’ll find Jambhala, Mārīcī, Cundī, Sitātapatrā, Vajrapāṇi, Bhṛkuṭī and Hārītī.
+
+Search works within the selected tab. Try `pali` for Pāli, `shivaya` for śivāya, or paste a spelling such as `南無阿弥陀仏` or `سبحان الله`. **Enter** chooses a sole result. With several results, **Enter** or **↓** moves to the first visible reading. Use **Tab** to move through the rest and **Space** to open a heading. **Escape** in a populated search field clears it. Press it again to close the chooser. If a match exists in another tradition, **Search all traditions** keeps your query.
+
+Long verses have a short stage title. On a crowded plot, select any dot or use the arrow keys to reveal its sound. Select the title and **Pronunciation** for the full text, romanization, IPA and source notes. Maṇi, Green Tārā, Vasudhārā, Kurukullā, Medicine Buddha and Vajra Guru each have Sanskrit and Tibetan choices. Adjust **Sound & pacing** to give a longer verse more time. The rest comes after the entire pass.
+
+To open a collection directly, append `?set=all`, `?set=hindu`, `?set=buddhist`, `?set=world`, `?set=bija` or `?set=om` to the Studio address. A whole name or original spelling can select a reading, for example `?set=hindu&mantra=gayatri`. Search keywords are only for browsing. They have no effect on how custom text sounds.
 
 ### Light and dark mode
 
@@ -44,7 +64,7 @@ Turn off **Color by height** in the sliders beside Play to use the original verm
 
 The [A–U–M hypothesis](HYPOTHESIS.md) starts with one movement you can imagine or voice. **Area** shows its filled interior. The figure disappears at zero area. **Frequency** displays the filled oval, live rotating complex phase vectors, and harmonic spectrum bars moving together in real time. **Trail** adds other moments and **3D** arranges them along a time axis. **Prediction** opens the rule. **Range** changes the proposed body limits. Rising AUM is the settled basis.
 
-**Body height** is the default plot. In a full rising AUM, height equals `1 − s`. The plot and the point move up together. **Shape s** (`?plot=shape`) uses the aspect of the oval. Tall is near 1 and wide is near 0. In AUM `s` falls at constant speed and the area follows `sin(πt)`. Other phrases use phonetic pacing so sustained vowels and hums carry the rhythm.
+**Body height** is the default plot. In a full rising AUM, height equals `cos²(πs/2)`. The plot and the point move up together. **Shape s** (`?plot=shape`) uses the aspect of the oval. Tall is near 1 and wide is near 0. In AUM `s` falls at constant speed and the area follows `sin(πt)`. Other phrases use phonetic pacing so sustained vowels and hums carry the rhythm.
 
 Select **AUM**, **OM** or **None** to use three, two or zero labels. These settings change the landmarks and preserve the movement. Click a marker to inspect an instant or drag across the plot. **None** also hides the lettering in practice, PNG and GIF output. [Open the expanded sweep](https://www.ramseykilani.ca/mantras/?view=sweep).
 
@@ -52,17 +72,17 @@ Select **AUM**, **OM** or **None** to use three, two or zero labels. These setti
 
 **Range** starts at 0% → 100% for new work. AUM crosses the span once. Shorter movements keep their own positions. **Belly to head** tries 16% → 92%. Select **Use this range** to commit. The [hypothesis](HYPOTHESIS.md) explains the mathematical assumptions and the historical references.
 
-**World → Does Mu reverse Aum?** shows AUM, Mu and a full time reversal side by side. Choose compressed [mɯᵝ], unrounded [mɯ] or rounded [mu]. **Match shared span** aligns the interval covered in both directions. **Body height** uses the current range. **Try** opens that reading.
+**Buddhist → Does Mu reverse Aum?** shows AUM, Mu and a full time reversal side by side. Choose compressed [mɯᵝ], unrounded [mɯ] or rounded [mu]. **Match shared span** aligns the interval covered in both directions. **Body height** uses the current range. **Try** opens that reading.
 
-**Pronunciation** under the text shows the selected reading, syllables and sources. Expand **How these sounds map to the body** to see the numerical choices. The [pronunciation audit](PRONUNCIATION.md) explains the IPA refinements and the limitations of the Sanskrit approximations. **Om & Amen → Amen** offers both English openings. **Mantras** includes *so haṃ* and **Bīja** includes the chakra bījas (*laṃ, vaṃ, raṃ, yaṃ, haṃ*).
+**Pronunciation** under the text shows the selected reading, syllables and sources. Expand **How these sounds map to the body** to see the numerical choices. The [pronunciation audit](PRONUNCIATION.md) explains the IPA refinements and the limitations of the Sanskrit approximations. **Om & Amen → Amen** offers both English openings. **Hindu → Om & breath** includes *so haṃ* and **Bīja** includes the chakra bījas (*laṃ, vaṃ, raṃ, yaṃ, haṃ*).
 
-[Om Mani Padme Hum](https://www.ramseykilani.ca/mantras/?view=mani) has two readings. Select **Sanskrit** or **Tibetan** to switch at the same syllable. Use **Compare all six syllables** to pause on a vowel. O in *oṃ* and a in *ma* have different targets, while `i` rises to 85% (brow) and `e` to 70% (throat). Sanskrit *pad* returns to short a (2.5%), whereas Tibetan *pe* stays at e (70%).
+[Om Mani Padme Hum](https://www.ramseykilani.ca/mantras/?view=mani) has two readings. Select **Sanskrit** or **Tibetan** to switch at the same syllable. Use **Compare all six syllables** to pause on a vowel. Sanskrit *oṃ* follows A–U–M. Tibetan *om* begins with rounded o. On the default scale the vowel in Sanskrit *pad* returns to short a (2.5%) and Tibetan *pe* uses e (6.25%).
 
 **Fourier** compares the encoded path with an inverse transform of its complex frequency components. Switch between area and position, inspect the recovered shape, remove components or switch off phase. For AUM try **O and M only**. Two timed observations determine both coefficients if we assume a fixed term and one rotation. **All 256 samples** independently identifies the frequencies. Export the 256 original coefficients as CSV. The [mathematics](HYPOTHESIS.md) distinguishes position, frequency per pass, frequency per sample and optional pitch in Hz.
 
 Studio opens in **Mantra → Body** with Aum. On a phone, tap the mantra title to reveal the editor. Close it to return to the two drawings. Try the prediction silently or aloud and share observations directly with the owner.
 
-Choose **Om & Amen** for [12 readings and their sources](SOUNDS.md). **Compare side by side** has two word selectors and a shared clock. **Match endings** holds the actual last sound in each word. The map selector changes the interpretation of the same words. Choosing a word puts its spelling in the editor and selects its pronunciation.
+Choose **Om & Amen** for [comparisons and their sources](SOUNDS.md). **Compare side by side** has two word selectors and a shared clock. **Match endings** holds the actual last sound in each word. The map selector changes the interpretation of the same words. Choosing a word puts its spelling in the editor and selects its pronunciation.
 
 **Graphs & math** opens additional plots and equations. **Shape s** and **Body height** return to the continuous timeline. The previous opening pattern is available as **Rising current** at `/?study=rise`.
 

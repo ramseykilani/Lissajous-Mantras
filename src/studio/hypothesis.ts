@@ -68,12 +68,15 @@ export function hypothesis(app:Studio) {
 width radius  = cos(πs/2)
 height radius = sin(πs/2)
 relative area = sin(πs)
-body = H + s(V − H)</pre>
+body = V + (H − V) cos²(πs/2)</pre>
       <p>Both ends have zero area. Nothing is visible there and no body point is asserted. V and H set the body range as the shape approaches those limits.</p>
-      <p>Beyond Om, each sound begins from an acoustic vocal-tract and Sanskrit chakra-bīja resonance height h₀ (so s₀ = 1 − h₀): open vowels rise from Root to Brow (a 2.5%, o 25%, u 50%, e 70%, i 85%), nasals cluster in the head (ṇ 88% to m/ṃ 97.5%), chakra bīja glides ascend through the torso (l 16%, v 22%, r 34%, y 56%, h 68%), and stops step upward from lips to palate with voicing (−4%) and aspiration (+4%) shifts.</p>
-      <pre>s = clamp(s₀ + ⅛(R − R₀) + 0.04(g − g₀), 0.025, 0.975)</pre>
-      <p>R runs from 0 for unrounded to 1 for rounded (½ for Japanese lip compression). Rounding lengthens the vocal tract and lowers body height (raises s by ⅛); unrounding raises height (lowers s by ⅛). Closing the lips for m requires no rounding.</p>
-      <p>Standalone AUM keeps exact constant speed. Other phrases pace themselves by natural phonetic rhythm: long vowels sustain longest, closing hums linger, and brief stops pass quickly unless you pin your own timing points.</p>
+      <p>For other sounds, Studio starts with the chosen pronunciation. Each sound uses a Sanskrit base gesture. Its place of articulation L runs from throat (0) to lips (1). N is 1 for a nasal and 0 otherwise. Their average gives a starting height.</p>
+      <pre>h = (L + N)/2 − (R − R₀)/8
+h = clamp(h, 0.025, 0.975)
+s = (2/π) arccos(√h)</pre>
+      <p>R₀ is the base rounding. R is the chosen rounding, from 0 for relaxed lips to 1 for rounded lips. We try ½ for Japanese lip compression. Closing the lips for m requires no rounding.</p>
+      <p>For example, try the two readings of Maṇi. In Sanskrit, the vowel of <i>pad</i> returns to a. In Tibetan, <i>pe</i> goes to e. On the full range these vowels reach ${percent(bodyAt(verticality(getTarget("a")),fullAxis))} and ${percent(bodyAt(verticality(getTarget("e")),fullAxis))}. The pronunciation guide lists each sound and its predicted height.</p>
+      <p>Long vowels and closing hums take more time than brief stops. The pace stays continuous between words. Openness and nasality also affect the size of the oval.</p>
       <small>Now · ${frame.ellipse!.area ? `${shapeName(frame.ellipse!.v)} · s = ${frame.ellipse!.v.toFixed(4)} · area ${percent(frame.ellipse!.area)}` : "No area"}</small>
     </details>
     <details><summary>Om, Aum and the original observation ${icon("down")}</summary>

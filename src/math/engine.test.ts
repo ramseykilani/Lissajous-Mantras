@@ -23,8 +23,9 @@ describe("shared phonetic inventory", () => {
       expect(parseMantra(script).label).toBe(deva);
     }
   });
-  it("reports out-of-inventory IPA", () => {
-    expect(parseMantra("/kʰɐθ/").unknown).toEqual(["θ"]);
+  it("accepts the dental fricative in Maranatha and reports out-of-inventory IPA", () => {
+    expect(ids("/θa/")).toEqual(ids("स"));
+    expect(parseMantra("/kʰɐθɬ/").unknown).toEqual(["ɬ"]);
   });
   it("distinguishes every vowel, stop, nasal and approximant by its sampled trajectory", () => {
     const inventory = [..."अआइईउऊऋॠऌॡएऐओऔऍऑकखगघङचछजझञटठडढणतथदधनपफबभमयरलवळशषसह", "क़","ख़","ग़","ज़","ड़","ढ़","फ़","य़"];

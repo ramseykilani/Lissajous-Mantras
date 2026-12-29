@@ -46,6 +46,7 @@ body.shape-mode:has(#chooser[open]) {overflow:hidden}
   #presets button:hover {background:var(--faint)}
   #presets small {color:var(--dim);font:13px/1.5 var(--sans)}
   #editor .pick select,#alternate-readings button {background:var(--black);color:var(--ink)}
+  #alternate-readings button[aria-pressed=true] {border-color:var(--cinnabar);background:var(--choice,#b6402410)}
   #editor .knot {background:none;color:var(--ink);border-color:var(--line);border-radius:10px}
   #editor .knot[aria-pressed=true] {background:var(--black);border-color:var(--cinnabar)}
   .knot .number,.knot .syllable {color:var(--rust);border-color:var(--line);box-shadow:none}

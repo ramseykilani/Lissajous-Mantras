@@ -1,4 +1,5 @@
 import { button, el, pressed } from "../dom";
+import { languageTag, profileFor } from "../phonetics/recitations";
 import { icon } from "./ui";
 import type { Studio } from "./studio";
 
@@ -10,9 +11,12 @@ export function workspace(app:Studio) {
   const query=new URL(location.href).searchParams;
   const body=document.body;
   const editor=el("editor"), chooser=el<HTMLDialogElement>("chooser");
+  const scroll=editor.querySelector<HTMLElement>(".scroll")!;
+  let browsing=false,browseTop=0,pathTop=0;
   const main=document.querySelector("main")!;
   const wide=matchMedia("(min-width:960px)");
   const choose=button("choose"), details=button("details"), stage=el("stage");
+  let opener=choose;
   const elapsed=el("elapsed"), length=el("length");
   const menu=el("studio-menu"), options=el("play-options");
   const locations=new Map<Node,Comment>();
@@ -77,15 +81,19 @@ export function workspace(app:Studio) {
     stage.classList.toggle("details",show);
     stage.classList.toggle("bare-sweep",bare && expanded);
     body.classList.toggle("with-details",show);
-    // Inverse work keeps the editable targets next to their controls on desktop.
-    const pinned=editing && app.body && wide.matches && !expanded;
+    // The dedicated browser borrows the editor's list. Opening it never
+    // switches a body draft to text or adds anything to the undo history.
+    editor.classList.toggle("browsing",browsing);
+    el("editor-title").textContent=browsing ? "Browse mantras" : app.body ? "Your body path" : "Your mantra";
+    button("dismiss-editor").setAttribute("aria-label",browsing ? "Close mantra browser" : "Close editor");
+    const pinned=editing && !browsing && app.body && wide.matches && !expanded;
     body.classList.toggle("editing-path",pinned);
-    choose.setAttribute("aria-expanded",String(editing));
-    if(editing && !pinned && !expanded) {
+    choose.setAttribute("aria-expanded",String(editing && !browsing));
+    if((editing || browsing) && !pinned && !expanded) {
       if(!chooser.open) {
         chooser.append(editor);
         chooser.showModal();
-        editor.querySelector<HTMLElement>(".scroll")!.scrollTop=0;
+        scroll.scrollTop=0;
       }
     } else {
       if(chooser.open) chooser.close();
@@ -93,9 +101,14 @@ export function workspace(app:Studio) {
     }
   }
   function setEditing(show:boolean) {
-    editing=show;
+    const leaving=browsing && !show;
+    if(leaving) {
+      browseTop=scroll.scrollTop;
+      browsing=false;
+    } else editing=show;
     layout();
-    if(!show && !app.open && !body.classList.contains("expanded")) choose.focus({preventScroll:true});
+    if(leaving && editing) scroll.scrollTop=pathTop;
+    if(!show && !app.open && !body.classList.contains("expanded")) opener.focus({preventScroll:true});
   }
   details.onclick=()=>{
     inspect=!inspect;
@@ -104,7 +117,10 @@ export function workspace(app:Studio) {
     layout();
     app.plotUpdate();
   };
-  choose.onclick=()=>setEditing(!editing);
+  choose.onclick=()=>{
+    opener=choose;
+    setEditing(!editing);
+  };
   button("end-solo").onclick=()=>app.toggleSolo();
   button("dismiss-editor").onclick=()=>setEditing(false);
   chooser.oncancel=e=>{e.preventDefault();setEditing(false);};
@@ -112,11 +128,18 @@ export function workspace(app:Studio) {
     if(e.target===chooser) setEditing(false);
   };
   wide.addEventListener("change",layout);
-  button("edit-phrase").onclick=()=>{
-    button("text-source").click();
-    setEditing(true);
+  button("browse-mantras").onclick=button("edit-phrase").onclick=e=>{
+    opener=e.currentTarget===button("browse-mantras") ? button("browse-mantras") : button("menu-button");
+    pathTop=scroll.scrollTop;
+    browsing=true;
+    layout();
+    scroll.scrollTop=browseTop;
+    if(matchMedia("(pointer:fine)").matches && !el("preset-search").hidden) {
+      el("find-mantra").focus({preventScroll:true});
+    }
   };
   button("edit-path").onclick=()=>{
+    opener=button("menu-button");
     button("body-source").click();
     setEditing(true);
   };
@@ -131,7 +154,8 @@ export function workspace(app:Studio) {
     },true);
   }
   editor.addEventListener("click",event=>{
-    if(current && (event.target as Element).closest("#presets button")) setEditing(false);
+    const item=(event.target as Element).closest("#presets [data-model], #sound-words [data-word]");
+    if(current && item && (browsing || item.hasAttribute("data-model"))) setEditing(false);
   });
   el<HTMLTextAreaElement>("mantra").addEventListener("keydown",e=>{
     if(current && e.key==="Enter" && !e.isComposing && !e.shiftKey) {
@@ -141,6 +165,11 @@ export function workspace(app:Studio) {
   });
   document.addEventListener("keydown",e=>{
     if(!current || app.open || e.key!=="Escape") return;
+    if(e.target instanceof HTMLInputElement && e.target.id==="find-mantra" && e.target.value && !e.isComposing) {
+      e.preventDefault();
+      button("clear-search").click();
+      return;
+    }
     if(chooser.open || options.matches(":popover-open") || menu.matches(":popover-open")) {
       e.stopPropagation();
     } else if(editing && !body.classList.contains("expanded")) {
@@ -161,19 +190,22 @@ export function workspace(app:Studio) {
       editing=app.body || query.has("set") || query.get("view")==="mani";
     }
     if(previousSource!==undefined && previousSource!==app.body) {
-      editing=app.body ? wide.matches : editor.contains(document.activeElement);
+      editing=app.body ? wide.matches : !browsing && editor.contains(document.activeElement);
     }
     previousSource=app.body;
     const score=app.score;
     if(app.graphs) inspect=true;
-    const name=app.omLabels ? "om" : score.parsed.romanization;
     const script=score.parsed.label;
-    el("selection-script").textContent=app.hideLetters || script===name ? "" : script;
+    const reading=app.omLabels ? "om" : score.parsed.romanization;
+    const title=!app.body && reading.length>26 ? profileFor(script)?.title : undefined;
+    const name=title ?? reading;
+    el("selection-script").textContent=app.hideLetters || script===name || (title && script.length>34) ? "" : script;
+    el("selection-script").lang=languageTag(script);
     el("selection-name").textContent=app.hideLetters ? (app.body?"Edit path":"Choose mantra") : name;
-    choose.classList.toggle("long",name.length>12 || script.length>12);
+    choose.classList.toggle("long",name.length>12 || script.length>12 || (script!==name && name.length+script.length>18));
     button("end-solo").hidden=!app.solo;
     const action=app.body ? "Edit body path" : "Choose mantra";
-    choose.title=app.hideLetters ? action : action+" · "+name;
+    choose.title=app.hideLetters ? action : [action,title,reading].filter(Boolean).join(" · ");
     choose.setAttribute("aria-label",choose.title);
     button("edit-path").lastChild!.textContent=app.body ? "Edit body path" : "Create body path";
     length.textContent=time(app.design.sound.seconds);

@@ -3,8 +3,8 @@ import { appendPoint, restOf, region, bound, insert, MAX_STOPS, neutralMap, patt
 import { color } from "./geometry";
 import { perform, remix } from "./score";
 import { focusName } from "../render/locations";
-import { repertoire } from "./presets";
-import { profileFor, tibetanMani } from "../phonetics/recitations";
+import { presetBrowser } from "./chooser";
+import { tibetanMani } from "../phonetics/recitations";
 import { maniSelector } from "./mani-panel";
 import { readingSelector } from "./pronunciation";
 import { soundShelf } from "../sound-pairs";
@@ -122,7 +122,6 @@ export function arrange(app:Studio) {
     toast("Original text kept in Mantra → Body.");
   };
   const updateReading=maniSelector(app);
-  const tabs = Array.from(el("preset-tabs").querySelectorAll("button"));
   const query=new URL(location.href).searchParams;
   const pair=readPair(query.get("pair"),app.design.axis ? studioReading : undefined);
   const use=(word:string)=>{
@@ -140,32 +139,7 @@ export function arrange(app:Studio) {
     studio:word=>perform({...app.design,source:"text",text:word},[],app.model).parsed,
   });
   button("compare-nasals").onclick=()=>shelf.open(readPair("ai-nasal,aim"));
-  const markSelection=()=>{
-    if (!app.score) return;
-    const label=app.score.parsed.label;
-    shelf.highlight(label);
-    el("presets").querySelectorAll("button").forEach(b=>pressed(b,b.dataset.model===label));
-  };
-  const showPresets=(index:number)=>{
-    el("presets").classList.toggle("phrases",index===0);
-    tabs.forEach((b,i)=>pressed(b,i===index));
-    const words=index===repertoire.length;
-    el("sound-words").hidden=!words;
-    el("presets").hidden=words;
-    button("compare-nasals").hidden=index!==1;
-    button("compare-mu").hidden=index!==2 && index!==0;
-    el("presets").replaceChildren(...(repertoire[index] ?? []).map(([name,word])=>{
-      const b=document.createElement("button");
-      b.dataset.model=word;
-      const reading=profileFor(word);
-      b.innerHTML=`<span>${esc(name)}</span><small>${reading && index!==1 ? esc(reading.language)+" · " : ""}<bdi>${esc(word)}</bdi></small>`;
-      b.onclick=()=>use(word);
-      return b;
-    }));
-    markSelection();
-  };
-  tabs.forEach((b,i)=>b.onclick=()=>showPresets(i));
-  showPresets(pair || query.get("set")==="om" ? repertoire.length : query.get("set")==="world" ? 2 : query.get("set")==="bija" ? 1 : 0);
+  const updateBrowser=presetBrowser(use,pair ? "om" : query.get("set"));
   if (pair) queueMicrotask(()=>shelf.open(pair));
   else if (query.get("set")==="om" && matchMedia("(max-width:960px)").matches) {
     queueMicrotask(()=>el("preset-tabs").scrollIntoView());
@@ -226,16 +200,19 @@ export function arrange(app:Studio) {
     pressed(button("body-source"),body);
     pressed(button("text-source"),!body);
     button("to-editor").textContent=body?"Edit":"Words";
-    el("editor-title").textContent=body?"Your body path":"Your mantra";
+    if(!d.axis) el("editor-title").textContent=body?"Your body path":"Your mantra";
     el("path-edit").hidden=!body;
     el("text-edit").hidden=body;
     el("tuning").hidden=!!d.axis;
+    const label=body || app.score.parsed.unknown.length ? "" : app.score.parsed.label;
+    shelf.highlight(label);
+    updateBrowser(!!d.axis,label);
     if (!body) {
       if (text.value!==d.text) text.value=d.text;
-      markSelection();
       updateReading();
       updatePronunciation();
-      text.rows=(d.text!==tibetanMani && d.text.length>16) || d.text.includes("\n") ? 2 : 1;
+      const multiline=(d.text!==tibetanMani && d.text.length>16) || d.text.includes("\n");
+      text.rows=d.axis && d.text.length>44 ? 3 : multiline ? 2 : 1;
       const unknown=app.score.parsed.unknown;
       el("warning").textContent=unknown.length ? "Unrecognized symbols · "+unknown.join(" ")+(app.score.parsed.label==="ॐ" ? ". Showing A–U–M." : "") :
         !text.value.trim() ? "Using the default ॐ." : "";

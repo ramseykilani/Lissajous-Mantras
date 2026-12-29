@@ -49,14 +49,16 @@ describe("The trace and its annotations",()=>{
         Math.abs(probe(ta).v-a),Math.abs(probe(tb).v-b));
       const start=probe(0).v, end=probe(1).v;
       const dir=Math.sign(end-start);
-      let prev=start;
+      let prev=start,minimumStep=Infinity;
       for(let j=1;j<64;j++) {
         const t=j/64,frame=probe(t);
-        // Strictly monotone between the two landmarks, never overshooting
-        if(dir!==0) expect((frame.v-prev)*dir).toBeGreaterThanOrEqual(-1e-12);
+        minimumStep=Math.min(minimumStep,(frame.v-prev)*dir);
         prev=frame.v;
         smallest=Math.min(smallest,frame.area);
       }
+      // Check every sample for reversal with one assertion per pair, so the
+      // full inventory stays affordable alongside the pronunciation suite.
+      if(dir!==0) expect(minimumStep,`${a} → ${b}`).toBeGreaterThanOrEqual(-1e-12);
     }
     expect(smallest).toBeGreaterThan(0);
     expect(largestError).toBeLessThan(1e-12);

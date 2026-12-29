@@ -49,7 +49,7 @@ function readWord(word:string,unknown:Set<string>) {
 }
 
 const devanagari=/[\u0900-\u097f]/u;
-const phonetic=/[\/\[\]ɐɑːʰʱɡŋʈɖɳɲʂʃɕʋɭɦɽɣɪʊəɛɔ̩̪̃ɯᵝɤøœʔɴ]/u;
+const phonetic=/[\/\[\]ɐɑːʰʱɡŋʈɖɳɲʂʃɕʋɭɦɽɣɪʊəɛɔ̩̪̃ɯᵝɤøœʔɴħˤθ]/u;
 function transcribe(proxy:string) {
   return proxy.split(/[\s।॥]+/u).filter(Boolean)
     .map(word=>parseDevanagari(word).ids.map(id=>ipa[id]??"").join("")).join(" ").replaceAll("ː̃","̃ː");

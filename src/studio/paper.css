@@ -144,7 +144,7 @@ body.shape-mode.with-details {
     #length {left:calc(100% + 12px)}
     .controls {gap:clamp(4px,2.5vw,15px)}
     .controls .glyph {width:21px;height:21px}
-    #library {font-size:0;gap:0;width:34px}
+    #library,#browse-mantras {font-size:0;gap:0;width:34px}
     .actions {gap:12px}
   }
   body.shape-mode.with-details .timeline {max-width:none}
@@ -165,23 +165,29 @@ body.shape-mode.with-details {
     .timeline {margin-top:12px}
   }
 }
-/* Four adjacent tap targets, without negative gaps or a clipped menu. */
-@media(max-width:412px) {
+/* Five adjacent tap targets, with search accessible from the instrument. */
+@media(max-width:460px) {
   body.shape-mode {--gutter:clamp(12px,10vw - 20px,18px)}
   .shape-mode {
     .mast {gap:4px}
-    .mast h1 {font-size:5vw;gap:6px}
+    .mast h1 {font-size:min(4.65vw,21px);gap:5px}
     .seal {width:min(8vw,30px)}
     .actions {gap:0;margin-right:-6px}
-    .mast :is(#details,#library,#theme-toggle,#menu-button) {
-      font-size:0;gap:0;margin:0;padding:0;width:min(10.5vw,42px);height:42px;
+    .mast :is(#browse-mantras,#details,#library,#theme-toggle,#menu-button) {
+      font-size:0;gap:0;margin:0;padding:0;width:min(9.4vw,42px);height:42px;
     }
     #details .glyph {display:block}
   }
 }
 @container instrument (width < 720px) {
-  .shape-mode #choose.long {font-size:21px}
+  .shape-mode #choose.long {font-size:clamp(17px,5.5cqw,21px)}
   .shape-mode #choose.long #selection-script {display:none}
+}
+@container instrument (width < 380px) {
+  .shape-mode #choose:not(.long) {font-size:clamp(23px,9cqw,34px)}
+}
+@media(min-width:520px) and (max-height:500px) {
+  .shape-mode .mast #browse-mantras {display:none}
 }
 @media(max-height:650px) {
   body.shape-mode {--bar:50px;--foot:10px;--transport:45px}

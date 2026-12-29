@@ -6,7 +6,7 @@ import { perform } from "./score";
 import type { Studio } from "./studio";
 import { icon } from "./ui";
 
-/** The comparison uses the actual World preset and the user's current
+/** The comparison uses the actual Mu reading and the user's current
  * body projection. Reverse time only on the reference, never the body. */
 export function muPaths(design:Studio["design"],label=compressed.label) {
   const read=(text:string)=>perform({...design,source:"text",text});
@@ -74,7 +74,7 @@ export function compareMu(app:Studio) {
     <div class="row mu-actions"><button class="accent" id="mu-open">Try this reading</button><button id="mu-reverse">Open M → U → A</button></div>
     <details><summary>How rounding changes the prediction ${icon("down")}</summary>
       <p>Japanese speakers vary. This experiment gives unrounded [ɯ] a value of 0, compressed [ɯᵝ] a trial value of ½ and rounded [u] a value of 1. Compression is a different gesture. The midpoint is an assumption you can test in practice.</p>
-      <p>Rounding lengthens the vocal tract and lowers resonance; unrounding shortens it and raises resonance. Starting from Sanskrit rounded [u] at the 50% circle (s = 0.5), relaxing the lips lowers s by 0.125 and raises the predicted height to 62.5%, while light compression sits halfway at 56.25%. Rounded [u] reaches farthest back toward A.</p>
+      <p>On the full body range, Sanskrit rounded [u] reaches the circle at 50%. Relaxing the lips raises the predicted height to 62.5%. Light compression sits halfway at 56.25%. The corresponding shape positions follow the curve of the AUM sweep.</p>
       <p>Matching the shared span aligns only the common positions between m and the selected vowel. The chart omits both fades to silence.</p>
       <p>${source("zen")} · ${source("vowel")}</p>
     </details>
@@ -88,10 +88,11 @@ export function compareMu(app:Studio) {
     options.forEach((r,i)=>pressed(button("lip-"+i),r===current));
     const vowel=current.parts[0].ipa.slice(1);
     const s=paths.endpoint.ellipse!.v;
-    const mark=s===.5 ? "U" : "s "+s;
+    const position=Number(s.toFixed(4));
+    const mark=s===.5 ? "U" : "s "+position;
     const labels=segment ? [mark+" → M","m → "+vowel,"M → "+mark] : ["A → U → M","m → "+vowel,"M → U → A"];
     button("mu-open").textContent="Try ["+current.parts[0].ipa+"]";
-    el("mu-prediction").textContent="["+vowel+"] reaches s = "+s+" · "+heightPercent(paths.endpoint.focus)+" up the body. This retraces "+heightPercent(paths.fraction)+" of the marked A–U–M span.";
+    el("mu-prediction").textContent="["+vowel+"] reaches s = "+position+" · "+heightPercent(paths.endpoint.focus)+" up the body. This retraces "+heightPercent(paths.fraction)+" of the marked A–U–M span.";
     const samples=Array.from({length:257},(_,i)=>paths.at(i/256,segment));
     labels.forEach((name,i)=>{
       el("mu-name-"+i).textContent=name;

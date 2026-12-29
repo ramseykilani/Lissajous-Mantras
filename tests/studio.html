@@ -1,7 +1,11 @@
 <!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <title>Studio media verification</title>
 <style>body {background:#081518;color:#e3f2ef;font:15px system-ui;padding:28px}pre {line-height:1.7;white-space:pre-wrap}img {width:300px;max-width:100%;border:1px solid #22413f;margin-right:14px}</style>
+</head>
+<body>
 <h1>Studio media verification</h1>
 <p>All tests run in memory. No microphone, speaker output, download or storage.</p>
 <pre id="result" role="status">Starting…</pre>
@@ -24,9 +28,10 @@
   import { Spine } from "../src/studio/body.ts";
   import { sweepTrack } from "../src/studio/strip.ts";
   import { maps,levelFor } from "../src/studio/centers.ts";
-  import { descending, fullAxis } from "../src/math/ellipse.ts";
+  import { fullAxis } from "../src/math/ellipse.ts";
   import { studioCatalogue as catalogue } from "../src/phonetics/recitations.ts";
-  import { readingNotes } from "../src/studio/pronunciation.ts";
+  import { presetBrowser } from "../src/studio/chooser.ts";
+  import { readingNotes, readingSelector } from "../src/studio/pronunciation.ts";
   import { defaultView } from "../src/studio/geometry.ts";
   import { spectrumCSV } from "../src/math/spectrum-csv.ts";
   import { decompose } from "../src/math/decomposition.ts";
@@ -63,12 +68,15 @@
     await inkReady;
     // Inspect actual painted pixels, not just the trajectory numbers. The
     // wide canvas catches a circle accidentally stretched to fill its box.
-    const score=perform({...defaultDesign(),source:"text",text:"ॐ",personal:false,axis:descending});
+    const read=text=>perform({...defaultDesign(),source:"text",text,personal:false,axis:fullAxis});
+    const rise=read("ॐ");
+    // On the full sweep t is angular time. Height is the horizontal energy share.
+    const heightAt=t=>(1-Math.cos(Math.PI*t))/2;
     const canvas=document.createElement("canvas");
     const w=canvas.width=520,h=canvas.height=400;
     const ctx=canvas.getContext("2d",{willReadFrequently:true});
     const view={...defaultView,lens:"orbit",angle:Math.PI/4};
-    function bounds(t,source=score) {
+    function bounds(t,source=rise) {
       figure({ctx,w,h,dpr:1},source,source.pose(t),view);
       const pixels=ctx.getImageData(0,0,w,h).data;
       const ink=(x,y)=>pixels[4*(y*w+x)+3]>148;
@@ -85,12 +93,13 @@
       for(let i=3;i<pixels.length;i+=4) mass+=pixels[i]/255;
       return {width:right-left+1,height:bottom-top+1,across,down,mass,center:ink(w/2,h/2)};
     }
-    const points=score.parsed.timed.slice(1,-1);
+    const points=rise.parsed.timed.slice(1,-1);
     const [v,a,u,m,z]=[0,...points.map(p=>p.t),1].map(t=>bounds(t));
     check(v.mass===0 && z.mass===0,"Both zero-area endpoints leave no visible pixels");
-    check(a.height>16*a.width && a.across===1 && a.down===1 && a.center,"A passes through a single tall filled oval");
+    const aspect=Math.sqrt(.975/.025);
+    check(Math.abs(a.width-a.height/aspect)<2 && a.across===1 && a.down===1 && a.center,"A passes through a single tall filled oval");
     check(u.height>230 && Math.abs(u.width-u.height)<3 && u.across===1 && u.down===1 && u.center,"U is a filled circle on a rectangular canvas");
-    check(m.width>16*m.height && m.across===1 && m.down===1 && m.center,"M passes through a single wide filled oval");
+    check(Math.abs(m.height-m.width/aspect)<2 && m.across===1 && m.down===1 && m.center,"M passes through a single wide filled oval");
     const t=[.001,.01,.025,.125,.25,.4,.5,.6,.75,.875,.975,.99,.999];
     const actual=t.map(t=>bounds(t));
     check(actual.every((p,i)=>p.mass>0 && Math.abs(p.mass/u.mass-Math.sin(Math.PI*t[i]))<.003),
@@ -103,7 +112,7 @@
     const mask=reference.getContext("2d",{willReadFrequently:true});
     check([.01,.25,.5,.75,.99].every(t=>{
       bounds(t);
-      paintArea(mask,w,h,score.pose(t).ellipse);
+      paintArea(mask,w,h,rise.pose(t).ellipse);
       const a=ctx.getImageData(0,0,w,h).data,b=mask.getImageData(0,0,w,h).data;
       for(let i=3;i<a.length;i+=4) if(Math.abs(a[i]-b[i])>1) return false;
       return true;
@@ -135,11 +144,9 @@
     view.lens="fourier";
     check(bounds(.5).mass>1000,"Live Frequency lens renders oval, complex phase and harmonics");
     view.lens="orbit";
-    const heights=Array.from({length:601},(_,i)=>score.pose(i/600).ellipse.v);
-    check(heights.every((p,i)=>i===0 || Math.abs(heights[i-1]-p-1/600)<1e-11),
+    const angles=Array.from({length:601},(_,i)=>rise.pose(i/600).ellipse.v);
+    check(angles.every((p,i)=>i===0 || Math.abs(angles[i-1]-p-1/600)<1e-11),
       "Uniform motion over 600 intervals, including all three letters");
-    const read=text=>perform({...defaultDesign(),source:"text",text,personal:false,axis:fullAxis});
-    const rise=read("ॐ");
     view.fixedInk=false;
     function mean(data) {
       const sum=[0,0,0];
@@ -155,7 +162,7 @@
       bounds(t,rise);
       return ctx.getImageData(w*.22-16,h*.345-16,32,32).data;
     };
-    check([.2,.5,.8].every(t=>closeRGB(mean(ovalSample(t)),dye(t),28)),
+    check([.2,.5,.8].every(t=>closeRGB(mean(ovalSample(t)),dye(heightAt(t)),28)),
       "Frequency uses the same height colors as Area");
     view.fixedInk=true;
     const [red,green,blue]=mean(ovalSample(.5));
@@ -166,7 +173,7 @@
     view.lens="orbit";
     check([.2,.31,.5,.62,.8].every(t=>{
       bounds(t,rise);
-      return closeRGB(mean(ctx.getImageData(w/2-32,h/2-32,64,64).data),dye(t),28);
+      return closeRGB(mean(ctx.getImageData(w/2-32,h/2-32,64,64).data),dye(heightAt(t)),28);
     }),"The painted AUM follows the optical frequency at the moving height through five distinct hues");
     // Compare light and dark fibers while changing the dye and the aspect.
     const warm=grain(.3),cool=grain(.7);
@@ -355,11 +362,25 @@
           return [rail,timed].every(root=>{
             const dot=root.querySelector(".sweep-dot");
             return dot.hidden===(t===0||t===1) && Math.abs(parseFloat(dot.style.left)-100*t)<.001 &&
-              Math.abs(parseFloat(dot.style.top)-100*(heightPlot ? 1-t : t))<.001;
+              Math.abs(parseFloat(dot.style.top)-100*(heightPlot ? 1-heightAt(t) : t))<.001;
           });
         }),"Both players follow the same instant on the "+(heightPlot?"rising height":"falling shape")+" scale");
       }
+      const verse=read("Gayatri");
+      rail.style.cssText="position:absolute;top:0;visibility:hidden;overflow:hidden;width:240px;height:60px";
+      document.body.append(rail);
+      scrub.update(verse,false);
+      practice.update(verse,false);
+      const sounds=verse.parsed.timed.slice(1,-1);
+      const buttons=Array.from(rail.querySelectorAll("button"));
+      check(buttons.length===sounds.length && buttons.some(b=>b.classList.contains("compact")) &&
+        buttons.some(b=>!b.classList.contains("compact")) && buttons.every((b,i)=>{
+          b.click();
+          return hit===sounds[i].t && b.textContent===sounds[i].iast;
+        }) && rail.querySelector(".sweep-curve").getAttribute("d")===timed.querySelector(".sweep-curve").getAttribute("d"),
+        "A narrow plot keeps each sound in Gāyatrī selectable and its full curve unchanged");
     } finally {
+      rail.remove();
       scrub.dispose();
       practice.dispose();
     }
@@ -415,8 +436,8 @@
       check(samples.every(t=>{
         spine.draw(rise.pose(t));
         const {e:x,f:y}=cursor.transform.baseVal.getItem(0).matrix;
-        return Math.abs(y-(301-276*t))<.001 && x===119 && (cursor.style.display==="none")===(t===0||t===1) &&
-          cursor.querySelector("circle").getAttribute("fill")===lightAt(t).color;
+        return Math.abs(y-(301-276*heightAt(t)))<.001 && x===119 && (cursor.style.display==="none")===(t===0||t===1) &&
+          cursor.querySelector("circle").getAttribute("fill")===lightAt(heightAt(t)).color;
       }),"One body marker follows the same rise and color and vanishes at both ends · "+key);
     }
     const seven=patterns.find(p=>p.stops.length===7).stops;
@@ -468,13 +489,95 @@
       const rows=Array.from(guide.querySelectorAll("tbody tr"));
       const cues=word.parsed.timed.slice(1,-1);
       if(rows.length!==cues.length || rows.some((row,i)=>row.cells[0].textContent!==cues[i].phone ||
-          Math.abs(Number(row.cells[3].textContent)+cues[i].focus-1)>1e-4) ||
+          Math.abs(Math.cos(Math.PI*Number(row.cells[3].textContent)/2)**2-cues[i].focus)>1e-4 ||
+          row.cells[4].textContent!==Math.round(cues[i].focus*1000)/10+"%") ||
           guide.querySelectorAll("a.citation[href^='https://']").length!==r.sources.length)
         throw new Error("Pronunciation guide mismatch for "+r.id);
     }
     check(true,"All "+catalogue.length+" guides show their spoken IPA, numeric predictions and source links");
   }
+  function verifyBrowser() {
+    const host=document.createElement("div");
+    host.hidden=true;
+    host.innerHTML=`<div id="preset-tools"><div id="preset-search">
+      <input id="find-mantra" type="search"><button id="clear-search"></button></div>
+      <div id="preset-tabs"></div><div id="preset-overview"><small id="preset-count"></small>
+      <button id="toggle-collections"></button></div></div><div id="presets"></div>
+      <div id="no-presets"><button id="reset-presets"></button></div>
+      <button id="pronunciation"></button><div id="alternate-readings"></div>
+      <span id="writing-hint"></span><span id="spoken-language"></span>
+      <button id="compare-nasals"></button><button id="compare-mu"></button><div id="sound-words"></div>`;
+    document.body.append(host);
+    try {
+      const get=selector=>host.querySelector(selector);
+      const cards=()=>Array.from(host.querySelectorAll("#presets [data-model]"));
+      const search=value=>{
+        const field=get("#find-mantra");
+        field.value=value;
+        field.dispatchEvent(new Event("input"));
+      };
+      const selected=[];
+      const sync=presetBrowser(label=>selected.push(label),null);
+      sync(true,"ॐ");
+      check(cards().length===catalogue.length && get('details[open] button[aria-pressed="true"]').dataset.model==="ॐ",
+        "The Studio index contains every reading and opens the active collection");
+      get("#toggle-collections").click();
+      check(!get("details:not([open])"),"Expand all reveals every collection");
+      get("#toggle-collections").click();
+      sync(true,"無");
+      check(get('details[open] button[aria-pressed="true"]').dataset.model==="無",
+        "Changing the text reveals its group in the index");
+      get('#preset-tabs [value="buddhist"]').click();
+      for(const [query,id] of [["Vasudara","vasudhara"],["Kurukulle","kurukulla"]]) {
+        search(query);
+        const matches=cards();
+        check(matches.length===4 && matches.every(b=>b.closest("details").open) &&
+          matches[0].dataset.model===catalogue.find(r=>r.id===id).label && !selected.length,
+          query+" finds the Sanskrit and Tibetan readings without committing a change");
+      }
+      search("om kurukulle hrih svaha");
+      check(cards().length===1 && cards()[0].dataset.model==="ॐ कुरुकुल्ले ह्रीः स्वाहा",
+        "A full Kurukullā phrase distinguishes the version without hūṃ");
+      const app={player:{playing:false},seek:t=>{app.at=t;}};
+      const put=text=>{app.score=perform({...defaultDesign(),source:"text",text,axis:fullAxis});};
+      const refresh=readingSelector(app,put);
+      for(const name of ["Vasudara","Kurukulle"]) {
+        search(name);
+        put(name);
+        refresh();
+        const readings=cards();
+        check(readings.every((card,i)=>{
+          get("#alternate-readings").children[i].click();
+          refresh();
+          const active=get("#alternate-readings [aria-pressed=true]");
+          return app.score.parsed.label===card.dataset.model && app.at===app.score.steps[0].at &&
+            get("#spoken-language").textContent===card.querySelector("small").textContent &&
+            active===get("#alternate-readings").children[i];
+        }),name+" switches between the four indexed phrases and their pronunciation guides");
+      }
+      search("green tara");
+      check(cards().length===2 && cards().every(b=>b.closest("details").open) && !selected.length,
+        "Filtering reveals both Green Tārā readings without changing the instrument");
+      search("tibetan green tara");
+      get("#find-mantra").dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"}));
+      sync(true,selected[0]);
+      check(selected.length===1 && selected[0]===catalogue.find(r=>r.id==="tara-soha").label &&
+        cards()[0].getAttribute("aria-pressed")==="true","Enter selects the sole match by its native label");
+      search("gayatri");
+      check(!cards().length && !get("#no-presets").hidden,"A search stays within the selected tradition");
+      get("#reset-presets").click();
+      check(cards().length===1 && get("#find-mantra").value==="gayatri" && selected.length===1,
+        "Search all traditions keeps the query and reveals the matching Hindu reading");
+      search("missing reading");
+      get("#reset-presets").click();
+      check(cards().length===catalogue.length && !get("#find-mantra").value && selected.length===1,
+        "Show all readings restores the index without changing the selection");
+      get('#preset-tabs [value="om"]').click();
+      check(!get("#sound-words").hidden && get("#preset-search").hidden,"Om & Amen retains its comparison controls");
+    } finally {host.remove();}
+  }
   async function verify() {
+    verifyBrowser();
     await verifyShape();
     const seed=blank();
     seed.pieces=["ॐ","無","ऐं"].map((text,i)=>{
@@ -631,3 +734,5 @@
     status.textContent+="\nFAIL · "+error;
   });
 </script>
+</body>
+</html>

@@ -42,6 +42,12 @@ Studio starts at [index.html](index.html) and [src/studio/main.ts](src/studio/ma
 
 This is a creative model for personal reflection. The map does not measure the body or predict therapeutic effects. Generated seeds are sound patterns and may have no Sanskrit meaning or traditional use.
 
+## Browse mantras and chants
+
+Open **Mantras** or select the current title. In the local build, [136 readings](PRONUNCIATION.md) are grouped by tradition and practice. Open **Hindu** for verses, invocations, breath mantras and bījas, **Buddhist** for Sanskrit, Tibetan, Pāli and East Asian readings, or **Other** for Sikh, Jain, Islamic, Christian, Jewish, Bahá’í and Daoist practices and the comparison sounds.
+
+Try `Gayatri`, `Vasudara`, `Kurukulle`, `Green Tara`, `Pali`, `ਵਾਹਿਗੁਰੂ` or `שמע ישראל`. Search narrows the list while the current reading keeps playing. Select a result to put it on the instrument. The [Studio guide](STUDIO.md#find-a-reading) covers keyboard controls, direct links and pronunciation variants.
+
 ## Run locally
 
 ```sh
@@ -80,7 +86,7 @@ The [body spectrum](https://www.ramseykilani.ca/mantras/?view=carrier) stays bes
 
 **Mantra → Body** opens with Aum. Drag along the sweep to inspect any moment. Select a marker to pause deliberately or use the arrow keys to inspect its neighbors. **Om & Amen → Compare side by side** opens a separate word comparison. [Aiṃ versus Aim](SOUNDS.md) shows which mappings distinguish the two nasal endings. **Edit as a body path** turns the phrase into a variation and keeps your original text.
 
-[Oṃ maṇi padme hūṃ](https://www.ramseykilani.ca/mantras/?view=mani) opens on rounded O. Choose **Sanskrit** or **Tibetan**, then select **Compare all six syllables** to inspect a vowel. [The pronunciation notes](HYPOTHESIS.md#the-six-syllable-test) distinguish the readings from their predicted positions. A one-second rest follows the whole phrase by default. Change **Between phrases** in Sound settings.
+[Oṃ maṇi padme hūṃ](https://www.ramseykilani.ca/mantras/?view=mani) starts with Studio’s A–U–M gesture in Sanskrit and rounded o in the Tibetan reading. Choose **Sanskrit** or **Tibetan**, then select **Compare all six syllables** to inspect a vowel. [The pronunciation notes](HYPOTHESIS.md#the-six-syllable-test) distinguish the readings from their predicted positions. A one-second rest follows the whole phrase by default. Change **Between phrases** in Sound settings.
 
 Open **Pronunciation** beside the text to inspect the current reading, its sources and its sound-to-body table. [Try the Mu comparison](https://www.ramseykilani.ca/mantras/?view=mu) to switch the lip gesture.
 
@@ -100,7 +106,7 @@ npm run build
 npm run preview
 ```
 
-With `npm run dev` running, open [`/tests/studio.html`](tests/studio.html) for silent library, playback and media checks. `npm run portable -- --verify-media` also emits a self-contained Studio test page.
+With `npm run dev` running, open [`/tests/studio.html`](tests/studio.html) for silent chooser, pronunciation, library, playback and media checks. After changing the catalogue run `npm run pronunciation` to refresh the reference. `npm run portable -- --verify-media` also emits a self-contained Studio test page.
 
 For a documentation-only review, use the [live acceptance checks](PROJECT_INTENT.md#checks-that-carry-the-intent-into-code). They work without the Studio source or any saved personal observations.
 

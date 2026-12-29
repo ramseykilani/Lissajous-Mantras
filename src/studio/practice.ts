@@ -9,6 +9,7 @@ import { CarrierView } from "./carrier-view";
 import { showLight } from "./light";
 import { landmarks, omCue } from "./readings";
 import { shapeName } from "../math/ellipse";
+import { languageTag } from "../phonetics/recitations";
 import { reflect } from "./feedback";
 import { disc, figure, line, surface, type Surface } from "./figure";
 import { color } from "./geometry";
@@ -26,7 +27,7 @@ export function practice(app:Studio,settings:Session={rounds:3,rest:restOf(app.d
   const controller=new AbortController();
   const signal=controller.signal;
   app.show("Practice",`
-    ${app.hideLetters ? "" : `<div class="phrase"><div lang="sa">${esc(score.parsed.label)}</div><em>${app.omLabels ? "om" : esc(score.parsed.romanization)}</em></div>`}
+    ${app.hideLetters ? "" : `<div class="phrase"><div dir="auto" lang="${languageTag(score.parsed.label)}">${esc(score.parsed.label)}</div><em>${app.omLabels ? "om" : esc(score.parsed.romanization)}</em></div>`}
     <div class="group" id="session-mode"><button>Silent</button><button>Sound guide</button><button>Pitch echo</button></div>
     <p id="mode-copy"></p>
     <div id="session-options">

@@ -1,6 +1,6 @@
 # How the presets are pronounced
 
-Browse [Hindu](#hindu), [Buddhist](#buddhist) and [other traditions and comparisons](#other-traditions-and-comparisons). Each title links to the corresponding reading in [Studio](https://www.ramseykilani.ca/mantras/) once this edition is published. In a local or portable build, open **Mantras** or select the current title and search by name, language or script. Select **Pronunciation** below the input for syllable cues, sources and numerical positions.
+Browse [Hindu](#hindu), [Buddhist](#buddhist) and [other traditions and comparisons](#other-traditions-and-comparisons). Each title links to the corresponding reading in [Studio](https://www.ramseykilani.ca/mantras/). In a local or portable build, open **Mantras** or select the current title and search by name, language or script. Select **Pronunciation** below the input for syllable cues, sources and numerical positions.
 
 A tradition can have several languages and the same language can appear in several traditions. Each entry describes one practice reading. A mantra, a name repeated in prayer and an excerpt from a longer text keep their own names. The comparison section also includes sounds used to test the model.
 

@@ -30,7 +30,7 @@ Can the same rule predict where you feel another mantra? Can a felt path suggest
 
 ## Which version am I looking at?
 
-This repository publishes [Studio](https://www.ramseykilani.ca/mantras/). The [release check](#reproduce-the-published-build) ties the earlier published snapshot to website revision `9142217`. The website and this repository have separate histories.
+This repository publishes [Studio](https://www.ramseykilani.ca/mantras/). The [release check](#reproduce-the-published-build) connects the catalogue in this repository to [website revision `cf83c03`](https://github.com/ramseykilani/ramseykilani-ca/commit/cf83c03b0ce2a72c41f2133e2c7f2f7e54ecf28b). The two repositories have separate histories.
 
 The [original README](https://github.com/ramseykilani/Lissajous-Mantras/blob/57062b2d02b183dc77577126e8a856b1da85bde9/README.md) and [original technical specification](https://github.com/ramseykilani/Lissajous-Mantras/blob/57062b2d02b183dc77577126e8a856b1da85bde9/SPEC.md) describe the earlier source at `57062b2`. Use those for its parser, preset tabs and renderer. The bidirectional Classic release came later.
 
@@ -44,9 +44,9 @@ This is a creative model for personal reflection. The map does not measure the b
 
 ## Browse mantras and chants
 
-Open **Mantras** or select the current title. In the local build, [136 readings](PRONUNCIATION.md) are grouped by tradition and practice. Open **Hindu** for verses, invocations, breath mantras and bījas, **Buddhist** for Sanskrit, Tibetan, Pāli and East Asian readings, or **Other** for Sikh, Jain, Islamic, Christian, Jewish, Bahá’í and Daoist practices and the comparison sounds.
+Open **Mantras** or select the current title. Studio groups [136 readings](PRONUNCIATION.md) by tradition and practice. Open **Hindu** for verses, invocations, breath mantras and bījas, **Buddhist** for Sanskrit, Tibetan, Pāli and East Asian readings, or **Other** for Sikh, Jain, Islamic, Christian, Jewish, Bahá’í and Daoist practices and the comparison sounds.
 
-Try `Gayatri`, `Vasudara`, `Kurukulle`, `Green Tara`, `Pali`, `ਵਾਹਿਗੁਰੂ` or `שמע ישראל`. Search narrows the list while the current reading keeps playing. Select a result to put it on the instrument. The [Studio guide](STUDIO.md#find-a-reading) covers keyboard controls, direct links and pronunciation variants.
+Open [Vasudhārā](https://www.ramseykilani.ca/mantras/?set=buddhist&mantra=Vasudara) or [Kurukullā](https://www.ramseykilani.ca/mantras/?set=buddhist&mantra=Kurukulle) to switch between four readings. Try searching for `Gayatri`, `Green Tara`, `Pali`, `ਵਾਹਿਗੁਰੂ` or `שמע ישראל`. Search narrows the list while the current reading keeps playing. Select a result to put it on the instrument. The [Studio guide](STUDIO.md#find-a-reading) covers keyboard controls, direct links and pronunciation variants.
 
 ## Run locally
 
@@ -59,16 +59,17 @@ Open the address Vite prints for Studio. For a single offline copy run `npm run 
 
 ### Reproduce the published build
 
-For website release `9142217`, use a clean checkout of [source commit `b1cb4c2`](https://github.com/ramseykilani/Lissajous-Mantras/tree/b1cb4c2f5f6771fa8da94edb289cce6b633cb7e9). The reference build used Node.js 20.19.4 and npm 10.8.2 on Windows. The resonance model on `main` is newer than this snapshot. Use [the project checks](#checks) for current development.
+The [Cloudflare Pages deployment](https://github.com/ramseykilani/ramseykilani-ca/actions/runs/52621038191) used the build from [source commit `5313afb`](https://github.com/ramseykilani/Lissajous-Mantras/tree/5313afb66c1299c2673d978ffb05fd75041e41cc), produced on Linux with Node.js 24.22.3 and npm 11.19.1. To reproduce it from the repository root, use a fresh directory for the release and run the updated verifier from this checkout.
 
 ```sh
-npm ci
-npm test
-npm run build
-node scripts/verify-release.mjs
+git worktree add --detach ../mantras-5313afb 5313afb66c1299c2673d978ffb05fd75041e41cc
+(cd ../mantras-5313afb && npm ci && npm test && npm run build)
+node scripts/verify-release.mjs ../mantras-5313afb/dist
 ```
 
-The [offline release check](scripts/verify-release.mjs) compares every file in `dist/` with the nine SHA-256 checksums for website release `9142217`. That includes both HTML pages before Cloudflare adds analytics. It reports missing, changed or extra files. A later change to the app can pass the tests and still differ from this snapshot. Keep the reference tied to a verified deployment.
+The [offline release check](scripts/verify-release.mjs) compares all 21 files with the exact bytes committed under `mantras/` at website revision `cf83c03`, before the site build prefixes the redirect rules. It reports missing, changed or extra files. With no path it checks this checkout’s `dist/`. Use [the project checks](#checks) for later development.
+
+To reproduce the older website release `9142217`, use [source commit `b1cb4c2`](https://github.com/ramseykilani/Lissajous-Mantras/tree/b1cb4c2f5f6771fa8da94edb289cce6b633cb7e9) and its own verifier. That build used Node.js 20.19.4 and npm 10.8.2 on Windows.
 
 ### Publish under the personal site
 
@@ -78,7 +79,7 @@ Saved libraries are local to the browser and origin. To move an existing library
 
 ## The two directions
 
-In the local build, Studio shows the moving ink, predicted height on the seated drawing, pronunciation cue and plot together. Select **Details** for the figure, body guide and graph controls. Choose **Frequency** to watch the oval, rotating phase vectors and harmonic spectrum move together. Open the mantra title for the text and presets. Use the moon or sun beside **Library** to change themes. The sliders beside Play open the letter, theme, color, landscape, sound and practice settings. Choose **System** there to follow your device. The menu beside **Library** includes saving, export and comparisons. See the [Studio guide](STUDIO.md) for the layout and the [illustration notes](src/studio/art/README.md) for the artwork.
+Studio shows the moving ink, predicted height on the seated drawing, pronunciation cue and plot together. Select **Details** for the figure, body guide and graph controls. Choose **Frequency** to watch the oval, rotating phase vectors and harmonic spectrum move together. Open the mantra title for the text and presets. Use the moon or sun beside **Library** to change themes. The sliders beside Play open the letter, theme, color, landscape, sound and practice settings. Choose **System** there to follow your device. The menu beside **Library** includes saving, export and comparisons. See the [Studio guide](STUDIO.md) for the layout and the [illustration notes](src/studio/art/README.md) for the artwork.
 
 The AUM plot rises with the point on the back. The wash follows the exact height from deep red to violet. Select the THz reading to [explore visible light](STUDIO.md#visible-light) and sample each landmark. Changing the guide preserves the colors. Turn off **Color by height** for the original vermilion.
 

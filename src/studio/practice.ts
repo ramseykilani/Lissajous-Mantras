@@ -11,7 +11,7 @@ import { landmarks, omCue } from "./readings";
 import { shapeName } from "../math/ellipse";
 import { languageTag } from "../phonetics/recitations";
 import { reflect } from "./feedback";
-import { disc, figure, line, surface, type Surface } from "./figure";
+import { disc, figure, line, pixelRatio, surface, type Surface } from "./figure";
 import { color } from "./geometry";
 import { transcribe, type Reading } from "./listen";
 import { Microphone } from "./microphone";
@@ -99,7 +99,14 @@ function session(app:Studio,settings:Session) {
   let track:ReturnType<typeof sweepTrack>|undefined;
   let carrier:CarrierView|undefined;
   let raf=0,active=true,started=false,done=false;
-  const resize=new ResizeObserver(()=>{if (active) {field=surface(canvas);draw();}});
+  const resize=new ResizeObserver(entries=>{
+    if (!active) return;
+    for (const {target} of entries) {
+      if (target===canvas) field=surface(canvas);
+      if (target===graph) graphField=undefined;
+    }
+    draw();
+  });
   const visibility=()=>{
     if (!document.hidden) return;
     if (echo && !done) {
@@ -173,7 +180,7 @@ function session(app:Studio,settings:Session) {
   let field:Surface=surface(canvas);
   let graphField:Surface|undefined;
   let graphGuide:HTMLCanvasElement|undefined;
-  let graphKey="";
+  let guideColors:ReturnType<typeof palette>|undefined;
   const action=button("session-pause");
   const flow=el("panel-body").querySelector<HTMLElement>(".flow");
   const progress=el("session-progress-bar").firstElementChild as HTMLElement;
@@ -194,13 +201,15 @@ function session(app:Studio,settings:Session) {
   };
   const pitchCurve=echo ? Array.from({length:201},(_,i)=>score.pose(i/200).pitch) : [];
   function plot(t:number) {
-    if (!graphField || !graphField.w || !graphField.h) graphField=surface(graph);
+    if (!graphField || graphField.dpr!==field.dpr) {
+      graphField=surface(graph,field.dpr);
+      guideColors=undefined;
+    }
     const {ctx,w,h,dpr}=graphField;
     if (!w || !h) return;
     const colors=palette();
     const y=(hz:number)=>bound(.5-12*Math.log2(hz/sound.root)/32,.03,.97)*h;
-    const key=[w,h,dpr,colors.paper].join(",");
-    if (!graphGuide || graphKey!==key) {
+    if (!graphGuide || guideColors!==colors) {
       graphGuide ??= document.createElement("canvas");
       graphGuide.width=Math.round(w*dpr);
       graphGuide.height=Math.round(h*dpr);
@@ -213,11 +222,12 @@ function session(app:Studio,settings:Session) {
       gctx.beginPath();
       for(let i=0;i<=200;i++) gctx.lineTo(i*w/200,y(pitchCurve[i]));
       gctx.stroke();
-      graphKey=key;
+      guideColors=colors;
     }
     ctx.clearRect(0,0,w,h);
     ctx.drawImage(graphGuide,0,0,w,h);
     ctx.strokeStyle=sounds ? colors.rule+"55" : "#c7e9db44";
+    ctx.lineWidth=2;
     line(ctx,t*w,0,t*w,h);
     const dotColor=sounds ? colors.marker : "#ffc280";
     for (let i=0;i<points.length;i++) {
@@ -262,6 +272,8 @@ function session(app:Studio,settings:Session) {
   }
   function draw() {
     if (!active) return;
+    // Moving between displays can change density without a CSS resize.
+    if (field.dpr!==pixelRatio()) field=surface(canvas);
     const m=player.moment();
     if(ritual.dataset.phase!==m.segment) ritual.dataset.phase=m.segment;
     const f=score.pose(m.t);
@@ -347,6 +359,7 @@ function session(app:Studio,settings:Session) {
   player.onready=begin;
   resize.observe(canvas);
   if (echo) {
+    resize.observe(graph);
     cue("Pitch echo","…","","Waiting for microphone access");
     void mic.start(reading=>{
       if (!active || done || player.moment().segment!=="sound") return;

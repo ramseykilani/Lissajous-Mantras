@@ -1,5 +1,5 @@
 import { palette } from "./palette";
-import { fillCenteredWash, paintArea } from "./ink";
+import { fillWashEllipse, fillWashPath, paintArea } from "./ink";
 import { TAU } from "../math/curve";
 import { analyzeField, encode } from "../math/fourier";
 import { color, project, type View } from "./geometry";
@@ -17,7 +17,9 @@ for (let i = 0; i <= ELLIPSE_3D_SAMPLES; i++) {
   COS_128[i] = Math.cos(a);
 }
 
-export function surface(canvas: HTMLCanvasElement, scale = Math.min(2,window.devicePixelRatio || 1)): Surface {
+export const pixelRatio=()=>Math.min(2,window.devicePixelRatio || 1);
+
+export function surface(canvas: HTMLCanvasElement, scale = pixelRatio()): Surface {
   const {width:w,height:h} = canvas.getBoundingClientRect();
   const ctx=canvas.getContext("2d")!;
   canvas.width = Math.round(w*scale);
@@ -129,10 +131,14 @@ function getRingPoses(score: Performance, count: number): Pose[] {
   return poses;
 }
 
+// Keep the same sampling density when caching the thread. Long readings
+// can turn several times within a small fraction of the pass.
+const threadSteps=(score:Performance)=>Math.min(8000,Math.max(1024,score.parsed.timed.length*100));
+
 function getEllipseThread(score: Performance): ThreadSamples {
   let cached = threadCache.get(score);
   if (cached) return cached;
-  const steps = Math.min(2048, Math.max(512, score.parsed.timed.length * 48));
+  const steps = threadSteps(score);
   const len = steps + 1;
   const x = new Float64Array(len), y = new Float64Array(len), t = new Float64Array(len);
   for (let i = 0; i <= steps; i++) {
@@ -157,6 +163,9 @@ function background(score:Performance, view:View, canvas:Surface, radius:number,
     layer.height = ph;
   }
   const ctx = layer.getContext("2d")!;
+  // Clearing pixels leaves the old alpha and blend mode intact. Keep the
+  // additive rings in earlier maps isolated from the next use of the layer.
+  ctx.save();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
   ctx.translate(w/2,h/2);
@@ -224,6 +233,7 @@ function background(score:Performance, view:View, canvas:Surface, radius:number,
       ctx.globalAlpha = .26;
       ctx.stroke();
     }
+    ctx.restore();
     return { layer, rings: [] as { trace: Path2D; t: number; color: string; depth: number; E: number }[] };
   }
 
@@ -250,7 +260,7 @@ function background(score:Performance, view:View, canvas:Surface, radius:number,
   // instantaneous orbits along the traversal of the utterance.
   if (view.lens!=="orbit") {
     const thread = new Path2D();
-    const steps = Math.min(8000,Math.max(1024,score.parsed.timed.length*100));
+    const steps = threadSteps(score);
     for (let i=0;i<=steps;i++) {
       const f=score.pose(i/steps);
       const p=project(f,f.theta,view);
@@ -261,6 +271,7 @@ function background(score:Performance, view:View, canvas:Surface, radius:number,
     ctx.globalAlpha=score.parsed.spectrum ? .135 : .26;
     ctx.stroke(thread);
   }
+  ctx.restore();
   return {layer,rings};
 }
 
@@ -478,21 +489,7 @@ function drawLiveFourier(ctx:Context,w:number,h:number,dpr:number,score:Performa
     const rx=ovalR*shape.ax, ry=ovalR*shape.ay;
     ctx.save();
     ctx.translate(splitX*.5,topH*(short ? .59 : .53));
-    fillCenteredWash(
-      ctx,
-      ovalR*2,
-      f.focus,
-      fixedInk,
-      ()=>{
-        ctx.beginPath();
-        ctx.ellipse(0,0,rx,ry,0,0,TAU);
-        ctx.fill();
-      },
-      -rx-2,
-      -ry-2,
-      rx*2+4,
-      ry*2+4,
-    );
+    fillWashEllipse(ctx,ovalR*2,f.focus,fixedInk,rx,ry);
     ctx.restore();
   }
 
@@ -581,34 +578,9 @@ export function figure(canvas:Surface,score:Performance,f:Pose,view:View,solid=f
       const cy=Math.cos(view.yaw), sy=Math.sin(view.yaw);
       const cx=Math.cos(view.tilt), sx=Math.sin(view.tilt);
       const box=traceEllipse3D(ctx,f,scale,cy,sy,cx,sx);
-      fillCenteredWash(
-        ctx,
-        side,
-        f.focus,
-        !!view.fixedInk,
-        ()=>ctx.fill(),
-        box.minX-2,
-        box.minY-2,
-        box.maxX-box.minX+4,
-        box.maxY-box.minY+4,
-      );
+      fillWashPath(ctx,side,f.focus,!!view.fixedInk,box.minX,box.minY,box.maxX,box.maxY);
     } else {
-      const rx=scale*f.ax, ry=scale*f.ay;
-      fillCenteredWash(
-        ctx,
-        side,
-        f.focus,
-        !!view.fixedInk,
-        ()=>{
-          ctx.beginPath();
-          ctx.ellipse(0,0,rx,ry,0,0,TAU);
-          ctx.fill();
-        },
-        -rx-2,
-        -ry-2,
-        rx*2+4,
-        ry*2+4,
-      );
+      fillWashEllipse(ctx,side,f.focus,!!view.fixedInk,scale*f.ax,scale*f.ay);
     }
     ctx.restore();
     ctx.globalCompositeOperation="destination-over";

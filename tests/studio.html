@@ -16,6 +16,8 @@
   import { library } from "../src/studio/archive.ts";
   import { blank, merge, readNotebook } from "../src/studio/storage.ts";
   import { Player } from "../src/studio/player.ts";
+  import { practice as openPractice } from "../src/studio/practice.ts";
+  import { Microphone } from "../src/studio/microphone.ts";
   import { defaultDesign, patterns } from "../src/studio/model.ts";
   import { figure } from "../src/studio/figure.ts";
   import { day, night } from "../src/studio/palette.ts";
@@ -221,6 +223,27 @@
     }
     check([0,1].every(t=>pixelsOn(night,"orbit",t).every(n=>n===0)),
       "Both silent limits remain transparent on the night landscape");
+    // A reused layer must start with the same opacity and blending as a new one.
+    const spectrum=perform({...defaultDesign(),source:"text",text:"ॐ",spectrum:true});
+    const render=(ctx,score,lens)=>{
+      figure({ctx,w,h,dpr:1},score,score.pose(.36),{...view,lens},false,day);
+      return ctx.getImageData(0,0,w,h).data;
+    };
+    const trail=render(ctx,rise,"weave");
+    const space=render(mask,spectrum,"space");
+    render(ctx,spectrum,"orbit");
+    check(render(ctx,spectrum,"space").every((n,i)=>n===space[i]),
+      "Spectrum guides match a fresh canvas after switching from Orbit to 3D");
+    check(render(ctx,rise,"weave").every((n,i)=>n===trail[i]),
+      "Returning from Spectrum restores the original Studio trail");
+    // Pattern creation gives a repeatable check across different display refresh rates.
+    const createPattern=mask.createPattern.bind(mask);
+    let patternsCreated=0;
+    mask.createPattern=(...args)=>{patternsCreated++;return createPattern(...args);};
+    try {
+      for(const t of [.15,.3,.5,.7,.85]) figure({ctx:mask,w,h,dpr:1},rise,rise.pose(t),{...view,lens:"orbit"});
+      check(patternsCreated===1,"Five different pigment colors share a single paper pattern");
+    } finally {delete mask.createPattern;}
     const host=document.createElement("div"),label=document.createElement("button");
     check([.5,.54,undefined,.18,undefined].every(y=>{
       showLight(host,label,y);
@@ -576,9 +599,43 @@
       check(!get("#sound-words").hidden && get("#preset-search").hidden,"Om & Amen retains its comparison controls");
     } finally {host.remove();}
   }
+  async function verifyEchoResize() {
+    const host=document.createElement("div");
+    host.id="panel-body";
+    host.style.cssText="position:absolute;top:0;visibility:hidden";
+    document.body.append(host);
+    const design={...defaultDesign(),source:"text"};
+    let close;
+    try {
+      openPractice({design,score:perform(design),view:defaultView,secondaryPlayer:()=>new Player(),
+        show:(_,html,kind,cleanup)=>{
+          close?.();
+          close=cleanup;
+          host.innerHTML=html;
+          host.querySelector("#result")?.removeAttribute("id");
+          for(const canvas of host.querySelectorAll("canvas")) canvas.style.cssText="width:320px;height:100px";
+        }});
+      host.querySelector("#session-mode button:last-child").click();
+      // Leave the session waiting for permission without ever requesting a device.
+      const start=Microphone.prototype.start;
+      Microphone.prototype.start=async()=>{};
+      try { host.querySelector("#begin").click(); }
+      finally { Microphone.prototype.start=start; }
+      const graph=host.querySelector("#echo-plot");
+      const layout=()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+      await layout();
+      graph.style.cssText="width:220px;height:60px";
+      await layout();
+      const dpr=Math.min(2,window.devicePixelRatio || 1);
+      check(graph.width===Math.round(220*dpr) && graph.height===Math.round(60*dpr) &&
+        graph.getContext("2d").getImageData(graph.width/2,0,1,graph.height).data.some(v=>v),
+        "Pitch echo redraws its guide at the new resolution when only the plot resizes");
+    } finally {close?.();host.remove();}
+  }
   async function verify() {
     verifyBrowser();
     await verifyShape();
+    await verifyEchoResize();
     const seed=blank();
     seed.pieces=["ॐ","無","ऐं"].map((text,i)=>{
       const design={...defaultDesign(),source:"text",text,axis:fullAxis};

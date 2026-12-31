@@ -128,6 +128,9 @@ export function compare(app:Studio,initial=app.design.axis ? "alternate" : "map"
       panels[i].classList.toggle("listening",player.audible && side===i);
     });
   }
+  const reads=[el("read-0"),el("read-1")];
+  reads.forEach(r=>r.title="Current focus height");
+  const lastRead=["",""];
   function animate() {
     const {t,segment}=player.moment();
     const resting=segment==="rest";
@@ -136,8 +139,8 @@ export function compare(app:Studio,initial=app.design.axis ? "alternate" : "map"
         const f=score.pose(t);
         if(resting) surfaces[i].ctx.clearRect(0,0,surfaces[i].w,surfaces[i].h);
         else figure(surfaces[i],score,f,view);
-        el("read-"+i).textContent=resting ? "Rest" : f.ellipse ? (f.ellipse.area ? heightPercent(f.focus) : "No area") : pct(f.focus);
-        el("read-"+i).title="Current focus height";
+        const text=resting ? "Rest" : f.ellipse ? (f.ellipse.area ? heightPercent(f.focus) : "No area") : pct(f.focus);
+        if (lastRead[i]!==text) reads[i].textContent=lastRead[i]=text;
         panels[i].style.setProperty("--cursor",String(t));
       });
       range(scrub,t);

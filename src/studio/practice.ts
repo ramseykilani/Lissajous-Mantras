@@ -171,39 +171,68 @@ function session(app:Studio,settings:Session) {
   }
   const graph=el<HTMLCanvasElement>("echo-plot");
   let field:Surface=surface(canvas);
+  let graphField:Surface|undefined;
+  let graphGuide:HTMLCanvasElement|undefined;
+  let graphKey="";
   const action=button("session-pause");
   const flow=el("panel-body").querySelector<HTMLElement>(".flow");
   const progress=el("session-progress-bar").firstElementChild as HTMLElement;
   const count=el("pass"),left=el("remaining");
-  let last=-1;
+  const roundScene=sounds ? el("round-scene") : undefined;
+  const roundLight=sounds ? el("round-light") : undefined;
+  const roundSize=sounds ? el("round-size") : undefined;
+  const roundHeight=sounds ? el("round-height") : undefined;
+  const cueLabelEl=el("cue-label"), cueSoundEl=el("cue-sound"), cuePlainEl=el("cue-plain"), cueTipEl=el("cue-tip");
+  const echoHzEl=el("echo-hz");
+  let last=-1, lastCount="", lastLeft="", lastProgress="", lastSize="", lastHeight="", lastAction="", lastEchoHz="";
+  let lastCueLabel="", lastCueSound="", lastCuePlain="", lastCueTip="";
   const cue=(label:string,word:string,say:string,tip:string)=>{
-    el("cue-label").textContent=label;
-    el("cue-sound").textContent=word;
-    el("cue-plain").textContent=say;
-    el("cue-tip").textContent=tip;
+    if (lastCueLabel!==label) cueLabelEl.textContent=lastCueLabel=label;
+    if (lastCueSound!==word) cueSoundEl.textContent=lastCueSound=word;
+    if (lastCuePlain!==say) cuePlainEl.textContent=lastCuePlain=say;
+    if (lastCueTip!==tip) cueTipEl.textContent=lastCueTip=tip;
   };
+  const pitchCurve=echo ? Array.from({length:201},(_,i)=>score.pose(i/200).pitch) : [];
   function plot(t:number) {
-    const {ctx,w,h}=surface(graph);
+    if (!graphField || !graphField.w || !graphField.h) graphField=surface(graph);
+    const {ctx,w,h,dpr}=graphField;
+    if (!w || !h) return;
     const colors=palette();
     const y=(hz:number)=>bound(.5-12*Math.log2(hz/sound.root)/32,.03,.97)*h;
-    ctx.strokeStyle=sounds ? colors.rule+"35" : "#b2e1e233";
-    line(ctx,0,h/2,w,h/2);
-    ctx.strokeStyle=sounds ? colors.ink : "#9bedd0";
-    ctx.lineWidth=2;
-    ctx.beginPath();
-    for(let i=0;i<=200;i++) ctx.lineTo(i*w/200,y(score.pose(i/200).pitch));
-    ctx.stroke();
+    const key=[w,h,dpr,colors.paper].join(",");
+    if (!graphGuide || graphKey!==key) {
+      graphGuide ??= document.createElement("canvas");
+      graphGuide.width=Math.round(w*dpr);
+      graphGuide.height=Math.round(h*dpr);
+      const gctx=graphGuide.getContext("2d")!;
+      gctx.setTransform(dpr,0,0,dpr,0,0);
+      gctx.strokeStyle=sounds ? colors.rule+"35" : "#b2e1e233";
+      line(gctx,0,h/2,w,h/2);
+      gctx.strokeStyle=sounds ? colors.ink : "#9bedd0";
+      gctx.lineWidth=2;
+      gctx.beginPath();
+      for(let i=0;i<=200;i++) gctx.lineTo(i*w/200,y(pitchCurve[i]));
+      gctx.stroke();
+      graphKey=key;
+    }
+    ctx.clearRect(0,0,w,h);
+    ctx.drawImage(graphGuide,0,0,w,h);
     ctx.strokeStyle=sounds ? colors.rule+"55" : "#c7e9db44";
     line(ctx,t*w,0,t*w,h);
-    points.forEach(s=>disc(ctx,s.t*w,y(s.hz),2,sounds ? colors.marker : "#ffc280"));
-    el("echo-hz").textContent="Points · "+(points.length ? Math.round(points.at(-1)!.hz)+" Hz" : "Your pitch");
+    const dotColor=sounds ? colors.marker : "#ffc280";
+    for (let i=0;i<points.length;i++) {
+      const s=points[i];
+      disc(ctx,s.t*w,y(s.hz),2,dotColor);
+    }
+    const hzText="Points · "+(points.length ? Math.round(points.at(-1)!.hz)+" Hz" : "Your pitch");
+    if (lastEchoHz!==hzText) echoHzEl.textContent=lastEchoHz=hzText;
   }
   function finish() {
     if (done) return;
     done=true;
     mic.stop();
     player.pause();
-    action.textContent=echo ? "Try again" : "Repeat";
+    action.textContent=lastAction=echo ? "Try again" : "Repeat";
     el("outcome").hidden=false;
     cue("Complete",sounds ? "" : "✓",app.hideLetters ? "" : app.omLabels ? "om" : score.parsed.romanization,"Notice where the movement went.");
     if (!echo) {
@@ -242,15 +271,20 @@ function session(app:Studio,settings:Session) {
     if (m.segment==="sound" && f.ellipse) {
       spine?.draw(f);
       track?.paint(f);
-      showLight(el("round-scene"),el("round-light"),f.ellipse.area ? f.focus : undefined,app.view.fixedInk);
-      el("round-size").textContent="Area · "+livePercent(f.ellipse.area,player.playing);
-      el("round-height").textContent=f.ellipse.area ? "Height · "+livePercent(f.focus,player.playing) : "—";
+      if (roundScene && roundLight) showLight(roundScene,roundLight,f.ellipse.area ? f.focus : undefined,app.view.fixedInk);
+      const sz="Area · "+livePercent(f.ellipse.area,player.playing);
+      const ht=f.ellipse.area ? "Height · "+livePercent(f.focus,player.playing) : "—";
+      if (roundSize && lastSize!==sz) roundSize.textContent=lastSize=sz;
+      if (roundHeight && lastHeight!==ht) roundHeight.textContent=lastHeight=ht;
     }
     if (echo) plot(m.t);
     if (!started) return;
-    count.textContent="Round "+m.round+" of "+seq.rounds;
-    left.textContent=Math.max(0,Math.ceil(total-player.elapsed()))+"s left";
-    progress.style.width=pct(bound(player.elapsed()/total));
+    const cText="Round "+m.round+" of "+seq.rounds;
+    const lText=Math.max(0,Math.ceil(total-player.elapsed()))+"s left";
+    const pText=pct(bound(player.elapsed()/total));
+    if (lastCount!==cText) count.textContent=lastCount=cText;
+    if (lastLeft!==lText) left.textContent=lastLeft=lText;
+    if (lastProgress!==pText) progress.style.width=lastProgress=pText;
     if (m.segment==="done") {finish();return;}
     const short=app.omLabels && sounds ? omCue(m.t,sounds) : undefined;
     if (m.segment==="prepare") {
@@ -278,7 +312,8 @@ function session(app:Studio,settings:Session) {
         flow.scrollLeft=part.offsetLeft-(flow.clientWidth-part.offsetWidth)/2;
       }
     }
-    action.textContent=echo ? "Stop mic" : player.playing ? "Pause" : "Resume";
+    const act=echo ? "Stop mic" : player.playing ? "Pause" : "Resume";
+    if (lastAction!==act) action.textContent=lastAction=act;
   }
   function animate() {
     if (!active || done) return;

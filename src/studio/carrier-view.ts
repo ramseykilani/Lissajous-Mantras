@@ -134,11 +134,18 @@ export class CarrierView {
     this.place(this.focus);
   };
 
+  private lastMarkY = NaN;
   place(height?:number) {
     this.focus=height;
     const hidden=height===undefined || this.span<=0;
     if (this.mark.hidden!==hidden) this.mark.hidden=hidden;
-    if (height!==undefined) this.mark.style.transform="translateY("+(this.crown+(1-height)*this.span)+"px)";
+    if (height!==undefined) {
+      const y=this.crown+(1-height)*this.span;
+      if (y!==this.lastMarkY) {
+        this.lastMarkY=y;
+        this.mark.style.transform="translate3d(0,"+y+"px,0)";
+      }
+    }
   }
 
   draw(f:Pose,resting:boolean) {

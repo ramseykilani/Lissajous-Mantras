@@ -171,6 +171,13 @@ export class Spine {
 
   private portrait?:SVGSVGElement;
   private cursor!:SVGGElement;
+  private cursorFill?:Element|null;
+  private cursorEllipse?:Element|null;
+  private cursorCircle?:Element|null;
+  private lastHidden?:boolean;
+  private lastOpacity?:string;
+  private lastFill?:string;
+  private lastTransform?:string;
   private markers:Element[]=[];
   private nearest=-1;
   private pressed?:number;
@@ -230,6 +237,13 @@ export class Spine {
       }
       this.svg.innerHTML=map ? overlay : silhouette();
       this.cursor=this.svg.querySelector<SVGGElement>("[data-cursor]")!;
+      this.cursorFill=this.cursor.firstElementChild;
+      this.cursorEllipse=this.cursor.querySelector("ellipse");
+      this.cursorCircle=this.cursor.querySelector("circle");
+      this.lastHidden=undefined;
+      this.lastOpacity=undefined;
+      this.lastFill=undefined;
+      this.lastTransform=undefined;
     }
     this.current=score;
     this.map=map;
@@ -304,15 +318,30 @@ export class Spine {
       this.markers[nearest]?.classList.add("nearest");
       this.nearest=nearest;
     }
-    this.cursor.style.display=f.ellipse && !f.ellipse.area ? "none" : "";
-    this.cursor.setAttribute("transform",`translate(${X} ${height(f.focus)})`);
-    this.cursor.setAttribute("opacity",String(Math.min(f.ellipse ? f.ellipse.area*16 : f.E*1.5,1)));
+    const hidden=!!(f.ellipse && !f.ellipse.area);
+    if(this.lastHidden!==hidden) {
+      this.cursor.style.display=hidden ? "none" : "";
+      this.lastHidden=hidden;
+    }
+    const transform=`translate(${X} ${height(f.focus)})`;
+    if(this.lastTransform!==transform) {
+      this.cursor.setAttribute("transform",transform);
+      this.lastTransform=transform;
+    }
+    const opacity=String(Math.min(f.ellipse ? f.ellipse.area*16 : f.E*1.5,1));
+    if(this.lastOpacity!==opacity) {
+      this.cursor.setAttribute("opacity",opacity);
+      this.lastOpacity=opacity;
+    }
     if(this.map) {
-      const color=this.fixedInk ? areaInk : lightAt(f.focus).color;
-      this.cursor.firstElementChild!.setAttribute("fill",color);
+      const fill=this.fixedInk ? areaInk : lightAt(f.focus).color;
+      if(this.lastFill!==fill) {
+        this.cursorFill!.setAttribute("fill",fill);
+        this.lastFill=fill;
+      }
       return;
     }
-    this.cursor.querySelector("ellipse")!.setAttribute("rx",String(22+52*(1-f.depth)));
-    this.cursor.querySelector("circle")!.setAttribute("r",String(8+11*(1-f.depth)));
+    this.cursorEllipse!.setAttribute("rx",String(22+52*(1-f.depth)));
+    this.cursorCircle!.setAttribute("r",String(8+11*(1-f.depth)));
   }
 }

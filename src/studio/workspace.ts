@@ -211,10 +211,11 @@ export function workspace(app:Studio) {
     length.textContent=time(app.design.sound.seconds);
     layout();
   }
+  let lastStamp="";
   function paint(t:number,rest:boolean) {
     if(!current) return;
     const stamp=rest?"Rest":time(t*app.design.sound.seconds);
-    if(elapsed.textContent!==stamp) elapsed.textContent=stamp;
+    if(lastStamp!==stamp) elapsed.textContent=lastStamp=stamp;
   }
   return {sync,paint,layout};
 }

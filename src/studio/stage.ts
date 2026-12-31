@@ -63,12 +63,17 @@ export function stage(app:Studio) {
   labels.onclick=()=>{letters=canReadOm(app.score) ? false : !letters;refresh();redraw();};
   aum.onclick=om.onclick=e=>{letters=true;view.omLabels=e.currentTarget===om;refresh();redraw();};
   const bodyNow=el("body-now");
-  let lastBody="", wasBody:boolean|undefined;
+  const phoneFocus=el("phone-focus");
+  const phoneFocusText=phoneFocus.children[0];
+  const knotsEl=el("knots");
+  const playBtn=button("play");
+  const soundBtn=button("sound");
+  const clockEl=el("clock");
+  let lastBody="", lastTip="", lastS="", lastArea="", wasBody:boolean|undefined;
   let field=surface(canvas);
   let scrubPlaying=false;
   let frameId=0;
   let resume=false;
-  let lastTime=-1;
   let playing:boolean | undefined, audible="";
   let lastClock="";
   let lastPhone="",activeIndex=-1;
@@ -90,8 +95,8 @@ export function stage(app:Studio) {
       showLight(instrument,reading,silent ? undefined : f.focus,view.fixedInk);
       const v=silent ? "—" : f.ellipse.v.toFixed(3);
       const a=livePercent(f.ellipse.area,player.playing);
-      if(sValue.textContent!==v) sValue.textContent=v;
-      if(areaValue.textContent!==a) areaValue.textContent=a;
+      if(lastS!==v) sValue.textContent=lastS=v;
+      if(lastArea!==a) areaValue.textContent=lastArea=a;
     }
     const cue=pair && !silent ? omCue(t,pair) : undefined;
     const label=resting ? "Rest" : cue ? cue.label : f.ellipse ? passageLabel(app.score.parsed.timed,f) : f.E<.055 ? "·":f.active.iast;
@@ -103,12 +108,11 @@ export function stage(app:Studio) {
     const hover=silent ? "—" : f.ellipse ? "Height · "+livePercent(f.focus,player.playing) : label+"  ·  "+area+(p ? "  ·  "+Math.round(p.optical.nm)+" nm" : "");
     const tip="Predicted height from the base to the crown"+
       (f.ellipse && !silent && app.centers!=="continuous" ? " · Near "+area : "");
-    if(bodyNow.title!==tip) bodyNow.title=tip;
+    if(lastTip!==tip) bodyNow.title=lastTip=tip;
     if (hover!==lastBody) {
       bodyNow.textContent=lastBody=hover;
-      const phoneFocus=el("phone-focus");
       phoneFocus.hidden=!!silent;
-      phoneFocus.children[0].textContent=silent ? "" : area==="Height" ? heightPercent(f.focus) : area;
+      phoneFocusText.textContent=silent ? "" : area==="Height" ? heightPercent(f.focus) : area;
     }
     if (lastPhone!==phone) {
       activePhone.children[0].textContent=label;
@@ -117,33 +121,34 @@ export function stage(app:Studio) {
     }
     const index=resting ? -1 : f.index;
     if (index!==activeIndex) {
-      Array.from(el("knots").children).forEach((b,i)=>b.classList.toggle("live",i===index));
+      const children=knotsEl.children;
+      for (let i=0;i<children.length;i++) children[i].classList.toggle("live",i===index);
       activeIndex=index;
     }
     if (playing!==player.playing) {
       playing=player.playing;
-      button("play").innerHTML=icon(playing?"pause":"play");
-      button("play").setAttribute("aria-label",playing?"Pause":"Play");
+      playBtn.innerHTML=icon(playing?"pause":"play");
+      playBtn.setAttribute("aria-label",playing?"Pause":"Play");
     }
     const audioState = player.audible ? (player.loading?"Preparing":"Sound on"):"Sound off";
     if (audioState!==audible) {
-      pressed(button("sound"),player.audible);
-      button("sound").innerHTML=icon(player.audible?"sound":"muted")+"<span>"+audioState+"</span>";
-      button("sound").setAttribute("aria-label",player.audible?"Mute guide":"Enable guide");
+      pressed(soundBtn,player.audible);
+      soundBtn.innerHTML=icon(player.audible?"sound":"muted")+"<span>"+audioState+"</span>";
+      soundBtn.setAttribute("aria-label",player.audible?"Mute guide":"Enable guide");
       audible=audioState;
     }
     const seconds=app.design.sound.seconds;
     const clock=resting ? "Rest "+(Math.ceil(moment.left*20)/20).toFixed(2).replace(/0$/,"")+"s" :
       (t*seconds).toFixed(player.playing ? 1 : 2)+" / "+seconds+"s";
     if (clock!==lastClock) {
-      el("clock").textContent=clock;
+      clockEl.textContent=clock;
       lastClock=clock;
     }
     range(slider,t);
   }
-  function animate(now:number) {
+  function animate() {
     if (player.playing && !app.open && !document.hidden) {
-      if (now-lastTime>=1000/60-1) { paint(); lastTime=now; }
+      paint();
       frameId=requestAnimationFrame(animate);
     }
   }

@@ -62,10 +62,15 @@ export function esc(value:string) {
 }
 
 export const select = (id:string) => el<HTMLSelectElement>(id);
+const rangePct = new WeakMap<HTMLInputElement, string>();
 export function range(node:HTMLInputElement, value:number) {
   node.value=String(value);
   const min=Number(node.min);
-  node.style.setProperty("--value",pct(bound((value-min)/(Number(node.max)-min || 1))));
+  const p=pct(bound((value-min)/(Number(node.max)-min || 1)));
+  if (rangePct.get(node)!==p) {
+    rangePct.set(node,p);
+    node.style.setProperty("--value",p);
+  }
 }
 export function fader(id:string,label:string,min:number,max:number,step:number) {
   return `<label class="fader">${label}<input type="range" id="${id}" min="${min}" max="${max}" step="${step}"><span id="${id}-value"></span></label>`;

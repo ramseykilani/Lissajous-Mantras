@@ -140,22 +140,28 @@ export function sweepTrack(rail:HTMLElement,hold?:(point:TimedTarget)=>void) {
     current=labels.get(marks[0]);
     labelRoom();
   }
+  let dotHidden=true, dotColor="", ariaActive:HTMLElement|undefined;
   function paint(f:Pose) {
-    dot.hidden=!f.ellipse?.area;
-    if(!dot.hidden) dot.style.backgroundColor=fixedInk ? "" : lightAt(f.focus).color;
+    const hide=!f.ellipse?.area;
+    if(dotHidden!==hide) dot.hidden=dotHidden=hide;
+    if(!hide) {
+      const c=fixedInk ? "" : lightAt(f.focus).color;
+      if(dotColor!==c) dot.style.backgroundColor=dotColor=c;
+    }
     dot.style.left=(100*f.t)+"%";
     dot.style.top=(100*(1-ordinate(f)))+"%";
     const active=om ? omCue(f.t,marks).active : f.active;
     const over=labels.get(active);
     if(current && current!==over) {
-      current.removeAttribute("aria-current");
+      if(ariaActive===current) { current.removeAttribute("aria-current"); ariaActive=undefined; }
       if(hold && labels.size>8) current.tabIndex=-1;
     }
     current=over;
     if(over) {
-      if(f.ellipse?.area && Math.abs(active.t-f.t)<1e-8) over.setAttribute("aria-current","true");
-      else over.removeAttribute("aria-current");
-      if(hold) over.tabIndex=0;
+      const isAt=!!(f.ellipse?.area && Math.abs(active.t-f.t)<1e-8);
+      if(isAt && ariaActive!==over) { over.setAttribute("aria-current","true"); ariaActive=over; }
+      else if(!isAt && ariaActive===over) { over.removeAttribute("aria-current"); ariaActive=undefined; }
+      if(hold && over.tabIndex!==0) over.tabIndex=0;
     }
   }
   return {update,paint,dispose:()=>resize.disconnect()};
